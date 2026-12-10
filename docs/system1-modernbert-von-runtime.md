@@ -13,7 +13,8 @@ host discovery query
       -> generated Summary Pool when artifacts/router/summary_pool.json exists
       -> compiled catalog summaries as fail-open fallback
       -> optional ACE-style semantic graph artifact
-      -> backend router (currently deterministic lexical fallback)
+      -> optional ModernBERT/Von ONNX backend when a valid artifact is configured
+      -> deterministic lexical router as the explicit availability fallback
   -> confidence/margin decision
       -> high confidence: use ranked candidate subset
       -> top1_confidence < 0.72 or timeout/open circuit: fail open to full lexical result set
@@ -108,7 +109,40 @@ No default repository verification command downloads model weights or starts a G
 - no `token_type_ids`;
 - FP16 or dynamic INT8 artifact manifest including byte size and calibration temperature.
 
-The export script requires `torch` and `transformers`; INT8 additionally requires `onnxruntime`. Rust ONNX integration is intentionally feature-gated work for a later slice, after a real checkpoint exists. Implementing an inference dependency before there is a model would create binary-size and maintenance cost without user value.
+The export script requires `torch` and `transformers`; INT8 additionally requires `onnxruntime`. FP16 export keeps the encoder in half precision but casts pooled activations back to FP32 before the small Choice/Noul heads, so the Rust runtime has a stable `f32` output contract regardless of encoder precision.
+
+## Rust ONNX runtime plumbing
+
+Rust ONNX plumbing is implemented in `rust/artcraft_mcp_cli/src/system1/onnx.rs` without bundling or downloading a trained model:
+
+- the artifact manifest is validated before use: exact input/output names, non-autoregressive operation, no `token_type_ids`, label count, out-of-scope index, positive finite temperature, and positive maximum sequence length;
+- `tokenizer.json` is loaded with HuggingFace `tokenizers`, truncated/padded to the exported `max_length`, and encoded as integer `input_ids`/`attention_mask` tensors;
+- ONNX Runtime is loaded dynamically at runtime, so `artcraft-mcp.exe` still starts and uses lexical routing when no runtime library or trained artifact is installed;
+- inference requires ONNX Runtime `1.24+` (`ort` API 24), runs as one non-autoregressive forward pass, and serializes access to the `ort::Session` because ONNX Runtime sessions are not generally thread-safe for concurrent `run` calls;
+- Choice logits are softmaxed with the exported temperature; the out-of-scope class is excluded from tool candidates, and only a confident out-of-scope decision suppresses disclosure;
+- a positive Noul guardrail score suppresses tool candidates without falling back to broad lexical disclosure, while low-confidence routing and artifact/inference failures fall back to lexical routing for availability;
+- sibling expansion still uses the semantic graph when the confidence margin is below `0.08`.
+
+Backend discovery is automatic but artifact-dependent. If no valid manifest exists, the server remains on lexical routing.
+
+| Environment variable | Default | Meaning |
+|---|---|---|
+| `ARTCRAFT_MCP_SYSTEM1_BACKEND` | `auto` | `auto`/`onnx` enables artifact probing; `lexical`, `off`, or `disabled` forces lexical routing |
+| `ARTCRAFT_MCP_SYSTEM1_ONNX_MANIFEST` | probe `artifacts/router/modernbert_von_router.int8.onnx.manifest.json`, then `artifacts/router/modernbert_von_router.onnx.manifest.json` | Explicit export-manifest path |
+| `ORT_DYLIB_PATH` | unset | Standard `ort` path to an ONNX Runtime shared library |
+| `ARTCRAFT_ONNXRUNTIME_DLL` | unset | ArtCraft-specific override checked after `ORT_DYLIB_PATH` |
+| `ARTCRAFT_MCP_SYSTEM1_ONNX_PROVIDER` | `cpu` | `cpu`, `cuda`, `rocm`, `coreml`/`mps`, or `directml`/`dml` |
+
+If neither override is set, the loader checks for an ONNX Runtime library adjacent to the executable, beside the manifest, and then by the operating-system library search path. GPU providers require both the matching ONNX Runtime build and the corresponding Cargo feature: `system1-onnx-cuda`, `system1-onnx-rocm`, `system1-onnx-coreml`, or `system1-onnx-directml`. CoreML is the practical ONNX Runtime acceleration provider for Apple silicon; `mps` is accepted as an alias but ONNX Runtime does not use PyTorch's MPS backend.
+
+A tiny constant-output fixture verifies tokenizer -> ONNX Runtime -> Choice/Noul plumbing without claiming model quality. It is not a trained router. With an ONNX Runtime 1.24+ library available, run for example:
+
+```powershell
+$env:PYTHONUTF8="1"
+$env:ORT_DYLIB_PATH = python -c "import onnxruntime, pathlib; print(pathlib.Path(onnxruntime.__file__).parent / 'capi' / 'onnxruntime.dll')"
+cd rust\artcraft_mcp_cli
+cargo test --bin artcraft-mcp onnx_router_executes_fixture_model_end_to_end_when_runtime_library_available
+```
 
 ## Security and validation posture
 
@@ -142,5 +176,5 @@ Therefore README tables label these as **baseline diagnostics**, not production 
 2. Train and calibrate the frozen-encoder pilot in a controlled GPU environment.
 3. Evaluate temperature scaling, ECE, Brier, top-1/top-k, injection rejection, latency, and memory on the frozen split.
 4. Export FP16 and INT8 ONNX artifacts and validate output parity against PyTorch.
-5. Add the Rust `ort` backend behind a Cargo feature and runtime artifact manifest validation.
-6. Only then replace the lexical router as the primary backend; keep lexical routing as the fail-open backup.
+5. Measure real ModernBERT ONNX latency/memory on CPU and each supported acceleration provider.
+6. Only then treat ONNX as the primary production backend; keep lexical routing as the fail-open backup.

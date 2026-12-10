@@ -143,14 +143,15 @@ This branch adds the production-local routing substrate for a future **ModernBER
 - a canonical **Summary Pool** generator keeps ~40-whitespace-token tool summaries resident while full JSON schemas remain lazy-loaded;
 - the committed Summary Pool and connectivity artifacts are embedded into the server binary as installation-independent routing defaults, with environment-variable file overrides for experiments;
 - an ACE-style connectivity artifact records semantic sibling edges at the configured `0.82` threshold and graph-derived multi-turn trajectory seeds;
-- `artcraft_search_tools` now reports routing diagnostics (`top1_confidence`, `confidence_margin`, `fallback`) and uses the runtime ordering when confidence is high;
-- low-confidence decisions fail open to the existing full lexical result set rather than hiding valid tools;
+- `artcraft_search_tools` now reports routing diagnostics (`top1_confidence`, `confidence_margin`, `fallback`) and materializes the runtime's ranked candidates when confidence is high;
+- optional ModernBERT/Von ONNX artifacts are validated and executed through dynamically loaded ONNX Runtime (`1.24+`), with the exported tokenizer, calibrated temperature, Choice tool head, and Noul guardrail head wired into routing decisions;
+- low-confidence decisions fail open to the existing full lexical result set rather than hiding valid tools, while positive Noul guardrail decisions suppress tool disclosure instead of widening it;
 - routing latency, confidence, margin, fallback, timeout, circuit-rejection, and ECE series are exposed in Prometheus format at `GET /metrics/system1` in HTTP mode;
 - a fail-open circuit breaker enforces a 50 ms routing timeout with a 30 s half-open recovery probe;
 - direct and deferred calls strictly reject missing, mistyped, enum-violating, and unknown arguments before upstream dispatch;
 - all 99 checked-in schemas explicitly close unknown fields with `additionalProperties: false`; the build embeds those rubric-refactored manifests into the server binary, and the manifest audit/refactor harness tracks remaining quality smells.
 
-The **trained ModernBERT/Von model is not bundled and no trained-model benchmark is claimed**. The Python harness implements the frozen-encoder pilot architecture, composite CE+Brier loss (`lambda = 0.5`), a binary Noul guardrail head, no `token_type_ids`, temperature scaling, and ONNX export contracts. Running training requires an isolated ML environment with `torch` and `transformers`; this repository's default verification does not download model weights or use the GPU.
+The **trained ModernBERT/Von model is not bundled and no trained-model benchmark is claimed**. The Python harness implements the frozen-encoder pilot architecture, composite CE+Brier loss (`lambda = 0.5`), a binary Noul guardrail head, no `token_type_ids`, temperature scaling, and ONNX export contracts. The Rust ONNX backend plumbing is implemented and covered by a constant-output fixture, but it activates only when a real exported artifact manifest and an ONNX Runtime shared library are configured; otherwise the server uses the lexical fallback. Running training requires an isolated ML environment with `torch` and `transformers`; this repository's default verification does not download model weights or use the GPU.
 
 Current dependency-free lexical-fallback baseline on the generated frozen eval split (92 examples: 89 positive synthetic/graph records, 3 negative/injection probes). These are baseline diagnostics, not trained-model results; positive prompts are synthetic and often close to tool names, so routing accuracy should not be generalized to real users.
 

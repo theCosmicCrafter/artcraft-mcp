@@ -111,6 +111,27 @@ fn score(meta: &ToolMeta, description: &str, query_terms: &[String]) -> u32 {
     score
 }
 
+fn system1_decision_suppresses_matches(decision: &crate::system1::RouteDecision) -> bool {
+    decision.backend == crate::system1::RouterBackend::ModernBertOnnx
+        && !decision.fallback
+        && decision.candidates.is_empty()
+}
+
+fn onnx_scored_entries<'a>(
+    candidates: &[crate::system1::ScoredTool],
+    all_defs: &'a [Tool],
+) -> Vec<(u32, &'a ToolMeta, Option<&'a Tool>)> {
+    candidates
+        .iter()
+        .enumerate()
+        .filter_map(|(index, candidate)| {
+            let meta = REGISTRY.iter().find(|meta| meta.name == candidate.name)?;
+            let def = all_defs.iter().find(|tool| tool.name == candidate.name);
+            Some(((candidates.len() - index) as u32, meta, def))
+        })
+        .collect()
+}
+
 pub async fn search_tools(
     arguments: Value,
     system1: &crate::system1::System1Runtime,
@@ -155,25 +176,33 @@ pub async fn search_tools(
             "System 1 routing: backend={} top1_confidence={:.3} confidence_margin={:.3} fallback={}\n",
             match decision.backend {
                 crate::system1::RouterBackend::LexicalFallback => "lexical-fallback",
+                crate::system1::RouterBackend::ModernBertOnnx => "modernbert-onnx",
             },
             decision.top1_confidence,
             decision.confidence_margin,
             decision.fallback
         );
-        if !decision.candidates.is_empty() {
+        if system1_decision_suppresses_matches(&decision) {
+            scored.clear();
+        } else if !decision.candidates.is_empty() {
             let ranked_names: Vec<&str> = decision
                 .candidates
                 .iter()
                 .map(|candidate| candidate.name.as_str())
                 .collect();
-            scored.sort_by_key(|(_, meta, _)| {
-                ranked_names
-                    .iter()
-                    .position(|name| *name == meta.name)
-                    .unwrap_or(usize::MAX)
-            });
             if !decision.fallback {
-                scored.retain(|(_, meta, _)| ranked_names.contains(&meta.name));
+                let materialized = onnx_scored_entries(&decision.candidates, &all_defs);
+                if !materialized.is_empty() {
+                    scored = materialized;
+                }
+            }
+            if decision.fallback || scored.iter().any(|(_, meta, _)| ranked_names.contains(&meta.name)) {
+                scored.sort_by_key(|(_, meta, _)| {
+                    ranked_names
+                        .iter()
+                        .position(|name| *name == meta.name)
+                        .unwrap_or(usize::MAX)
+                });
             }
         }
     }
@@ -332,5 +361,54 @@ pub async fn call_deferred_tool(
     }
 
     crate::tools::execute_tool(name, coerced, client).await
+}
+
+#[cfg(test)]
+mod tests {
+    use super::{onnx_scored_entries, system1_decision_suppresses_matches};
+    use crate::system1::{RouteDecision, RouterBackend};
+
+    fn decision(backend: RouterBackend, fallback: bool, candidates: usize) -> RouteDecision {
+        RouteDecision {
+            candidates: (0..candidates)
+                .map(|index| crate::system1::ScoredTool {
+                    name: format!("tool_{index}"),
+                    probability: 0.9,
+                    summary: "summary".into(),
+                })
+                .collect(),
+            top1_confidence: 0.9,
+            confidence_margin: 0.8,
+            fallback,
+            backend,
+            latency: std::time::Duration::ZERO,
+        }
+    }
+
+    #[test]
+    fn onnx_scored_entries_materialize_semantic_matches_without_lexical_overlap() {
+        let definitions = crate::tools::get_all_tools();
+        let candidates = vec![crate::system1::ScoredTool {
+            name: "artcraft_get_credits".into(),
+            probability: 0.91,
+            summary: "get credit balance".into(),
+        }];
+        let entries = onnx_scored_entries(&candidates, &definitions);
+        assert_eq!(entries.len(), 1);
+        assert_eq!(entries[0].1.name, "artcraft_get_credits");
+        assert!(entries[0].2.is_some());
+    }
+
+    #[test]
+    fn onnx_empty_nonfallback_decision_suppresses_lexical_matches() {
+        assert!(system1_decision_suppresses_matches(&decision(RouterBackend::ModernBertOnnx, false, 0)));
+    }
+
+    #[test]
+    fn fallback_or_nonempty_decisions_do_not_suppress_lexical_matches() {
+        assert!(!system1_decision_suppresses_matches(&decision(RouterBackend::ModernBertOnnx, true, 0)));
+        assert!(!system1_decision_suppresses_matches(&decision(RouterBackend::ModernBertOnnx, false, 1)));
+        assert!(!system1_decision_suppresses_matches(&decision(RouterBackend::LexicalFallback, false, 0)));
+    }
 }
 

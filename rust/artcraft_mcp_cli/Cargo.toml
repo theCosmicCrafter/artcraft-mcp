@@ -9,6 +9,13 @@ publish = false
 name = "artcraft-mcp"
 path = "src/main.rs"
 
+[features]
+default = []
+system1-onnx-cuda = ["ort/cuda"]
+system1-onnx-rocm = ["ort/rocm"]
+system1-onnx-coreml = ["ort/coreml"]
+system1-onnx-directml = ["ort/directml"]
+
 [dependencies]
 log = "0.4"
 chrono = { version = "0.4", default-features = false, features = ["clock"] }
@@ -55,6 +62,13 @@ tracing-subscriber = { version = "0.3", features = ["env-filter"] }
 # Error handling
 anyhow = "1"
 thiserror = "2"
+
+# System 1 ModernBERT/Von ONNX inference. ONNX Runtime is loaded dynamically at
+# runtime so the lexical fallback remains startable when no trained artifact or
+# runtime library is installed. API 24 accepts ONNX Runtime 1.24+; newer runtime
+# libraries remain compatible.
+ort = { version = "=2.0.0-rc.15", default-features = false, features = ["std", "load-dynamic", "api-24"] }
+tokenizers = { version = "0.21.4", default-features = false, features = ["fancy-regex"] }
 
 # Crypto (requestState codec keys, task handle hashing)
 rand = "0.8"

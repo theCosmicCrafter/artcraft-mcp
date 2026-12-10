@@ -13,6 +13,47 @@ from pathlib import Path
 DEFAULT_CHECKPOINT = Path("artifacts/router/training/modernbert_von_router.pt")
 
 
+def build_export_manifest(
+    *,
+    checkpoint_path: Path,
+    onnx_path: Path,
+    tokenizer_path: Path,
+    precision: str,
+    quantization: str,
+    opset: int,
+    size_bytes: int,
+    label_to_id: dict[str, int],
+    temperature: float | None,
+    max_length: int,
+) -> dict:
+    """Build the machine-readable contract consumed by the Rust ONNX runtime."""
+    if "__out_of_scope__" not in label_to_id:
+        raise ValueError("label map must include the out-of-scope class")
+    indices = sorted(label_to_id.values())
+    if indices != list(range(len(label_to_id))):
+        raise ValueError("label ids must be contiguous and zero-based")
+    id_to_label = [label for label, _index in sorted(label_to_id.items(), key=lambda item: item[1])]
+    return {
+        "checkpoint": str(checkpoint_path),
+        "onnx": str(onnx_path),
+        "tokenizer": str(tokenizer_path),
+        "precision": precision,
+        "quantization": quantization,
+        "opset": opset,
+        "size_bytes": size_bytes,
+        "size_mib": size_bytes / (1024 * 1024),
+        "inputs": ["input_ids", "attention_mask"],
+        "outputs": ["choice_logits", "noul_logits"],
+        "autoregressive": False,
+        "uses_token_type_ids": False,
+        "temperature": temperature,
+        "label_count": len(label_to_id),
+        "id_to_label": id_to_label,
+        "out_of_scope_index": label_to_id.get("__out_of_scope__", 0),
+        "max_length": max_length,
+    }
+
+
 def export_onnx(
     checkpoint_path: Path,
     output_path: Path,
@@ -46,13 +87,13 @@ def export_onnx(
         def forward(self, input_ids, attention_mask):
             # ModernBERT does not consume token_type_ids.
             encoded = self.encoder(input_ids=input_ids, attention_mask=attention_mask)
-            pooled = encoded.last_hidden_state[:, 0]
+            pooled = encoded.last_hidden_state[:, 0].float()
             return self.choice(pooled), self.noul(pooled).squeeze(-1)
 
     model = ExportRouter().eval()
     model.load_state_dict(checkpoint["model_state_dict"], strict=True)
     if precision == "fp16":
-        model = model.half()
+        model.encoder.half()
 
     tokenizer = AutoTokenizer.from_pretrained(model_name)
     encoded = tokenizer(
@@ -62,21 +103,12 @@ def export_onnx(
         padding="max_length",
         return_tensors="pt",
     )
-    dtype = torch.float16 if precision == "fp16" else torch.float32
     input_ids = encoded["input_ids"]
-    attention_mask = encoded["attention_mask"].to(dtype=dtype)
-
-    class AttentionMaskAsFloat(torch.nn.Module):
-        def __init__(self, inner):
-            super().__init__()
-            self.inner = inner
-
-        def forward(self, input_ids, attention_mask):
-            return self.inner(input_ids, attention_mask.long())
+    attention_mask = encoded["attention_mask"]
 
     output_path.parent.mkdir(parents=True, exist_ok=True)
     torch.onnx.export(
-        AttentionMaskAsFloat(model),
+        model,
         (input_ids, attention_mask),
         output_path,
         input_names=["input_ids", "attention_mask"],
@@ -107,26 +139,26 @@ def export_onnx(
         )
         quantization = "dynamic-qint8"
     elif precision == "fp16":
-        # Exporting a half-precision module already writes fp16 tensor weights
-        # for the linearized ONNX graph on current Torch exporters.
+        # The encoder is half-precision while the small Choice/Noul heads stay
+        # FP32, giving runtimes a stable f32 output contract.
         quantization = "fp16-weights"
 
+    tokenizer_path = final_path.parent / "tokenizer.json"
+    tokenizer.backend_tokenizer.save(str(tokenizer_path))
+
     size_bytes = final_path.stat().st_size
-    manifest = {
-        "checkpoint": str(checkpoint_path),
-        "onnx": str(final_path),
-        "precision": precision,
-        "quantization": quantization,
-        "opset": opset,
-        "size_bytes": size_bytes,
-        "size_mib": size_bytes / (1024 * 1024),
-        "inputs": ["input_ids", "attention_mask"],
-        "outputs": ["choice_logits", "noul_logits"],
-        "autoregressive": False,
-        "uses_token_type_ids": False,
-        "temperature": checkpoint.get("temperature"),
-        "label_count": len(label_to_id),
-    }
+    manifest = build_export_manifest(
+        checkpoint_path=checkpoint_path,
+        onnx_path=final_path,
+        tokenizer_path=tokenizer_path,
+        precision=precision,
+        quantization=quantization,
+        opset=opset,
+        size_bytes=size_bytes,
+        label_to_id=label_to_id,
+        temperature=checkpoint.get("temperature"),
+        max_length=max_length,
+    )
     manifest_path = final_path.with_suffix(final_path.suffix + ".manifest.json")
     manifest_path.write_text(json.dumps(manifest, indent=2, sort_keys=True) + "\n", encoding="utf-8")
     return manifest

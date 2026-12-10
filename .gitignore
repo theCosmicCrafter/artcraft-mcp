@@ -61,6 +61,9 @@ credentials.json
 *.pt
 *.pth
 *.onnx
+# Tiny constant-output ONNX plumbing fixture used by Rust tests; real model
+# weights remain excluded above.
+!artifacts/router/test-fixtures/plumbing-router.onnx
 models/
 checkpoints/
 weights/

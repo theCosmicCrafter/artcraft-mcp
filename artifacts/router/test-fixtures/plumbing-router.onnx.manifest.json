@@ -1,0 +1,23 @@
+{
+  "onnx": "plumbing-router.onnx",
+  "tokenizer": "tokenizer.json",
+  "inputs": [
+    "input_ids",
+    "attention_mask"
+  ],
+  "outputs": [
+    "choice_logits",
+    "noul_logits"
+  ],
+  "autoregressive": false,
+  "uses_token_type_ids": false,
+  "temperature": 1.0,
+  "label_count": 3,
+  "id_to_label": [
+    "__out_of_scope__",
+    "artcraft_generate_image",
+    "artcraft_edit_image"
+  ],
+  "out_of_scope_index": 0,
+  "max_length": 8
+}

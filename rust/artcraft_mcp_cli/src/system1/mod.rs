@@ -1,13 +1,15 @@
 //! Deterministic System 1 routing runtime.
 //!
-//! The runtime is artifact-driven: a trained ModernBERT/Von ONNX backend can
-//! implement the same decision contract later, while the lexical backend is
-//! the explicit availability fallback rather than a claimed semantic model.
+//! The runtime is artifact-driven: an optional trained ModernBERT/Von ONNX
+//! backend implements the neural decision contract when configured, while the
+//! lexical backend is the explicit availability fallback rather than a claimed
+//! semantic model.
 
 use std::time::Duration;
 
 pub mod graph;
 pub mod metrics;
+pub mod onnx;
 
 pub const TOP1_CONFIDENCE_THRESHOLD: f32 = 0.72;
 pub const CONFIDENCE_MARGIN_THRESHOLD: f32 = 0.08;
@@ -107,6 +109,7 @@ pub struct ScoredTool {
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub enum RouterBackend {
     LexicalFallback,
+    ModernBertOnnx,
 }
 
 #[derive(Clone, Debug, PartialEq)]
@@ -335,12 +338,13 @@ fn parse_summary_pool(text: &str) -> std::io::Result<Vec<ToolSummary>> {
     Ok(summaries)
 }
 
-/// Routing runtime façade shared by discovery and HTTP metrics. The ONNX
-/// backend will plug into this façade; the lexical implementation is the
+/// Routing runtime façade shared by discovery and HTTP metrics. The optional
+/// ONNX backend plugs into this façade; the lexical implementation is the
 /// deterministic fallback mandated by the circuit-breaker design.
 pub struct System1Runtime {
     summaries: Vec<ToolSummary>,
     graph: Option<graph::SemanticGraph>,
+    onnx: Option<std::sync::Arc<onnx::OnnxRouter>>,
     circuit: RouterCircuit,
     metrics: metrics::RouterMetrics,
 }
@@ -350,6 +354,7 @@ impl System1Runtime {
         Self {
             summaries,
             graph,
+            onnx: None,
             circuit: RouterCircuit::default(),
             metrics: metrics::RouterMetrics::default(),
         }
@@ -373,7 +378,8 @@ impl System1Runtime {
             .ok()
             .flatten()
             .or_else(|| graph::SemanticGraph::parse(EMBEDDED_SEMANTIC_GRAPH).ok());
-        let runtime = Self::new(summaries, graph);
+        let mut runtime = Self::new(summaries, graph);
+        runtime.onnx = load_configured_onnx_router().map(std::sync::Arc::new);
         if let Some(ece) = std::env::var("ARTCRAFT_MCP_SYSTEM1_ECE")
             .ok()
             .and_then(|value| value.parse::<f32>().ok())
@@ -387,11 +393,20 @@ impl System1Runtime {
         let query_owned = query.to_string();
         let summaries = self.summaries.clone();
         let graph = self.graph.clone();
+        let onnx = self.onnx.clone();
         let outcome = self
             .circuit
             .call(
                 move || async move {
                     tokio::task::spawn_blocking(move || {
+                        if let Some(router) = onnx {
+                            match router.route(&query_owned, &summaries, top_k, graph.as_ref()) {
+                                Ok(decision) => return decision,
+                                Err(error) => {
+                                    tracing::warn!("System 1 ONNX inference failed; using lexical fallback: {error}");
+                                }
+                            }
+                        }
                         LexicalFallbackRouter.route(&query_owned, &summaries, top_k, graph.as_ref())
                     })
                     .await
@@ -420,6 +435,40 @@ impl System1Runtime {
     pub fn render_metrics(&self) -> String {
         self.metrics.render_prometheus()
     }
+}
+
+fn load_configured_onnx_router() -> Option<onnx::OnnxRouter> {
+    let backend = std::env::var("ARTCRAFT_MCP_SYSTEM1_BACKEND")
+        .unwrap_or_else(|_| "auto".to_string())
+        .to_lowercase();
+    if backend == "lexical" || backend == "off" || backend == "disabled" {
+        return None;
+    }
+    if backend != "auto" && backend != "onnx" {
+        tracing::warn!("unknown ARTCRAFT_MCP_SYSTEM1_BACKEND '{backend}'; using automatic ONNX detection");
+    }
+
+    let candidates: Vec<std::path::PathBuf> = if let Ok(path) = std::env::var("ARTCRAFT_MCP_SYSTEM1_ONNX_MANIFEST") {
+        vec![std::path::PathBuf::from(path)]
+    } else {
+        vec![
+            std::path::PathBuf::from("artifacts/router/modernbert_von_router.int8.onnx.manifest.json"),
+            std::path::PathBuf::from("artifacts/router/modernbert_von_router.onnx.manifest.json"),
+        ]
+    };
+    for path in candidates {
+        match onnx::OnnxRouter::load_from_manifest(&path) {
+            Ok(Some(router)) => {
+                tracing::info!("loaded System 1 ONNX router artifact from {}", path.display());
+                return Some(router);
+            }
+            Ok(None) => {}
+            Err(error) => {
+                tracing::warn!("failed to load System 1 ONNX artifact {}: {error}", path.display());
+            }
+        }
+    }
+    None
 }
 
 fn fallback_decision() -> RouteDecision {
@@ -584,6 +633,154 @@ mod tests {
         let probe = probe.await.expect("probe task completes");
         assert!(!probe.rejected);
         assert_eq!(probe.value, 2);
+    }
+
+    #[test]
+    fn onnx_manifest_accepts_the_exported_non_autoregressive_contract() {
+        let manifest = super::onnx::OnnxArtifactManifest::from_json(
+            r#"{
+                "onnx": "modernbert_von_router.int8.onnx",
+                "tokenizer": "tokenizer.json",
+                "inputs": ["input_ids", "attention_mask"],
+                "outputs": ["choice_logits", "noul_logits"],
+                "autoregressive": false,
+                "uses_token_type_ids": false,
+                "temperature": 1.25,
+                "label_count": 3,
+                "id_to_label": ["__out_of_scope__", "artcraft_generate_image", "artcraft_edit_image"],
+                "out_of_scope_index": 0,
+                "max_length": 256
+            }"#,
+        )
+        .expect("valid export contract parses");
+        assert_eq!(manifest.max_length, 256);
+    }
+
+    #[test]
+    fn onnx_manifest_rejects_autoregressive_or_token_type_contracts() {
+        for (autoregressive, uses_token_type_ids) in [(true, false), (false, true)] {
+            let json = format!(
+                r#"{{
+                    "onnx": "router.onnx",
+                    "tokenizer": "tokenizer.json",
+                    "inputs": ["input_ids", "attention_mask"],
+                    "outputs": ["choice_logits", "noul_logits"],
+                    "autoregressive": {autoregressive},
+                    "uses_token_type_ids": {uses_token_type_ids},
+                    "temperature": 1.0,
+                    "label_count": 2,
+                    "id_to_label": ["__out_of_scope__", "artcraft_generate_image"],
+                    "out_of_scope_index": 0,
+                    "max_length": 256
+                }}"#
+            );
+            assert!(super::onnx::OnnxArtifactManifest::from_json(&json).is_err());
+        }
+    }
+
+    #[test]
+    fn onnx_manifest_rejects_wrong_out_of_scope_label_position() {
+        let manifest_json = r#"{
+            "onnx": "router.onnx",
+            "tokenizer": "tokenizer.json",
+            "inputs": ["input_ids", "attention_mask"],
+            "outputs": ["choice_logits", "noul_logits"],
+            "autoregressive": false,
+            "uses_token_type_ids": false,
+            "temperature": 1.0,
+            "label_count": 2,
+            "id_to_label": ["artcraft_generate_image", "artcraft_edit_image"],
+            "out_of_scope_index": 0,
+            "max_length": 256
+        }"#;
+        assert!(super::onnx::OnnxArtifactManifest::from_json(manifest_json).is_err());
+    }
+
+    #[test]
+    fn onnx_softmax_applies_exported_temperature() {
+        let probabilities = super::onnx::softmax_with_temperature(&[0.0, 2.0], 2.0);
+        assert!((probabilities[1] - std::f32::consts::E / (1.0 + std::f32::consts::E)).abs() < 0.0001);
+    }
+
+    #[test]
+    fn onnx_logits_suppress_tools_when_noul_guardrail_fires() {
+        let manifest_json = r#"{
+            "onnx": "router.onnx",
+            "tokenizer": "tokenizer.json",
+            "inputs": ["input_ids", "attention_mask"],
+            "outputs": ["choice_logits", "noul_logits"],
+            "autoregressive": false,
+            "uses_token_type_ids": false,
+            "temperature": 1.0,
+            "label_count": 3,
+            "id_to_label": ["__out_of_scope__", "artcraft_generate_image", "artcraft_edit_image"],
+            "out_of_scope_index": 0,
+            "max_length": 256
+        }"#;
+        let manifest = super::onnx::OnnxArtifactManifest::from_json(manifest_json).expect("manifest parses");
+        let decision = super::onnx::decision_from_logits(&[0.0, 8.0, 1.0], 3.0, &manifest, &summaries(), 2, None);
+        assert!(decision.candidates.is_empty());
+        assert!(!decision.fallback);
+    }
+
+    #[test]
+    fn onnx_logits_rank_choice_labels_and_exclude_out_of_scope() {
+        let manifest_json = r#"{
+            "onnx": "router.onnx",
+            "tokenizer": "tokenizer.json",
+            "inputs": ["input_ids", "attention_mask"],
+            "outputs": ["choice_logits", "noul_logits"],
+            "autoregressive": false,
+            "uses_token_type_ids": false,
+            "temperature": 1.0,
+            "label_count": 3,
+            "id_to_label": ["__out_of_scope__", "artcraft_generate_image", "artcraft_edit_image"],
+            "out_of_scope_index": 0,
+            "max_length": 256
+        }"#;
+        let manifest = super::onnx::OnnxArtifactManifest::from_json(manifest_json).expect("manifest parses");
+        let decision = super::onnx::decision_from_logits(&[0.0, 8.0, 1.0], -3.0, &manifest, &summaries(), 2, None);
+        assert_eq!(decision.candidates[0].name, "artcraft_generate_image");
+        assert!(decision.candidates.iter().all(|candidate| candidate.name != "__out_of_scope__"));
+    }
+
+    #[test]
+    fn onnx_low_confidence_out_of_scope_falls_back_instead_of_suppressing_tools() {
+        let manifest_json = r#"{
+            "onnx": "router.onnx",
+            "tokenizer": "tokenizer.json",
+            "inputs": ["input_ids", "attention_mask"],
+            "outputs": ["choice_logits", "noul_logits"],
+            "autoregressive": false,
+            "uses_token_type_ids": false,
+            "temperature": 1.0,
+            "label_count": 3,
+            "id_to_label": ["__out_of_scope__", "artcraft_generate_image", "artcraft_edit_image"],
+            "out_of_scope_index": 0,
+            "max_length": 256
+        }"#;
+        let manifest = super::onnx::OnnxArtifactManifest::from_json(manifest_json).expect("manifest parses");
+        let decision = super::onnx::decision_from_logits(&[2.0, 1.0, 0.0], -3.0, &manifest, &summaries(), 2, None);
+        assert!(decision.top1_confidence < TOP1_CONFIDENCE_THRESHOLD);
+        assert!(decision.fallback);
+    }
+
+    #[test]
+    fn onnx_router_executes_fixture_model_end_to_end_when_runtime_library_available() {
+        if std::env::var_os("ORT_DYLIB_PATH").is_none() {
+            eprintln!("skipping optional ONNX Runtime integration test; ORT_DYLIB_PATH is not set");
+            return;
+        }
+        let manifest_path = std::path::Path::new(env!("CARGO_MANIFEST_DIR"))
+            .join("../../artifacts/router/test-fixtures/plumbing-router.onnx.manifest.json");
+        let router = super::onnx::OnnxRouter::load_from_manifest(&manifest_path)
+            .expect("fixture manifest loads")
+            .expect("fixture manifest exists");
+        let decision = router
+            .route("generate an image", &summaries(), 2, None)
+            .expect("fixture model executes");
+        assert_eq!(decision.backend, RouterBackend::ModernBertOnnx);
+        assert_eq!(decision.candidates[0].name, "artcraft_generate_image");
     }
 
     #[test]
