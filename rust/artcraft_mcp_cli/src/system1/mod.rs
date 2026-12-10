@@ -17,11 +17,18 @@ pub const CIRCUIT_RECOVERY: Duration = Duration::from_secs(30);
 const EMBEDDED_SUMMARY_POOL: &str = include_str!(concat!(env!("CARGO_MANIFEST_DIR"), "/../../artifacts/router/summary_pool.json"));
 const EMBEDDED_SEMANTIC_GRAPH: &str = include_str!(concat!(env!("CARGO_MANIFEST_DIR"), "/../../artifacts/router/semantic_graph.json"));
 
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+enum CircuitState {
+    Closed,
+    OpenUntil(std::time::Instant),
+    HalfOpen,
+}
+
 #[derive(Debug)]
 pub struct RouterCircuit {
     timeout: Duration,
     recovery: Duration,
-    open_until: std::sync::Mutex<Option<std::time::Instant>>,
+    state: std::sync::Mutex<CircuitState>,
 }
 
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
@@ -33,7 +40,7 @@ pub struct CircuitOutcome<T> {
 
 impl RouterCircuit {
     pub fn new(timeout: Duration, recovery: Duration) -> Self {
-        Self { timeout, recovery, open_until: std::sync::Mutex::new(None) }
+        Self { timeout, recovery, state: std::sync::Mutex::new(CircuitState::Closed) }
     }
 
     pub async fn call<T, Fut, Op, Fallback>(&self, operation: Op, fallback: Fallback) -> CircuitOutcome<T>
@@ -43,22 +50,31 @@ impl RouterCircuit {
         Fallback: FnOnce() -> T,
     {
         let now = std::time::Instant::now();
-        if let Ok(open_until) = self.open_until.lock() {
-            if open_until.is_some_and(|instant| instant > now) {
-                return CircuitOutcome { value: fallback(), timed_out: false, rejected: true };
+        if let Ok(mut state) = self.state.lock() {
+            match *state {
+                CircuitState::OpenUntil(deadline) if deadline > now => {
+                    return CircuitOutcome { value: fallback(), timed_out: false, rejected: true };
+                }
+                CircuitState::OpenUntil(_) => {
+                    *state = CircuitState::HalfOpen;
+                }
+                CircuitState::HalfOpen => {
+                    return CircuitOutcome { value: fallback(), timed_out: false, rejected: true };
+                }
+                CircuitState::Closed => {}
             }
         }
 
         match tokio::time::timeout(self.timeout, operation()).await {
             Ok(value) => {
-                if let Ok(mut open_until) = self.open_until.lock() {
-                    *open_until = None;
+                if let Ok(mut state) = self.state.lock() {
+                    *state = CircuitState::Closed;
                 }
                 CircuitOutcome { value, timed_out: false, rejected: false }
             }
             Err(_) => {
-                if let Ok(mut open_until) = self.open_until.lock() {
-                    *open_until = Some(std::time::Instant::now() + self.recovery);
+                if let Ok(mut state) = self.state.lock() {
+                    *state = CircuitState::OpenUntil(std::time::Instant::now() + self.recovery);
                 }
                 CircuitOutcome { value: fallback(), timed_out: true, rejected: false }
             }
@@ -529,6 +545,45 @@ mod tests {
         let recovered = circuit.call(|| async { 3u32 }, || 0u32).await;
         assert!(!recovered.rejected);
         assert_eq!(recovered.value, 3);
+    }
+
+    #[tokio::test]
+    async fn circuit_allows_only_one_half_open_probe() {
+        use std::sync::Arc;
+
+        let circuit = Arc::new(RouterCircuit::new(Duration::from_millis(1), Duration::from_millis(20)));
+        let first = circuit
+            .call(
+                || async {
+                    tokio::time::sleep(Duration::from_millis(10)).await;
+                    1u32
+                },
+                || 0u32,
+            )
+            .await;
+        assert!(first.timed_out);
+        tokio::time::sleep(Duration::from_millis(22)).await;
+
+        let (probe_tx, probe_rx) = tokio::sync::oneshot::channel::<u32>();
+        let probe_circuit = Arc::clone(&circuit);
+        let probe = tokio::spawn(async move {
+            probe_circuit
+                .call(
+                    move || async move { probe_rx.await.unwrap_or(2) },
+                    || 0u32,
+                )
+                .await
+        });
+        tokio::task::yield_now().await;
+
+        let competing = circuit.call(|| async { 3u32 }, || 0u32).await;
+        assert!(competing.rejected);
+        assert_eq!(competing.value, 0);
+
+        probe_tx.send(2).expect("probe receiver is active");
+        let probe = probe.await.expect("probe task completes");
+        assert!(!probe.rejected);
+        assert_eq!(probe.value, 2);
     }
 
     #[test]

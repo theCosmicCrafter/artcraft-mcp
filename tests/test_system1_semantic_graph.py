@@ -4,6 +4,7 @@ from pathlib import Path
 from tools.system1_semantic_graph import (
     build_graph,
     cosine_sparse,
+    schema_terms,
     text_vector,
     tool_chains,
     write_graph,
@@ -23,6 +24,22 @@ def test_text_vector_is_normalized_and_deterministic():
     assert first == second
     norm = sum(v * v for v in first.values()) ** 0.5
     assert abs(norm - 1.0) < 0.0001
+
+
+def test_schema_terms_include_property_names_types_and_descriptions():
+    terms = schema_terms(
+        {
+            "properties": {
+                "image_media_token": {
+                    "type": "string",
+                    "description": "Source image media token for editing.",
+                }
+            }
+        }
+    )
+    assert "image_media_token" in terms
+    assert "string" in terms
+    assert "source image media token for editing" in terms
 
 
 def test_build_graph_threshold_deterministic_no_self_edges():

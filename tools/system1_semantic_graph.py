@@ -62,18 +62,57 @@ def text_vector(text: str, dimensions: int = 512) -> dict[str, float]:
     return {key: value / norm for key, value in sorted(vector.items()) if value}
 
 
-def summary_text(row: dict) -> str:
+def schema_terms(schema: dict) -> str:
+    """Return normalized schema property names, types, and descriptions."""
+    parts: list[str] = []
+
+    def normalize(text: object) -> str:
+        return re.sub(r"\s+", " ", re.sub(r"[^a-z0-9_]+", " ", str(text).lower())).strip()
+
+    def visit(node: object) -> None:
+        if isinstance(node, dict):
+            if isinstance(node.get("type"), str):
+                parts.append(normalize(node["type"]))
+            if isinstance(node.get("description"), str):
+                parts.append(normalize(node["description"]))
+            properties = node.get("properties")
+            if isinstance(properties, dict):
+                for name, property_schema in sorted(properties.items()):
+                    parts.append(normalize(name))
+                    visit(property_schema)
+            for key, value in sorted(node.items()):
+                if key != "properties" and isinstance(value, (dict, list)):
+                    visit(value)
+        elif isinstance(node, list):
+            for item in node:
+                visit(item)
+
+    visit(schema)
+    return " ".join(part for part in parts if part)
+
+
+def summary_text(row: dict, schema: dict | None = None) -> str:
     """Return the canonical text used for graph similarity."""
     tags = " ".join(row.get("tags") or [])
-    return f"{row.get('name', '')} {row.get('summary', '')} {tags}"
+    base = f"{row.get('name', '')} {row.get('summary', '')} {tags}"
+    if schema:
+        return f"{base} {schema_terms(schema)}"
+    return base
 
 
-def build_graph(summaries: list[dict], threshold: float = DEFAULT_THRESHOLD) -> dict:
+def build_graph(
+    summaries: list[dict],
+    threshold: float = DEFAULT_THRESHOLD,
+    schemas: dict[str, dict] | None = None,
+) -> dict:
     """Build an undirected deduplicated graph with edges at or above threshold."""
     if not 0.0 <= threshold <= 1.0:
         raise ValueError("threshold must be between 0 and 1")
     ordered = sorted(summaries, key=lambda row: row["name"])
-    vectors = {row["name"]: text_vector(summary_text(row)) for row in ordered}
+    vectors = {
+        row["name"]: text_vector(summary_text(row, (schemas or {}).get(row["name"])))
+        for row in ordered
+    }
     nodes = [row["name"] for row in ordered]
     edges = []
     for left_index, left in enumerate(nodes):
@@ -85,7 +124,7 @@ def build_graph(summaries: list[dict], threshold: float = DEFAULT_THRESHOLD) -> 
                         "source": left,
                         "target": right,
                         "weight": round(weight, 6),
-                        "features": {"vectorizer": "hashed-lexical-ngram-v1"},
+                        "features": {"vectorizer": "hashed-lexical-schema-ngram-v2"},
                     }
                 )
     edges.sort(key=lambda edge: (edge["source"], edge["target"]))
@@ -142,14 +181,31 @@ def load_summary_pool(path: Path) -> list[dict]:
     return rows
 
 
+def load_input_schemas(schema_dir: Path, names: list[str]) -> dict[str, dict]:
+    """Load input-schema objects for tools that have checked-in manifests."""
+    schemas: dict[str, dict] = {}
+    for name in names:
+        path = schema_dir / f"{name}.json"
+        if not path.exists():
+            continue
+        payload = json.loads(path.read_text(encoding="utf-8"))
+        parameters = payload.get("parameters")
+        if isinstance(parameters, dict):
+            schemas[name] = parameters
+    return schemas
+
+
 def main() -> int:
     """CLI entry point."""
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--summary-pool", type=Path, default=Path("artifacts/router/summary_pool.json"))
     parser.add_argument("--out", type=Path, default=Path("artifacts/router/semantic_graph.json"))
+    parser.add_argument("--schema-dir", type=Path, default=Path("schemas"))
     parser.add_argument("--threshold", type=float, default=DEFAULT_THRESHOLD)
     args = parser.parse_args()
-    graph = build_graph(load_summary_pool(args.summary_pool), threshold=args.threshold)
+    summaries = load_summary_pool(args.summary_pool)
+    schemas = load_input_schemas(args.schema_dir, [row["name"] for row in summaries])
+    graph = build_graph(summaries, threshold=args.threshold, schemas=schemas)
     write_graph(graph, args.out)
     print(f"wrote {len(graph['nodes'])} nodes / {len(graph['edges'])} edges to {args.out}")
     return 0

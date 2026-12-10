@@ -1,6 +1,6 @@
 {
-  "dataset_hash": "38deaf8fac044979b2eb92ea3af8dd69",
-  "eval_count": 85,
+  "dataset_hash": "eb899fef6df410fabb7ac9096e243b1b",
+  "eval_count": 92,
   "files": {
     "eval": "dataset_eval.jsonl",
     "train": "dataset_train.jsonl"
@@ -110,6 +110,6 @@
     "artcraft_upload_studio_shot",
     "artcraft_upload_video"
   ],
-  "train_count": 342,
+  "train_count": 369,
   "version": 1
 }

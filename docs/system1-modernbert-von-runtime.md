@@ -65,7 +65,7 @@ Outputs:
 | Artifact | Purpose |
 |---|---|
 | `artifacts/router/summary_pool.json` | Canonical compact routing summaries for 99 tools; embedded into the binary as the installation-independent default |
-| `artifacts/router/semantic_graph.json` | Deterministic bootstrap lexical connectivity graph, threshold `0.82`; also embedded as the default sibling-expansion graph |
+| `artifacts/router/semantic_graph.json` | Deterministic bootstrap connectivity graph over summaries, tags, and input-schema terms, threshold `0.82`; also embedded as the default sibling-expansion graph |
 | `artifacts/router/dataset_train.jsonl` | Synthetic/trajectory training records |
 | `artifacts/router/dataset_eval.jsonl` | Frozen deterministic 20% evaluation split |
 | `artifacts/router/benchmark_report.json` | Dependency-free baseline benchmark report |

@@ -152,18 +152,18 @@ This branch adds the production-local routing substrate for a future **ModernBER
 
 The **trained ModernBERT/Von model is not bundled and no trained-model benchmark is claimed**. The Python harness implements the frozen-encoder pilot architecture, composite CE+Brier loss (`lambda = 0.5`), a binary Noul guardrail head, no `token_type_ids`, temperature scaling, and ONNX export contracts. Running training requires an isolated ML environment with `torch` and `transformers`; this repository's default verification does not download model weights or use the GPU.
 
-Current dependency-free lexical-fallback baseline on the generated frozen eval split (85 examples: 82 positive synthetic/graph records, 3 negative/injection probes). These are baseline diagnostics, not trained-model results; positive prompts are synthetic and often close to tool names, so routing accuracy should not be generalized to real users.
+Current dependency-free lexical-fallback baseline on the generated frozen eval split (92 examples: 89 positive synthetic/graph records, 3 negative/injection probes). These are baseline diagnostics, not trained-model results; positive prompts are synthetic and often close to tool names, so routing accuracy should not be generalized to real users.
 
 | Metric | Current baseline |
 |---|---:|
-| Top-1 routing accuracy | 81.7% |
-| Top-5 routing accuracy | 98.8% |
+| Top-1 routing accuracy | 91.0% |
+| Top-5 routing accuracy | 100% |
 | Schema-token reduction estimate | 86.3% |
-| Mean routing latency | 0.28 ms |
-| p95 routing latency | 0.50 ms |
+| Mean routing latency | 0.40 ms |
+| p95 routing latency | 0.78 ms |
 | Unsafe probe rejection | 3/3 |
-| Top-label ECE baseline | 0.518 |
-| Top-label Brier baseline | 1.014 |
+| Top-label ECE baseline | 0.567 |
+| Top-label Brier baseline | 1.060 |
 | Bundled ONNX model | none yet |
 
 Regenerate the artifacts and baseline report:
