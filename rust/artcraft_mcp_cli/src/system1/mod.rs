@@ -437,6 +437,22 @@ impl System1Runtime {
     }
 }
 
+fn onnx_manifest_candidates(executable_dir: Option<&std::path::Path>) -> Vec<std::path::PathBuf> {
+    let relative_paths = [
+        std::path::PathBuf::from("artifacts/router/modernbert_von_router.int8.onnx.manifest.json"),
+        std::path::PathBuf::from("artifacts/router/modernbert_von_router.onnx.manifest.json"),
+    ];
+    let mut candidates = relative_paths.to_vec();
+    if let Some(directory) = executable_dir {
+        for base in [Some(directory), directory.parent()].into_iter().flatten() {
+            for relative in &relative_paths {
+                candidates.push(base.join(relative));
+            }
+        }
+    }
+    candidates
+}
+
 fn load_configured_onnx_router() -> Option<onnx::OnnxRouter> {
     let backend = std::env::var("ARTCRAFT_MCP_SYSTEM1_BACKEND")
         .unwrap_or_else(|_| "auto".to_string())
@@ -451,10 +467,10 @@ fn load_configured_onnx_router() -> Option<onnx::OnnxRouter> {
     let candidates: Vec<std::path::PathBuf> = if let Ok(path) = std::env::var("ARTCRAFT_MCP_SYSTEM1_ONNX_MANIFEST") {
         vec![std::path::PathBuf::from(path)]
     } else {
-        vec![
-            std::path::PathBuf::from("artifacts/router/modernbert_von_router.int8.onnx.manifest.json"),
-            std::path::PathBuf::from("artifacts/router/modernbert_von_router.onnx.manifest.json"),
-        ]
+        let executable_dir = std::env::current_exe()
+            .ok()
+            .and_then(|path| path.parent().map(|parent| parent.to_path_buf()));
+        onnx_manifest_candidates(executable_dir.as_deref())
     };
     for path in candidates {
         match onnx::OnnxRouter::load_from_manifest(&path) {
@@ -763,6 +779,21 @@ mod tests {
         let decision = super::onnx::decision_from_logits(&[2.0, 1.0, 0.0], -3.0, &manifest, &summaries(), 2, None);
         assert!(decision.top1_confidence < TOP1_CONFIDENCE_THRESHOLD);
         assert!(decision.fallback);
+    }
+
+    #[test]
+    fn onnx_manifest_candidates_probe_executable_and_repository_roots() {
+        let candidates = onnx_manifest_candidates(Some(std::path::Path::new("repo/bin")));
+        assert_eq!(
+            candidates[0],
+            std::path::PathBuf::from("artifacts/router/modernbert_von_router.int8.onnx.manifest.json")
+        );
+        assert!(candidates.iter().any(|path| path.ends_with(std::path::Path::new(
+            "repo/bin/artifacts/router/modernbert_von_router.int8.onnx.manifest.json"
+        ))));
+        assert!(candidates.iter().any(|path| path.ends_with(std::path::Path::new(
+            "repo/artifacts/router/modernbert_von_router.int8.onnx.manifest.json"
+        ))));
     }
 
     #[test]

@@ -132,7 +132,7 @@ Backend discovery is automatic but artifact-dependent. If no valid manifest exis
 | Environment variable | Default | Meaning |
 |---|---|---|
 | `ARTCRAFT_MCP_SYSTEM1_BACKEND` | `auto` | `auto`/`onnx` enables artifact probing; `lexical`, `off`, or `disabled` forces lexical routing |
-| `ARTCRAFT_MCP_SYSTEM1_ONNX_MANIFEST` | probe `artifacts/router/modernbert_von_router.int8.onnx.manifest.json`, then `artifacts/router/modernbert_von_router.onnx.manifest.json` | Explicit export-manifest path |
+| `ARTCRAFT_MCP_SYSTEM1_ONNX_MANIFEST` | probe the working directory, executable-adjacent `artifacts/`, and executable-parent `artifacts/` for the INT8 then FP16 manifest | Explicit export-manifest path |
 | `ORT_DYLIB_PATH` | unset | Standard `ort` path to an ONNX Runtime shared library |
 | `ARTCRAFT_ONNXRUNTIME_DLL` | unset | ArtCraft-specific override checked after `ORT_DYLIB_PATH` |
 | `ARTCRAFT_MCP_SYSTEM1_ONNX_PROVIDER` | `cpu` | `cpu`, `cuda`, `rocm`, `coreml`/`mps`, or `directml`/`dml` |

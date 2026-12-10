@@ -67,6 +67,7 @@ credentials.json
 !artifacts/router/test-fixtures/plumbing-router.onnx
 artifacts/router/modernbert_von_router*.onnx.manifest.json
 artifacts/router/tokenizer.json
+bin/*.dll
 models/
 checkpoints/
 weights/
