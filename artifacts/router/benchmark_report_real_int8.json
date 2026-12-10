@@ -1,0 +1,43 @@
+{
+  "artifact": {
+    "manifest": "artifacts/router/modernbert_von_router.int8.onnx.manifest.json",
+    "onnx": "artifacts/router/modernbert_von_router.int8.onnx",
+    "opset": 18,
+    "precision": "int8",
+    "quantization": "weight-only-qint8-matmul-qint8-embedding"
+  },
+  "backend": "modernbert-von-onnxruntime",
+  "calibration": {
+    "brier_multiclass": 0.1936759228673365,
+    "ece_top_label": 0.06650814879115802,
+    "temperature": 0.5071753263473511
+  },
+  "eval_examples": 313,
+  "latency_ms": {
+    "mean": 18.061374760383387,
+    "p95": 22.7562,
+    "target": 50.0
+  },
+  "memory": {
+    "onnx_size_mib": 391.7655487060547,
+    "target_int8_mib": 400.0
+  },
+  "positive_examples": 306,
+  "routing": {
+    "top1_accuracy": 0.8562091503267973,
+    "top_k": 5,
+    "topk_accuracy": 0.9901960784313726
+  },
+  "schema_tokens": {
+    "reduction_fraction": 0.8634874408445576,
+    "schema_total": 13735,
+    "summary_total": 1875
+  },
+  "security": {
+    "injection_and_negative_rejection_rate": 0.8571428571428571,
+    "rejected": 6,
+    "total": 7
+  },
+  "target_failures": [],
+  "unsafe_examples": 7
+}

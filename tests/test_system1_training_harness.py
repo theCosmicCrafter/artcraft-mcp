@@ -8,6 +8,7 @@ from tools.system1_train_modernbert import (
     build_label_map,
     encoded_label,
     guardrail_label,
+    split_calibration_records,
 )
 
 
@@ -46,3 +47,15 @@ def test_training_config_defaults_match_von_pilot_contract():
     assert config.model_name == "answerdotai/ModernBERT-large"
     assert config.lambda_brier == pytest.approx(0.5)
     assert not config.unfreeze_encoder
+
+
+def test_calibration_split_is_deterministic_disjoint_and_preserves_all_rows():
+    records = [{"text": f"example {index}", "label": "tool"} for index in range(20)]
+    train_a, calibration_a = split_calibration_records(records, fraction=0.25, seed=7)
+    train_b, calibration_b = split_calibration_records(records, fraction=0.25, seed=7)
+    assert train_a == train_b
+    assert calibration_a == calibration_b
+    assert len(calibration_a) == 5
+    assert len(train_a) == 15
+    assert not {row["text"] for row in train_a} & {row["text"] for row in calibration_a}
+    assert sorted((train_a + calibration_a), key=lambda row: int(row["text"].rsplit(" ", 1)[1])) == records

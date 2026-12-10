@@ -28,9 +28,9 @@ class TrainingConfig:
     train_path: Path = Path("artifacts/router/dataset_train.jsonl")
     eval_path: Path = Path("artifacts/router/dataset_eval.jsonl")
     output_dir: Path = Path("artifacts/router/training")
-    epochs: int = 3
-    batch_size: int = 8
-    learning_rate: float = 2e-4
+    epochs: int = 10
+    batch_size: int = 16
+    learning_rate: float = 2e-3
     lambda_brier: float = 0.5
     max_length: int = 256
     seed: int = 20261209
@@ -64,6 +64,19 @@ def encoded_label(row: dict, label_to_id: dict[str, int]) -> int:
 def guardrail_label(row: dict) -> int:
     """Map records into the Noul binary guardrail target."""
     return int(bool(row.get("negative") or row.get("injection")))
+
+
+def split_calibration_records(records: list[dict], *, fraction: float = 0.2, seed: int) -> tuple[list[dict], list[dict]]:
+    """Split training rows into fit and calibration subsets without eval leakage."""
+    if not 0.0 < fraction < 1.0:
+        raise ValueError("calibration fraction must be between 0 and 1")
+    indices = list(range(len(records)))
+    random.Random(seed).shuffle(indices)
+    calibration_count = max(1, round(len(records) * fraction)) if records else 0
+    calibration_indices = set(indices[:calibration_count])
+    fit_records = [row for index, row in enumerate(records) if index not in calibration_indices]
+    calibration_records = [row for index, row in enumerate(records) if index in calibration_indices]
+    return fit_records, calibration_records
 
 
 def set_seed(seed: int) -> None:
@@ -151,6 +164,7 @@ def train(config: TrainingConfig) -> dict:
 
     train_records = read_jsonl(config.train_path)
     eval_records = read_jsonl(config.eval_path)
+    fit_records, calibration_records = split_calibration_records(train_records, seed=config.seed)
     label_to_id = build_label_map(train_records + eval_records)
     tokenizer = AutoTokenizer.from_pretrained(config.model_name)
 
@@ -193,14 +207,16 @@ def train(config: TrainingConfig) -> dict:
         def forward(self, input_ids, attention_mask):
             # ModernBERT does not use token_type_ids; do not pass or synthesize them.
             encoded = self.encoder(input_ids=input_ids, attention_mask=attention_mask)
-            pooled = encoded.last_hidden_state[:, 0]
+            hidden = encoded.last_hidden_state
+            mask = attention_mask.unsqueeze(-1).to(dtype=hidden.dtype)
+            pooled = (hidden * mask).sum(dim=1) / mask.sum(dim=1).clamp_min(1.0)
             return self.choice(pooled), self.noul(pooled).squeeze(-1)
 
     device = torch.device("cuda" if torch.cuda.is_available() else "cpu")
     model = VonModernBertRouter().to(device)
     trainable = [parameter for parameter in model.parameters() if parameter.requires_grad]
     optimizer = torch.optim.AdamW(trainable, lr=config.learning_rate)
-    loader = DataLoader(RoutingDataset(train_records), batch_size=config.batch_size, shuffle=True)
+    loader = DataLoader(RoutingDataset(fit_records), batch_size=config.batch_size, shuffle=True)
 
     model.train()
     for _epoch in range(config.epochs):
@@ -218,24 +234,28 @@ def train(config: TrainingConfig) -> dict:
             optimizer.step()
 
     model.eval()
-    eval_loader = DataLoader(RoutingDataset(eval_records), batch_size=config.batch_size)
-    all_logits = []
-    all_labels = []
-    guard_correct = 0
-    guard_total = 0
-    with torch.no_grad():
-        for batch in eval_loader:
-            input_ids = batch["input_ids"].to(device)
-            attention_mask = batch["attention_mask"].to(device)
-            labels = batch["label"].to(device)
-            choice_logits, noul_logits = model(input_ids, attention_mask)
-            all_logits.append(choice_logits)
-            all_labels.append(labels)
-            guard_correct += ((noul_logits > 0).long() == batch["guard"].to(device).long()).sum().item()
-            guard_total += len(labels)
-    logits = torch.cat(all_logits)
-    labels = torch.cat(all_labels)
-    temperature = fit_temperature_torch(logits, labels)
+
+    def collect_predictions(records):
+        prediction_loader = DataLoader(RoutingDataset(records), batch_size=config.batch_size)
+        all_logits = []
+        all_labels = []
+        guard_correct = 0
+        guard_total = 0
+        with torch.no_grad():
+            for batch in prediction_loader:
+                input_ids = batch["input_ids"].to(device)
+                attention_mask = batch["attention_mask"].to(device)
+                labels = batch["label"].to(device)
+                choice_logits, noul_logits = model(input_ids, attention_mask)
+                all_logits.append(choice_logits)
+                all_labels.append(labels)
+                guard_correct += ((noul_logits > 0).long() == batch["guard"].to(device).long()).sum().item()
+                guard_total += len(labels)
+        return torch.cat(all_logits), torch.cat(all_labels), guard_correct, guard_total
+
+    calibration_logits, calibration_labels, _, _ = collect_predictions(calibration_records)
+    temperature = fit_temperature_torch(calibration_logits, calibration_labels)
+    logits, labels, guard_correct, guard_total = collect_predictions(eval_records)
     calibrated = torch.softmax(logits / temperature, dim=-1)
     accuracy = float((calibrated.argmax(dim=-1) == labels).float().mean().item())
     ece = expected_calibration_error_torch(calibrated, labels)
@@ -253,12 +273,14 @@ def train(config: TrainingConfig) -> dict:
             "ece": ece,
             "guardrail_accuracy": guard_correct / max(1, guard_total),
             "examples": len(eval_records),
+            "calibration_examples": len(calibration_records),
+            "calibration_method": "train-split-temperature-scaling-no-eval-leakage",
         },
     }
     output = config.output_dir / "modernbert_von_router.pt"
     torch.save(checkpoint, output)
     manifest = {key: value for key, value in checkpoint.items() if key != "model_state_dict"}
-    manifest["checkpoint"] = str(output)
+    manifest["checkpoint"] = output.as_posix()
     (config.output_dir / "training_manifest.json").write_text(
         json.dumps(manifest, indent=2, sort_keys=True) + "\n", encoding="utf-8"
     )
@@ -272,9 +294,9 @@ def parse_args() -> TrainingConfig:
     parser.add_argument("--train", type=Path, default=TrainingConfig.train_path)
     parser.add_argument("--eval", type=Path, default=TrainingConfig.eval_path)
     parser.add_argument("--output-dir", type=Path, default=TrainingConfig.output_dir)
-    parser.add_argument("--epochs", type=int, default=3)
-    parser.add_argument("--batch-size", type=int, default=8)
-    parser.add_argument("--learning-rate", type=float, default=2e-4)
+    parser.add_argument("--epochs", type=int, default=10)
+    parser.add_argument("--batch-size", type=int, default=16)
+    parser.add_argument("--learning-rate", type=float, default=2e-3)
     parser.add_argument("--lambda-brier", type=float, default=0.5)
     parser.add_argument("--max-length", type=int, default=256)
     parser.add_argument("--unfreeze-encoder", action="store_true")

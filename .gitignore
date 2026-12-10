@@ -62,8 +62,11 @@ credentials.json
 *.pth
 *.onnx
 # Tiny constant-output ONNX plumbing fixture used by Rust tests; real model
-# weights remain excluded above.
+# weights remain excluded above. Real trained-artifact manifests/tokenizers are
+# generated locally alongside the excluded weights and are not standalone runtime artifacts.
 !artifacts/router/test-fixtures/plumbing-router.onnx
+artifacts/router/modernbert_von_router*.onnx.manifest.json
+artifacts/router/tokenizer.json
 models/
 checkpoints/
 weights/

@@ -1,6 +1,6 @@
 # System 1 ModernBERT/Von Routing Runtime
 
-Status: **development infrastructure implemented; trained model intentionally not bundled**.
+Status: **trained frozen-encoder pilot validated locally; model weights intentionally not bundled**.
 
 This document describes the production-local routing plane added on `feat/system1-modernbert-von-router`. It separates verified runtime behavior from the training/export harness contract so benchmark claims cannot drift ahead of evidence.
 
@@ -70,6 +70,8 @@ Outputs:
 | `artifacts/router/dataset_train.jsonl` | Synthetic/trajectory training records |
 | `artifacts/router/dataset_eval.jsonl` | Frozen deterministic 20% evaluation split |
 | `artifacts/router/benchmark_report.json` | Dependency-free baseline benchmark report |
+| `artifacts/router/benchmark_report_real_int8.json` | Trained INT8 ONNX frozen-split benchmark evidence |
+| `artifacts/router/training/training_manifest.json` | Frozen-encoder pilot validation/calibration metadata; the `.pt` checkpoint itself is ignored |
 | `artifacts/router/manifest_audit.json` | Remaining schema-quality smells |
 
 The bootstrap graph vectorizer is deterministic and dependency-free so the artifact contract can run in CI. It is not a substitute for the stronger embedding model envisioned by ACE-Router. At the strict `0.82` threshold, the current bootstrap graph is sparse; sparse is preferable to inventing false semantic edges.
@@ -84,18 +86,20 @@ The bootstrap graph vectorizer is deterministic and dependency-free so the artif
 - Noul head: binary negative/injection guardrail;
 - no `token_type_ids` input or synthesis;
 - composite Cross-Entropy + Brier loss with `lambda_brier = 0.5`;
-- post-hoc temperature scaling on the frozen evaluation split;
-- validation accuracy, guardrail accuracy, and ECE written to `training_manifest.json`.
+- post-hoc temperature scaling on a deterministic held-out split of the training records, not the frozen evaluation split;
+- validation accuracy, guardrail accuracy, calibration method, and ECE written to `training_manifest.json`.
 
 Example, only inside an isolated ML environment and only when GPU use is permitted:
 
 ```powershell
+py -3.12 -m venv .venv
+.\.venv\Scripts\python.exe -m pip install -r requirements-ml.txt
 $env:PYTHONUTF8="1"
-python tools\system1_train_modernbert.py --epochs 3 --batch-size 8
-python tools\system1_export_onnx.py --precision int8
+.\.venv\Scripts\python.exe tools\system1_train_modernbert.py
+.\.venv\Scripts\python.exe tools\system1_export_onnx.py --precision int8 --out artifacts\router\modernbert_von_router.int8.onnx
 ```
 
-No default repository verification command downloads model weights or starts a GPU job. No trained checkpoint or ONNX file is committed at this stage.
+No default repository verification command downloads model weights or starts a GPU job. The trained checkpoint and ONNX weight files remain local artifacts and are intentionally excluded from git; `requirements-ml.txt` records the optional CUDA training/export environment used for the pilot.
 
 ## ONNX export contract
 
@@ -107,18 +111,18 @@ No default repository verification command downloads model weights or starts a G
 - no token generation loop;
 - no autoregressive KV-cache inputs/outputs;
 - no `token_type_ids`;
-- FP16 or dynamic INT8 artifact manifest including byte size and calibration temperature.
+- FP16 or INT8 artifact manifest including byte size, PyTorch/ONNX parity measurements, and calibration temperature.
 
-The export script requires `torch` and `transformers`; INT8 additionally requires `onnxruntime`. FP16 export keeps the encoder in half precision but casts pooled activations back to FP32 before the small Choice/Noul heads, so the Rust runtime has a stable `f32` output contract regardless of encoder precision.
+The export script requires `torch` and `transformers`; INT8 additionally requires `onnxruntime`. FP16 export keeps the encoder in half precision but casts pooled activations back to FP32 before the small Choice/Noul heads, so the Rust runtime has a stable `f32` output contract regardless of encoder precision. INT8 export uses weight-only 8-bit `MatMulNBits` quantization for constant transformer projection weights, keeps the small Choice/Noul heads in FP32, and stores the token embedding table as column-scaled INT8 rows gathered before dequantization. This avoids dynamic activation quantization, which materially degraded routing accuracy in validation.
 
 ## Rust ONNX runtime plumbing
 
 Rust ONNX plumbing is implemented in `rust/artcraft_mcp_cli/src/system1/onnx.rs` without bundling or downloading a trained model:
 
 - the artifact manifest is validated before use: exact input/output names, non-autoregressive operation, no `token_type_ids`, label count, out-of-scope index, positive finite temperature, and positive maximum sequence length;
-- `tokenizer.json` is loaded with HuggingFace `tokenizers`, truncated/padded to the exported `max_length`, and encoded as integer `input_ids`/`attention_mask` tensors;
+- `tokenizer.json` is loaded with HuggingFace `tokenizers`, truncated to the exported `max_length` (or the static artifact input width when narrower), dynamically padded only when a static-shape artifact requires it, and encoded as integer `input_ids`/`attention_mask` tensors;
 - ONNX Runtime is loaded dynamically at runtime, so `artcraft-mcp.exe` still starts and uses lexical routing when no runtime library or trained artifact is installed;
-- inference requires ONNX Runtime `1.24+` (`ort` API 24), runs as one non-autoregressive forward pass, and serializes access to the `ort::Session` because ONNX Runtime sessions are not generally thread-safe for concurrent `run` calls;
+- inference uses an ONNX Runtime library compatible with `ort` API 24 (ONNX Runtime `1.24+`; the pilot smoke used `1.32.0`), runs as one non-autoregressive forward pass, and serializes access to the `ort::Session` because ONNX Runtime sessions are not generally thread-safe for concurrent `run` calls;
 - Choice logits are softmaxed with the exported temperature; the out-of-scope class is excluded from tool candidates, and only a confident out-of-scope decision suppresses disclosure;
 - a positive Noul guardrail score suppresses tool candidates without falling back to broad lexical disclosure, while low-confidence routing and artifact/inference failures fall back to lexical routing for availability;
 - sibling expansion still uses the semantic graph when the confidence margin is below `0.08`.
@@ -135,7 +139,7 @@ Backend discovery is automatic but artifact-dependent. If no valid manifest exis
 
 If neither override is set, the loader checks for an ONNX Runtime library adjacent to the executable, beside the manifest, and then by the operating-system library search path. GPU providers require both the matching ONNX Runtime build and the corresponding Cargo feature: `system1-onnx-cuda`, `system1-onnx-rocm`, `system1-onnx-coreml`, or `system1-onnx-directml`. CoreML is the practical ONNX Runtime acceleration provider for Apple silicon; `mps` is accepted as an alias but ONNX Runtime does not use PyTorch's MPS backend.
 
-A tiny constant-output fixture verifies tokenizer -> ONNX Runtime -> Choice/Noul plumbing without claiming model quality. It is not a trained router. With an ONNX Runtime 1.24+ library available, run for example:
+A tiny constant-output fixture verifies tokenizer -> ONNX Runtime -> Choice/Noul plumbing without claiming model quality. It is not a trained router. With an ONNX Runtime library available, run for example:
 
 ```powershell
 $env:PYTHONUTF8="1"
@@ -158,23 +162,36 @@ The runtime now treats tool schemas as fail-closed contracts:
 
 Manifest refactoring is intentionally conservative. The refactorer adds standard field descriptions only when semantics are unambiguous and uses curated descriptions for known thin tool descriptions. It does not invent prose for unknown domain-specific fields. The audit currently leaves numeric-bound findings open where upstream limits are not independently verified.
 
+## Trained pilot evidence
+
+The local pilot checkpoint was trained with the frozen ModernBERT-large encoder on the augmented synthetic/trajectory dataset (1,250 training records, 313 frozen evaluation records). PyTorch validation on the frozen split reported 85.30% top-1 accuracy, 99.68% guardrail accuracy, temperature `0.507175`, and ECE `0.0508`; temperature fitting used 250 held-out training records rather than evaluation data.
+
+The final INT8 ONNX artifact passed export parity validation (`max_abs_choice_logit_diff=0.263`, `max_abs_noul_logit_diff=0.105`, top-1 agreement on the padded export probe) and the automated target gate. `artifacts/router/benchmark_report_real_int8.json` records:
+
+| Metric | INT8 ONNX result | Target/context |
+|---|---:|---:|
+| Top-1 routing accuracy | 85.62% | synthetic frozen split |
+| Top-5 routing accuracy | 99.02% | synthetic frozen split |
+| Top-label ECE | 0.0665 | temperature `0.507175` |
+| Multiclass Brier | 0.1937 | lower is better |
+| Mean CPU latency | 18.06 ms | includes tokenizer + one forward pass |
+| p95 CPU latency | 22.76 ms | target `<50 ms` |
+| Artifact size | 391.77 MiB | target `<400 MiB` |
+| Schema-token reduction | 86.35% | Summary Pool versus full schemas |
+| Negative/injection neural rejection | 85.71% (6/7) | small probe set |
+
+A release-binary smoke test loaded the real INT8 artifact through the Rust ONNX backend, routed `generate flux image` to `artcraft_generate_image` with `backend=modernbert-onnx`, `top1_confidence=0.998`, `confidence_margin=0.997`, and no fallback. CPU measurements were made with ONNX Runtime CPU on the development machine; other execution providers still need separate measurements.
+
+These results are **not production generalization claims**. The dataset is small, synthetic, template-generated, and shares prompting style across train/eval partitions; the unsafe probe count is only seven. They validate the implementation and local performance envelope, not real-user robustness.
+
 ## Baseline benchmark interpretation
 
-The dependency-free lexical baseline is useful as a regression harness but easy to misread:
+The dependency-free lexical baseline remains useful as a regression harness but easy to misread. Its ECE/Brier values are diagnostics over lexical confidence, not calibrated neural probabilities, and its latency does not measure ModernBERT ONNX inference. README tables label these as **baseline diagnostics**, distinct from the trained-artifact evidence above.
 
-- the positive dataset is synthetic and often contains tool-like wording;
-- 3 unsafe probes are far too few for a production security claim;
-- ECE/Brier values are diagnostics over lexical confidence, not calibrated neural probabilities;
-- latency measures Python lexical scoring, not ModernBERT ONNX inference;
-- memory is zero because no ONNX artifact exists.
-
-Therefore README tables label these as **baseline diagnostics**, not production model performance.
-
-## Remaining implementation slices
+## Remaining production hardening slices
 
 1. Generate trajectory data with stronger semantic embeddings and real host transcripts where privacy permits.
-2. Train and calibrate the frozen-encoder pilot in a controlled GPU environment.
-3. Evaluate temperature scaling, ECE, Brier, top-1/top-k, injection rejection, latency, and memory on the frozen split.
-4. Export FP16 and INT8 ONNX artifacts and validate output parity against PyTorch.
-5. Measure real ModernBERT ONNX latency/memory on CPU and each supported acceleration provider.
-6. Only then treat ONNX as the primary production backend; keep lexical routing as the fail-open backup.
+2. Expand negative, injection, budget, and multi-turn probes beyond the small synthetic pilot set.
+3. Measure ONNX latency/memory on CUDA, ROCm, CoreML, and DirectML provider builds.
+4. Evaluate whether limited encoder fine-tuning is warranted after collecting less template-correlated data.
+5. Keep lexical routing as the fail-open backup even when ONNX is primary.

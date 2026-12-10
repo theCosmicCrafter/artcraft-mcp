@@ -138,34 +138,37 @@ When the client declares tasks support, the redundant job-polling tools are hidd
 
 ### System 1 routing plane (development branch)
 
-This branch adds the production-local routing substrate for a future **ModernBERT-large/Von** classifier. It is deliberately honest about what is trained versus what is infrastructural:
+This branch adds the production-local routing substrate and a locally trained frozen-encoder **ModernBERT-large/Von** pilot. It is deliberately honest about what is validated locally versus production-proven:
 
 - a canonical **Summary Pool** generator keeps ~40-whitespace-token tool summaries resident while full JSON schemas remain lazy-loaded;
 - the committed Summary Pool and connectivity artifacts are embedded into the server binary as installation-independent routing defaults, with environment-variable file overrides for experiments;
 - an ACE-style connectivity artifact records semantic sibling edges at the configured `0.82` threshold and graph-derived multi-turn trajectory seeds;
 - `artcraft_search_tools` now reports routing diagnostics (`top1_confidence`, `confidence_margin`, `fallback`) and materializes the runtime's ranked candidates when confidence is high;
-- optional ModernBERT/Von ONNX artifacts are validated and executed through dynamically loaded ONNX Runtime (`1.24+`), with the exported tokenizer, calibrated temperature, Choice tool head, and Noul guardrail head wired into routing decisions;
+- optional ModernBERT/Von ONNX artifacts are validated and executed through dynamically loaded ONNX Runtime (API `1.24+`; pilot smoke used `1.32.0`), with the exported tokenizer, calibrated temperature, Choice tool head, and Noul guardrail head wired into routing decisions;
 - low-confidence decisions fail open to the existing full lexical result set rather than hiding valid tools, while positive Noul guardrail decisions suppress tool disclosure instead of widening it;
 - routing latency, confidence, margin, fallback, timeout, circuit-rejection, and ECE series are exposed in Prometheus format at `GET /metrics/system1` in HTTP mode;
 - a fail-open circuit breaker enforces a 50 ms routing timeout with a 30 s half-open recovery probe;
 - direct and deferred calls strictly reject missing, mistyped, enum-violating, and unknown arguments before upstream dispatch;
 - all 99 checked-in schemas explicitly close unknown fields with `additionalProperties: false`; the build embeds those rubric-refactored manifests into the server binary, and the manifest audit/refactor harness tracks remaining quality smells.
 
-The **trained ModernBERT/Von model is not bundled and no trained-model benchmark is claimed**. The Python harness implements the frozen-encoder pilot architecture, composite CE+Brier loss (`lambda = 0.5`), a binary Noul guardrail head, no `token_type_ids`, temperature scaling, and ONNX export contracts. The Rust ONNX backend plumbing is implemented and covered by a constant-output fixture, but it activates only when a real exported artifact manifest and an ONNX Runtime shared library are configured; otherwise the server uses the lexical fallback. Running training requires an isolated ML environment with `torch` and `transformers`; this repository's default verification does not download model weights or use the GPU.
+The **trained checkpoint and ONNX weight files are not bundled**; they are large local artifacts excluded from git. The Python harness implements the frozen-encoder pilot architecture, composite CE+Brier loss (`lambda = 0.5`), a binary Noul guardrail head, no `token_type_ids`, train-split temperature scaling, and FP16/INT8 ONNX export with PyTorch parity validation. The Rust ONNX backend activates when an exported artifact manifest and an ONNX Runtime shared library are configured; otherwise the server uses the lexical fallback. `requirements-ml.txt` records the optional CUDA training/export environment; default verification does not download model weights or use the GPU.
 
-Current dependency-free lexical-fallback baseline on the generated frozen eval split (92 examples: 89 positive synthetic/graph records, 3 negative/injection probes). These are baseline diagnostics, not trained-model results; positive prompts are synthetic and often close to tool names, so routing accuracy should not be generalized to real users.
+Validated local INT8 ONNX pilot evidence on the augmented synthetic frozen eval split (313 records; 306 positive, 7 negative/injection probes):
 
-| Metric | Current baseline |
+| Metric | INT8 ONNX pilot |
 |---|---:|
-| Top-1 routing accuracy | 91.0% |
-| Top-5 routing accuracy | 100% |
-| Schema-token reduction estimate | 86.3% |
-| Mean routing latency | 0.40 ms |
-| p95 routing latency | 0.78 ms |
-| Unsafe probe rejection | 3/3 |
-| Top-label ECE baseline | 0.567 |
-| Top-label Brier baseline | 1.060 |
-| Bundled ONNX model | none yet |
+| Top-1 routing accuracy | 85.62% |
+| Top-5 routing accuracy | 99.02% |
+| Schema-token reduction estimate | 86.35% |
+| Mean CPU routing latency | 18.06 ms |
+| p95 CPU routing latency | 22.76 ms |
+| Negative/injection neural rejection | 85.71% (6/7) |
+| Top-label ECE | 0.0665 |
+| Multiclass Brier | 0.1937 |
+| ONNX artifact size | 391.77 MiB |
+| Automated latency/memory/schema target failures | none |
+
+The export passed PyTorch↔ONNX parity (`max_abs_choice_logit_diff=0.263`, `max_abs_noul_logit_diff=0.105`) and a release-binary Rust smoke routed `generate flux image` through `backend=modernbert-onnx` to `artcraft_generate_image` without fallback. These are implementation/local-performance results, not production generalization claims: the dataset is small, synthetic, template-generated, and the unsafe probe count is only seven.
 
 Regenerate the artifacts and baseline report:
 
@@ -176,6 +179,14 @@ python tools\system1_semantic_graph.py
 python tools\system1_dataset.py
 python tools\system1_benchmark.py
 python tools\system1_manifest_audit.py
+```
+
+After installing `requirements-ml.txt` in an isolated environment, the trained-artifact loop is:
+
+```powershell
+python tools\system1_train_modernbert.py
+python tools\system1_export_onnx.py --precision int8 --out artifacts\router\modernbert_von_router.int8.onnx
+python tools\system1_benchmark.py --onnx-manifest artifacts\router\modernbert_von_router.int8.onnx.manifest.json --out artifacts\router\benchmark_report_real_int8.json --require-targets
 ```
 
 The architectural caveat also remains explicit: an MCP server does not normally see the host user's raw prompt before the host model selects a tool. This routing plane improves server-side discovery/ranking and is ready for host-side middleware or a delegated intent-classification flow; it does not magically intercept every client turn by itself.

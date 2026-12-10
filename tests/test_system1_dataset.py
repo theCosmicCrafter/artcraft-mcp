@@ -40,6 +40,9 @@ def test_generate_dataset_covers_tools_negatives_injection_budget_and_chains():
     assert any(row["budget_constraint"] for row in records)
     assert any(row["chain_id"] for row in records)
     assert all(row["split"] == "unassigned" for row in records)
+    image_prompts = [row for row in records if row["label"] == "artcraft_generate_image" and row["kind"] == "tool_intent"]
+    assert len({row["text"] for row in image_prompts}) >= 12
+    assert any("use ArtCraft to generate image" in row["text"] for row in image_prompts)
 
 
 def test_split_dataset_is_deterministic_and_reserves_twenty_percent():

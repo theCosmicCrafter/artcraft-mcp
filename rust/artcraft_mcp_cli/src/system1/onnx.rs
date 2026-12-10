@@ -149,12 +149,7 @@ impl OnnxRouter {
                 direction: tokenizers::TruncationDirection::Right,
             }))
             .map_err(|error| OnnxRouterError::Tokenizer(error.to_string()))?;
-        let pad_id = tokenizer.token_to_id("[PAD]").unwrap_or(0);
-        tokenizer.with_padding(Some(PaddingParams {
-            strategy: PaddingStrategy::Fixed(manifest.max_length),
-            pad_id,
-            ..PaddingParams::default()
-        }));
+        tokenizer.with_padding(None);
 
         let library_path = runtime_library_path(manifest_dir);
         let environment = ort::init_from(&library_path)
@@ -172,6 +167,32 @@ impl OnnxRouter {
                 .map_err(|error| OnnxRouterError::Ort(error.into()))?;
         }
         let session = builder.commit_from_file(&onnx_path)?;
+        let static_sequence_length = session
+            .inputs()
+            .iter()
+            .find(|input| input.name() == "input_ids")
+            .and_then(|input| match input.dtype() {
+                ort::value::ValueType::Tensor { shape, .. } if shape.len() == 2 && shape[1] > 0 => {
+                    Some(shape[1] as usize)
+                }
+                _ => None,
+            });
+        if let Some(length) = static_sequence_length {
+            tokenizer
+                .with_truncation(Some(TruncationParams {
+                    max_length: length.min(manifest.max_length),
+                    strategy: TruncationStrategy::LongestFirst,
+                    stride: 0,
+                    direction: tokenizers::TruncationDirection::Right,
+                }))
+                .map_err(|error| OnnxRouterError::Tokenizer(error.to_string()))?;
+            let pad_id = tokenizer.token_to_id("[PAD]").unwrap_or(0);
+            tokenizer.with_padding(Some(PaddingParams {
+                strategy: PaddingStrategy::Fixed(length),
+                pad_id,
+                ..PaddingParams::default()
+            }));
+        }
 
         Ok(Some(Self {
             manifest,

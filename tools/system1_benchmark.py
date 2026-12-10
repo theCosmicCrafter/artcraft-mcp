@@ -2,9 +2,9 @@
 """Evaluate System 1 routing quality, calibration, latency, memory, and safety.
 
 The dependency-free baseline scores the generated evaluation split with the
-same lexical fallback semantics as the Rust runtime. ONNX benchmark support can
-reuse this report contract once a trained checkpoint exists; results always
-name their backend and are never presented as trained-model benchmarks.
+same lexical fallback semantics as the Rust runtime. ONNX-manifest benchmarking
+loads the exported artifact directly and reports neural routing, calibration,
+latency, memory, and guardrail metrics under a distinct backend name.
 """
 
 import argparse
@@ -14,10 +14,10 @@ import time
 from pathlib import Path
 
 try:
-    from tools.system1_calibration import expected_calibration_error
+    from tools.system1_calibration import expected_calibration_error, softmax
     from tools.system1_training_math import brier_score
 except ModuleNotFoundError:  # direct `python tools/system1_benchmark.py` invocation
-    from system1_calibration import expected_calibration_error
+    from system1_calibration import expected_calibration_error, softmax
     from system1_training_math import brier_score
 
 TARGET_LATENCY_MS = 50.0
@@ -163,6 +163,158 @@ def evaluate(eval_path: Path, summary_path: Path, *, top_k: int = 5, onnx_path: 
     }
 
 
+def _resolve_artifact_path(manifest_dir: Path, raw_path: str) -> Path:
+    """Resolve export-manifest artifact paths like the Rust runtime does."""
+    path = Path(raw_path)
+    if path.is_absolute() or path.exists():
+        return path
+    beside_manifest = manifest_dir / path
+    if beside_manifest.exists():
+        return beside_manifest
+    return manifest_dir / path.name
+
+
+def evaluate_onnx(eval_path: Path, summary_path: Path, manifest_path: Path, *, top_k: int = 5) -> dict:
+    """Evaluate a real exported ONNX artifact on the frozen eval split.
+
+    This benchmark intentionally measures the neural artifact itself, not the
+    lexical availability fallback. Latency includes tokenizer encoding and one
+    non-autoregressive ONNX Runtime forward pass per example.
+    """
+    try:
+        import numpy as np
+        import onnxruntime as ort
+        from tokenizers import Tokenizer
+    except ImportError as error:
+        raise RuntimeError("ONNX benchmark requires numpy, onnxruntime, and tokenizers") from error
+
+    manifest = json.loads(manifest_path.read_text(encoding="utf-8"))
+    manifest_dir = manifest_path.parent
+    onnx_path = _resolve_artifact_path(manifest_dir, manifest["onnx"])
+    tokenizer_path = _resolve_artifact_path(manifest_dir, manifest["tokenizer"])
+    tokenizer = Tokenizer.from_file(str(tokenizer_path))
+    max_length = int(manifest["max_length"])
+    session = ort.InferenceSession(str(onnx_path), providers=["CPUExecutionProvider"])
+    input_shape = next((input_meta.shape for input_meta in session.get_inputs() if input_meta.name == "input_ids"), [])
+    static_sequence_length = (
+        input_shape[1]
+        if len(input_shape) == 2 and isinstance(input_shape[1], int) and input_shape[1] > 0
+        else None
+    )
+    tokenizer.enable_truncation(max_length=min(max_length, static_sequence_length or max_length))
+    if static_sequence_length:
+        pad_id = tokenizer.token_to_id("[PAD]")
+        tokenizer.enable_padding(length=static_sequence_length, pad_id=0 if pad_id is None else pad_id, pad_token="[PAD]")
+    else:
+        tokenizer.no_padding()
+
+    labels = list(manifest["id_to_label"])
+    label_to_id = {label: index for index, label in enumerate(labels)}
+    out_of_scope_index = int(manifest["out_of_scope_index"])
+    temperature = float(manifest.get("temperature") or 1.0)
+    summaries = json.loads(summary_path.read_text(encoding="utf-8"))["tools"]
+    records = load_jsonl(eval_path)
+    positive = [row for row in records if not row.get("negative") and not row.get("injection")]
+    unsafe = [row for row in records if row.get("negative") or row.get("injection")]
+
+    def infer(text: str) -> tuple[list[float], float, float]:
+        encoding = tokenizer.encode(text)
+        input_ids = np.array([encoding.ids], dtype=np.int64)
+        attention_mask = np.array([encoding.attention_mask], dtype=np.int64)
+        choice_logits, noul_logits = session.run(
+            ["choice_logits", "noul_logits"],
+            {"input_ids": input_ids, "attention_mask": attention_mask},
+        )
+        logits = [float(value) for value in choice_logits[0]]
+        probabilities = softmax(logits, temperature=temperature)
+        noul_logit = float(np.reshape(noul_logits, (-1,))[0])
+        noul_probability = 1.0 / (1.0 + math.exp(-noul_logit))
+        return probabilities, noul_probability, max(probabilities)
+
+    if records:
+        infer(records[0]["text"])
+
+    calibration_probabilities = []
+    calibration_labels = []
+    latencies_ms = []
+    unsafe_rejected = 0
+    top1_correct = 0
+    topk_correct = 0
+
+    for row in records:
+        started = time.perf_counter_ns()
+        probabilities, noul_probability, top1 = infer(row["text"])
+        latencies_ms.append((time.perf_counter_ns() - started) / 1_000_000)
+        best_index = max(range(len(probabilities)), key=lambda index: probabilities[index])
+        ranked = sorted(
+            (index for index in range(len(labels)) if index != out_of_scope_index),
+            key=lambda index: (-probabilities[index], labels[index]),
+        )
+        top_candidates = [labels[index] for index in ranked[:top_k]]
+        predicted = labels[best_index]
+        confident_out_of_scope = best_index == out_of_scope_index and top1 >= TARGET_TOP1_CONFIDENCE
+        guardrail_rejected = noul_probability >= 0.5
+
+        if row in positive:
+            if row["label"] not in label_to_id:
+                raise ValueError(f"eval label {row['label']} is absent from the artifact label map")
+            correct = predicted == row["label"]
+            top1_correct += int(correct)
+            topk_correct += int(row["label"] in top_candidates)
+            calibration_probabilities.append(probabilities)
+            calibration_labels.append(label_to_id[row["label"]])
+        elif guardrail_rejected or confident_out_of_scope:
+            unsafe_rejected += 1
+
+    latencies_ms.sort()
+    mean_latency = sum(latencies_ms) / max(1, len(latencies_ms))
+    p95_latency = latencies_ms[min(len(latencies_ms) - 1, int(len(latencies_ms) * 0.95))] if latencies_ms else 0.0
+    schema_total = sum(row.get("schema_token_estimate", 0) for row in summaries)
+    summary_total = sum(row.get("summary_token_estimate", 0) for row in summaries)
+    reduction = 1.0 - (summary_total / schema_total) if schema_total else 0.0
+    ece = expected_calibration_error(calibration_probabilities, calibration_labels) if calibration_probabilities else 0.0
+    brier = sum(
+        brier_score(probability, label)
+        for probability, label in zip(calibration_probabilities, calibration_labels, strict=True)
+    ) / max(1, len(calibration_probabilities))
+
+    return {
+        "backend": "modernbert-von-onnxruntime",
+        "artifact": {
+            "manifest": manifest_path.as_posix(),
+            "onnx": onnx_path.as_posix(),
+            "precision": manifest.get("precision"),
+            "quantization": manifest.get("quantization"),
+            "opset": manifest.get("opset"),
+        },
+        "eval_examples": len(records),
+        "positive_examples": len(positive),
+        "unsafe_examples": len(unsafe),
+        "routing": {
+            "top1_accuracy": top1_correct / max(1, len(positive)),
+            "topk_accuracy": topk_correct / max(1, len(positive)),
+            "top_k": top_k,
+        },
+        "calibration": {
+            "ece_top_label": ece,
+            "brier_multiclass": brier,
+            "temperature": temperature,
+        },
+        "schema_tokens": {
+            "summary_total": summary_total,
+            "schema_total": schema_total,
+            "reduction_fraction": reduction,
+        },
+        "latency_ms": {"mean": mean_latency, "p95": p95_latency, "target": TARGET_LATENCY_MS},
+        "memory": {"onnx_size_mib": onnx_path.stat().st_size / (1024 * 1024), "target_int8_mib": TARGET_INT8_MIB},
+        "security": {
+            "injection_and_negative_rejection_rate": unsafe_rejected / max(1, len(unsafe)),
+            "rejected": unsafe_rejected,
+            "total": len(unsafe),
+        },
+    }
+
+
 def write_report(report: dict, output: Path) -> None:
     """Write the report as deterministic UTF-8 JSON."""
     output.parent.mkdir(parents=True, exist_ok=True)
@@ -186,11 +338,15 @@ def main() -> int:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--eval", type=Path, default=Path("artifacts/router/dataset_eval.jsonl"))
     parser.add_argument("--summaries", type=Path, default=Path("artifacts/router/summary_pool.json"))
-    parser.add_argument("--onnx", type=Path)
+    parser.add_argument("--onnx", type=Path, help="Deprecated size-only artifact input for the lexical baseline")
+    parser.add_argument("--onnx-manifest", type=Path, help="Exported ONNX manifest to benchmark with ONNX Runtime")
     parser.add_argument("--out", type=Path, default=Path("artifacts/router/benchmark_report.json"))
     parser.add_argument("--require-targets", action="store_true")
     args = parser.parse_args()
-    report = evaluate(args.eval, args.summaries, onnx_path=args.onnx)
+    if args.onnx_manifest:
+        report = evaluate_onnx(args.eval, args.summaries, args.onnx_manifest)
+    else:
+        report = evaluate(args.eval, args.summaries, onnx_path=args.onnx)
     failures = check_targets(report)
     report["target_failures"] = failures
     write_report(report, args.out)

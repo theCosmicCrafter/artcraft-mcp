@@ -781,6 +781,10 @@ mod tests {
             .expect("fixture model executes");
         assert_eq!(decision.backend, RouterBackend::ModernBertOnnx);
         assert_eq!(decision.candidates[0].name, "artcraft_generate_image");
+        let long_query = "please generate an image ".repeat(32);
+        router
+            .route(&long_query, &summaries(), 2, None)
+            .expect("static-shape fixture truncates long inputs before inference");
     }
 
     #[test]
