@@ -1,3 +1,6 @@
+use std::collections::HashMap;
+use std::sync::OnceLock;
+
 use anyhow::{anyhow, Result};
 use log::error;
 use serde_json::Value;
@@ -29,6 +32,31 @@ mod weights;
 
 pub use cost::model_cost_quote;
 
+mod generated_manifests {
+    include!(concat!(env!("OUT_DIR"), "/canonical_manifests.rs"));
+}
+
+type CanonicalManifest = (String, Value);
+
+fn canonical_manifests() -> &'static HashMap<&'static str, CanonicalManifest> {
+    static CACHE: OnceLock<HashMap<&'static str, CanonicalManifest>> = OnceLock::new();
+    CACHE.get_or_init(|| {
+        generated_manifests::CANONICAL_MANIFESTS
+            .iter()
+            .filter_map(|(name, raw)| {
+                let parsed: Value = serde_json::from_str(raw).ok()?;
+                let description = parsed
+                    .get("description")
+                    .and_then(Value::as_str)
+                    .unwrap_or_default()
+                    .to_string();
+                let parameters = parsed.get("parameters")?.clone();
+                Some((*name, (description, parameters)))
+            })
+            .collect()
+    })
+}
+
 pub fn get_all_tools() -> Vec<Tool> {
     let mut tools = Vec::new();
 
@@ -52,6 +80,15 @@ pub fn get_all_tools() -> Vec<Tool> {
     tools.extend(conversion::tools());
     tools.extend(craft_apps::tools());
     tools.extend(featured::tools());
+
+    for tool in &mut tools {
+        if let Some((description, schema)) = canonical_manifests().get(tool.name.as_str()) {
+            if !description.is_empty() {
+                tool.description = description.clone();
+            }
+            tool.input_schema = Some(schema.clone());
+        }
+    }
 
     tools
 }
@@ -238,6 +275,60 @@ pub async fn execute_tool(
         _ => {
             error!("Unknown tool: {}", name);
             Err(anyhow!("Unknown tool: {}", name))
+        }
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::get_all_tools;
+
+    #[test]
+    fn catalog_uses_refactored_canonical_manifest_schema() {
+        let tool = get_all_tools()
+            .into_iter()
+            .find(|tool| tool.name == "artcraft_list_api_keys")
+            .expect("catalog must include api key list tool");
+        let schema = tool.input_schema.expect("tool must have input schema");
+        assert_eq!(schema["additionalProperties"], false);
+        assert_eq!(
+            schema["properties"]["limit"]["description"],
+            "Maximum number of results to return."
+        );
+        assert!(tool.description.contains("Full secrets are never listed"));
+    }
+
+    #[test]
+    fn upload_manifests_include_supported_title_and_visibility_fields() {
+        for name in ["artcraft_upload_image", "artcraft_upload_video", "artcraft_upload_audio"] {
+            let tool = get_all_tools()
+                .into_iter()
+                .find(|tool| tool.name == name)
+                .expect("upload tool must exist");
+            let schema = tool.input_schema.expect("upload tool must have schema");
+            assert!(schema["properties"]["title"].is_object(), "{name} missing title");
+            assert!(schema["properties"]["visibility"].is_object(), "{name} missing visibility");
+        }
+    }
+
+    #[test]
+    fn cost_estimate_manifest_includes_media_specific_pricing_inputs() {
+        let tool = get_all_tools()
+            .into_iter()
+            .find(|tool| tool.name == "artcraft_estimate_cost")
+            .expect("cost estimate tool must exist");
+        let schema = tool.input_schema.expect("cost estimate tool must have schema");
+        for field in ["front_image_media_token", "is_panoramic", "audio_media_tokens"] {
+            assert!(schema["properties"][field].is_object(), "missing cost input {field}");
+        }
+    }
+
+    #[test]
+    fn canonical_manifests_overlay_every_business_tool() {
+        assert_eq!(super::canonical_manifests().len(), 99);
+        for tool in get_all_tools() {
+            assert!(super::canonical_manifests().contains_key(tool.name.as_str()));
+            assert_eq!(tool.input_schema.as_ref().map(|schema| &schema["additionalProperties"]), Some(&serde_json::Value::Bool(false)));
         }
     }
 }

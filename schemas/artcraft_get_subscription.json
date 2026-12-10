@@ -1,1 +1,10 @@
-{"$schema":"https://json-schema.org/draft/2020-12/schema","description":"Get subscription tier and limits.","name":"artcraft_get_subscription","parameters":{"properties":{},"type":"object"}}
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "description": "Fetch the authenticated account's subscription status and plan metadata without changing billing state.",
+  "name": "artcraft_get_subscription",
+  "parameters": {
+    "additionalProperties": false,
+    "properties": {},
+    "type": "object"
+  }
+}

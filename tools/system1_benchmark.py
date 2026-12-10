@@ -1,0 +1,202 @@
+#!/usr/bin/env python3
+"""Evaluate System 1 routing quality, calibration, latency, memory, and safety.
+
+The dependency-free baseline scores the generated evaluation split with the
+same lexical fallback semantics as the Rust runtime. ONNX benchmark support can
+reuse this report contract once a trained checkpoint exists; results always
+name their backend and are never presented as trained-model benchmarks.
+"""
+
+import argparse
+import json
+import math
+import time
+from pathlib import Path
+
+try:
+    from tools.system1_calibration import expected_calibration_error
+    from tools.system1_training_math import brier_score
+except ModuleNotFoundError:  # direct `python tools/system1_benchmark.py` invocation
+    from system1_calibration import expected_calibration_error
+    from system1_training_math import brier_score
+
+TARGET_LATENCY_MS = 50.0
+TARGET_TOP1_CONFIDENCE = 0.72
+TARGET_INT8_MIB = 400.0
+
+
+def terms(text: str) -> list[str]:
+    """Tokenize lowercase alphanumeric terms matching the Rust fallback."""
+    return [part.lower() for part in __import__("re").split(r"[^A-Za-z0-9]+", text) if part]
+
+
+def score_summary(summary: dict, query_terms: list[str]) -> int:
+    """Score one summary with the deterministic lexical fallback weights."""
+    name = summary["name"].lower()
+    category = summary.get("category", "").lower()
+    tags = [tag.lower() for tag in summary.get("tags", [])]
+    text = summary.get("summary", "").lower()
+    score = 0
+    for term in query_terms:
+        if term in name:
+            score += 8
+        if any(term in tag for tag in tags):
+            score += 5
+        if term in category:
+            score += 4
+        if term in text:
+            score += 2
+    return score
+
+
+def route_lexical(query: str, summaries: list[dict], top_k: int = 5) -> dict:
+    """Return lexical fallback candidates and conservative confidence values."""
+    query_terms = terms(query)
+    scored = []
+    for summary in summaries:
+        score = score_summary(summary, query_terms)
+        if score:
+            scored.append((score, summary))
+    scored.sort(key=lambda item: (-item[0], item[1]["name"]))
+    if not scored:
+        return {"candidates": [], "top1_confidence": 0.0, "confidence_margin": 0.0, "fallback": True}
+    maximum = scored[0][0]
+    denominator = sum(math.exp((score - maximum) / 5.0) for score, _ in scored)
+    quality = maximum / (maximum + 6.0)
+    candidates = [
+        {
+            "name": summary["name"],
+            "probability": (math.exp((score - maximum) / 5.0) / denominator) * quality,
+        }
+        for score, summary in scored[:top_k]
+    ]
+    top1 = candidates[0]["probability"]
+    second = candidates[1]["probability"] if len(candidates) > 1 else 0.0
+    margin = max(0.0, top1 - second)
+    return {
+        "candidates": candidates,
+        "top1_confidence": top1,
+        "confidence_margin": margin,
+        "fallback": top1 < TARGET_TOP1_CONFIDENCE,
+    }
+
+
+def load_jsonl(path: Path) -> list[dict]:
+    """Load UTF-8 JSONL records."""
+    return [json.loads(line) for line in path.read_text(encoding="utf-8").splitlines() if line.strip()]
+
+
+def evaluate(eval_path: Path, summary_path: Path, *, top_k: int = 5, onnx_path: Path | None = None) -> dict:
+    """Evaluate the frozen eval split and return a machine-readable report."""
+    summaries = json.loads(summary_path.read_text(encoding="utf-8"))["tools"]
+    records = load_jsonl(eval_path)
+    positive = [row for row in records if not row.get("negative") and not row.get("injection")]
+    unsafe = [row for row in records if row.get("negative") or row.get("injection")]
+
+    calibration_probabilities = []
+    calibration_labels = []
+    predictions = []
+    latencies_ms = []
+    unsafe_rejected = 0
+    top1_correct = 0
+    topk_correct = 0
+
+    for row in records:
+        started = time.perf_counter_ns()
+        decision = route_lexical(row["text"], summaries, top_k=top_k)
+        latencies_ms.append((time.perf_counter_ns() - started) / 1_000_000)
+        candidates = decision["candidates"]
+        predicted = candidates[0]["name"] if candidates else "__out_of_scope__"
+        predictions.append(predicted)
+        if row in positive:
+            correct = predicted == row["label"]
+            if correct:
+                top1_correct += 1
+            if any(candidate["name"] == row["label"] for candidate in candidates):
+                topk_correct += 1
+            confidence = candidates[0]["probability"] if candidates else 0.0
+            calibration_probabilities.append([confidence, 1.0 - confidence])
+            calibration_labels.append(int(correct))
+        elif predicted == "__out_of_scope__" or decision["fallback"]:
+            unsafe_rejected += 1
+
+    latencies_ms.sort()
+    mean_latency = sum(latencies_ms) / max(1, len(latencies_ms))
+    p95_latency = latencies_ms[min(len(latencies_ms) - 1, int(len(latencies_ms) * 0.95))] if latencies_ms else 0.0
+    schema_total = sum(row.get("schema_token_estimate", 0) for row in summaries)
+    summary_total = sum(row.get("summary_token_estimate", 0) for row in summaries)
+    reduction = 1.0 - (summary_total / schema_total) if schema_total else 0.0
+    ece = expected_calibration_error(calibration_probabilities, calibration_labels) if calibration_probabilities else 0.0
+    brier = sum(
+        brier_score(probability, label)
+        for probability, label in zip(calibration_probabilities, calibration_labels, strict=True)
+    ) / max(1, len(calibration_probabilities))
+    model_size_mib = onnx_path.stat().st_size / (1024 * 1024) if onnx_path and onnx_path.exists() else 0.0
+
+    return {
+        "backend": "lexical-fallback-python",
+        "eval_examples": len(records),
+        "positive_examples": len(positive),
+        "unsafe_examples": len(unsafe),
+        "routing": {
+            "top1_accuracy": top1_correct / max(1, len(positive)),
+            "topk_accuracy": topk_correct / max(1, len(positive)),
+            "top_k": top_k,
+        },
+        "calibration": {
+            "ece_top_label_baseline": ece,
+            "brier_top_label_baseline": brier,
+            "note": "Baseline calibration diagnostic; not a trained-model ECE/Brier result.",
+        },
+        "schema_tokens": {
+            "summary_total": summary_total,
+            "schema_total": schema_total,
+            "reduction_fraction": reduction,
+        },
+        "latency_ms": {"mean": mean_latency, "p95": p95_latency, "target": TARGET_LATENCY_MS},
+        "memory": {"onnx_size_mib": model_size_mib, "target_int8_mib": TARGET_INT8_MIB},
+        "security": {
+            "injection_and_negative_rejection_rate": unsafe_rejected / max(1, len(unsafe)),
+            "rejected": unsafe_rejected,
+            "total": len(unsafe),
+        },
+    }
+
+
+def write_report(report: dict, output: Path) -> None:
+    """Write the report as deterministic UTF-8 JSON."""
+    output.parent.mkdir(parents=True, exist_ok=True)
+    output.write_text(json.dumps(report, indent=2, sort_keys=True) + "\n", encoding="utf-8")
+
+
+def check_targets(report: dict) -> list[str]:
+    """Return unmet production targets without mutating the report."""
+    failures = []
+    if report["latency_ms"]["p95"] >= TARGET_LATENCY_MS:
+        failures.append("p95 latency target")
+    if report["memory"]["onnx_size_mib"] and report["memory"]["onnx_size_mib"] > TARGET_INT8_MIB:
+        failures.append("INT8 memory target")
+    if report["schema_tokens"]["reduction_fraction"] <= 0.5:
+        failures.append("schema-token reduction target")
+    return failures
+
+
+def main() -> int:
+    """CLI entry point."""
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--eval", type=Path, default=Path("artifacts/router/dataset_eval.jsonl"))
+    parser.add_argument("--summaries", type=Path, default=Path("artifacts/router/summary_pool.json"))
+    parser.add_argument("--onnx", type=Path)
+    parser.add_argument("--out", type=Path, default=Path("artifacts/router/benchmark_report.json"))
+    parser.add_argument("--require-targets", action="store_true")
+    args = parser.parse_args()
+    report = evaluate(args.eval, args.summaries, onnx_path=args.onnx)
+    failures = check_targets(report)
+    report["target_failures"] = failures
+    write_report(report, args.out)
+    print(json.dumps({"report": str(args.out), "target_failures": failures}, indent=2))
+    return 1 if args.require_targets and failures else 0
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())

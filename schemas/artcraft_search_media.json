@@ -1,1 +1,18 @@
-{"$schema":"https://json-schema.org/draft/2020-12/schema","description":"Search session or featured media.","name":"artcraft_search_media","parameters":{"properties":{"query":{"type":"string"}},"required":["query"],"type":"object"}}
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "description": "Search the authenticated account's ArtCraft media library by text and structured media filters with pagination. Read-only and free.",
+  "name": "artcraft_search_media",
+  "parameters": {
+    "additionalProperties": false,
+    "properties": {
+      "query": {
+        "description": "Search query text used to filter matching resources.",
+        "type": "string"
+      }
+    },
+    "required": [
+      "query"
+    ],
+    "type": "object"
+  }
+}

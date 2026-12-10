@@ -1,1 +1,30 @@
-{"$schema":"https://json-schema.org/draft/2020-12/schema","description":"List recent jobs for the current authenticated or anonymous visitor session.","name":"artcraft_list_jobs","parameters":{"properties":{"cursor":{"type":"string"},"limit":{"type":"integer"},"status":{"enum":["pending","started","completed","failed","cancelled"],"type":"string"}},"type":"object"}}
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "description": "List recent jobs for the current authenticated or anonymous visitor session.",
+  "name": "artcraft_list_jobs",
+  "parameters": {
+    "additionalProperties": false,
+    "properties": {
+      "cursor": {
+        "description": "Opaque pagination cursor returned by a previous list response; pass it unchanged to fetch the next page.",
+        "type": "string"
+      },
+      "limit": {
+        "description": "Maximum number of results to return.",
+        "type": "integer"
+      },
+      "status": {
+        "description": "Job or resource status value to filter by.",
+        "enum": [
+          "pending",
+          "started",
+          "completed",
+          "failed",
+          "cancelled"
+        ],
+        "type": "string"
+      }
+    },
+    "type": "object"
+  }
+}

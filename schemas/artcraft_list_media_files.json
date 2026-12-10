@@ -1,1 +1,19 @@
-{"$schema":"https://json-schema.org/draft/2020-12/schema","description":"List all session media files with pagination.","name":"artcraft_list_media_files","parameters":{"properties":{"cursor":{"type":"string"},"limit":{"type":"integer"}},"type":"object"}}
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "description": "List all session media files with pagination.",
+  "name": "artcraft_list_media_files",
+  "parameters": {
+    "additionalProperties": false,
+    "properties": {
+      "cursor": {
+        "description": "Opaque pagination cursor returned by a previous list response; pass it unchanged to fetch the next page.",
+        "type": "string"
+      },
+      "limit": {
+        "description": "Maximum number of results to return.",
+        "type": "integer"
+      }
+    },
+    "type": "object"
+  }
+}

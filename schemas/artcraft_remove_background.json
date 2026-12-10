@@ -1,1 +1,18 @@
-{"$schema":"https://json-schema.org/draft/2020-12/schema","description":"Remove the background from an image.","name":"artcraft_remove_background","parameters":{"properties":{"image_media_token":{"type":"string"}},"required":["image_media_token"],"type":"object"}}
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "description": "Remove the background from one input image and produce a cutout image. This starts a billable asynchronous image-processing job.",
+  "name": "artcraft_remove_background",
+  "parameters": {
+    "additionalProperties": false,
+    "properties": {
+      "image_media_token": {
+        "description": "Opaque ArtCraft media-file token for the primary input image.",
+        "type": "string"
+      }
+    },
+    "required": [
+      "image_media_token"
+    ],
+    "type": "object"
+  }
+}

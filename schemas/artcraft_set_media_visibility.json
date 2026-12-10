@@ -1,1 +1,23 @@
-{"$schema":"https://json-schema.org/draft/2020-12/schema","description":"Set media visibility to public or private.","name":"artcraft_set_media_visibility","parameters":{"properties":{"is_public":{"type":"boolean"},"media_token":{"type":"string"}},"required":["media_token","is_public"],"type":"object"}}
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "description": "Set media visibility to public or private.",
+  "name": "artcraft_set_media_visibility",
+  "parameters": {
+    "additionalProperties": false,
+    "properties": {
+      "is_public": {
+        "description": "Whether the resource should be publicly visible; default to private unless explicitly requested.",
+        "type": "boolean"
+      },
+      "media_token": {
+        "description": "Opaque ArtCraft media token identifying the target media item.",
+        "type": "string"
+      }
+    },
+    "required": [
+      "media_token",
+      "is_public"
+    ],
+    "type": "object"
+  }
+}

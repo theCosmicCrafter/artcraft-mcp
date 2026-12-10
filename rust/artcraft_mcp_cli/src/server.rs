@@ -23,7 +23,7 @@ use tracing::{info, warn};
 use crate::client::{ArtCraftClient, ArtCraftCredentials};
 use crate::registry::{self, CostTier, HOT_TOOLS, META_TOOLS};
 use crate::types::ToolContent;
-use crate::{Cli, ToolMode, auth, discovery, files_ext, telemetry, tools};
+use crate::{Cli, ToolMode, auth, discovery, files_ext, telemetry, tools, validation};
 
 mod completions;
 mod conformance_tools;
@@ -92,6 +92,8 @@ pub struct SharedState {
     /// Legacy per-process resource subscription set. Static resources never
     /// emit updates, but subscribe/unsubscribe state is tracked accurately.
     pub resource_subscriptions: std::sync::Mutex<std::collections::HashSet<String>>,
+    /// System 1 routing runtime and its fail-open circuit breaker.
+    pub system1: crate::system1::System1Runtime,
 }
 
 impl ArtCraftMcp {
@@ -114,6 +116,7 @@ impl ArtCraftMcp {
                 consumed_confirmations: std::sync::Mutex::new(std::collections::HashSet::new()),
                 log_level: std::sync::RwLock::new("info".to_string()),
                 resource_subscriptions: std::sync::Mutex::new(std::collections::HashSet::new()),
+                system1: crate::system1::System1Runtime::from_catalog(),
             }),
         }
     }
@@ -455,7 +458,7 @@ impl ServerHandler for ArtCraftMcp {
         // --- Meta-tools (progressive discovery) ---------------------------
         if META_TOOLS.contains(&name.as_str()) {
             let result = match name.as_str() {
-                "artcraft_search_tools" => discovery::search_tools(arguments).await,
+                "artcraft_search_tools" => discovery::search_tools(arguments, &self.shared.system1).await,
                 "artcraft_describe_tool" => discovery::describe_tool(arguments).await,
                 _ => discovery::call_deferred_tool(arguments, &client).await,
             };
@@ -482,10 +485,20 @@ impl ServerHandler for ArtCraftMcp {
         // --- Schema-guided coercion for direct calls too -------------------
         let arguments = if let Some(def) = tools::get_all_tools().into_iter().find(|t| t.name == name) {
             match def.input_schema {
-                Some(schema) => match arguments {
-                    Value::Object(map) => Value::Object(crate::coercion::coerce_object(map, &schema)),
-                    other => other,
-                },
+                Some(schema) => {
+                    let coerced = match arguments {
+                        Value::Object(map) => Value::Object(crate::coercion::coerce_object(map, &schema)),
+                        other => other,
+                    };
+                    if let Err(error) = validation::validate_tool_arguments(&schema, &coerced) {
+                        return Ok(CallToolResult::error(vec![ContentBlock::text(format!(
+                            "invalid tool arguments: {}",
+                            error
+                        ))])
+                        .into());
+                    }
+                    coerced
+                }
                 None => arguments,
             }
         } else {
@@ -1330,9 +1343,17 @@ pub async fn serve_http(cli: Cli) -> anyhow::Result<()> {
         config,
     );
 
+    let metrics_state = handler.shared.clone();
     let router = axum::Router::new()
         .nest_service("/mcp", service)
         .route("/health", axum::routing::get(|| async { "OK" }))
+        .route(
+            "/metrics/system1",
+            axum::routing::get(move || {
+                let state = metrics_state.clone();
+                async move { state.system1.render_metrics() }
+            }),
+        )
         .merge(files_ext::relay_router(handler.shared.spool.clone()))
         .layer(axum::middleware::from_fn(origin_and_auth_middleware));
 

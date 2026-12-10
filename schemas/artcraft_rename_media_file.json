@@ -1,1 +1,23 @@
-{"$schema":"https://json-schema.org/draft/2020-12/schema","description":"Rename a media file.","name":"artcraft_rename_media_file","parameters":{"properties":{"media_token":{"type":"string"},"title":{"type":"string"}},"required":["media_token","title"],"type":"object"}}
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "description": "Rename one ArtCraft media file in the caller's library. This mutates metadata but does not alter media bytes or spend generation credits.",
+  "name": "artcraft_rename_media_file",
+  "parameters": {
+    "additionalProperties": false,
+    "properties": {
+      "media_token": {
+        "description": "Opaque ArtCraft media token identifying the target media item.",
+        "type": "string"
+      },
+      "title": {
+        "description": "Human-readable title for the media item or upload.",
+        "type": "string"
+      }
+    },
+    "required": [
+      "media_token",
+      "title"
+    ],
+    "type": "object"
+  }
+}

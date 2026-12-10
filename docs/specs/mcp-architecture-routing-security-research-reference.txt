@@ -1,0 +1,95 @@
+﻿MCP Architecture, Dynamic Routing & Security Research Reference
+Compiled for Artcraft MCP Server Evaluation & Devin Engineering Workflows
+1. Foundational Architecture & Ecosystem Lifecycle
+* Title: Model Context Protocol (MCP): Landscape, Security Threats, and Future Research Directions
+* Authors: Xinyi Hou et al. (2025)
+* arXiv ID: arXiv:2503.23278
+* Core Contributions: First systematic analysis of the MCP ecosystem, defining the 16-activity lifecycle across creation, deployment, operation, and maintenance. Contrasts MCP's runtime capability negotiation, schema discovery, and bi-directional communication with traditional static function calling, and identifies open research gaps in tool discoverability and cross-server trust boundaries.
+2. Dynamic Semantic Tool Routing & Eliminating Schema Bloat ("MCP Tax")
+* Title: Tool Attention Is All You Need: Dynamic Tool Gating and Lazy Schema Loading for Eliminating the MCP/Tools Tax in Scalable Agentic Workflows
+* Authors: Anuj Sadani and Deepak Kumar (April 2026)
+* arXiv ID: arXiv:2604.21816
+* Core Contributions: Addresses the "MCP Tax" caused by stateless per-turn eager schema injection. Proposes a drop-in middleware gating mechanism using sentence-level embeddings (all-MiniLM-L6-v2) and two-phase lazy loading: keeping compact ~40-token summaries resident in a Summary Pool while dynamically retrieving full JSON schemas only for top-k intent-matched tools, reducing per-turn tool token overhead by up to 95% (47.3k to 2.4k tokens) and raising effective context utilization from 24% to 91%.
+* Title: ACE-Router: Generalizing History-Aware Routing from MCP Tools to the Agent Web
+* Authors: Zhiyuan Yao et al. (January 2026, revised April 2026)
+* arXiv ID: arXiv:2601.08276
+* Core Contributions: Introduces ToolACE-MCP and the Light Routing Agent, moving beyond single-turn static cosine similarity to history-aware multi-turn routing. Constructs a self-evolutionary semantic connectivity graph (cosine similarity edge threshold 0.82 over tool descriptions and input schemas) combined with multi-agent trajectory synthesis to train lightweight routers that dispatch tools and sub-agents across large candidate catalogs.
+3. Tool Manifest Optimization & Quality Smells
+* Title: Model Context Protocol (MCP) Tool Descriptions Are Smelly! Towards Improving AI Agent Efficiency with Augmented MCP Tool Descriptions
+* Authors: Hasan et al. (2026)
+* arXiv ID: arXiv:2602.14878
+* Core Contributions: Evaluates tool manifests across the MCP Universe benchmark (18 servers, 202 tools), formalizing recurring "tool description smells" that degrade LLM tool selection and argument inference. Demonstrates that rubric-based automated refactoring of tool descriptions significantly improves downstream execution accuracy.
+4. Protocol-Level Security, Semantic Attack Surfaces & Validation
+* Title: Breaking the Protocol: Security Analysis of the Model Context Protocol Specification and Prompt Injection Vulnerabilities in Tool-Integrated LLM Agents
+* Authors: Narek Maloyan and Dmitry Namiot (January 2026)
+* arXiv ID: arXiv:2601.17549
+* Core Contributions: Formal security analysis of the MCP specification identifying three architectural flaws: unverified self-asserted capability declarations (violating Least Privilege), unauthenticated sampling/createMessage requests that mimic user roles (violating Origin Authenticity), and implicit cross-server trust propagation. Demonstrates a 23–41% amplification in attack success rates across multi-server setups and proposes protocol-level origin tagging (ATTESTMCP).
+* Title: Model Context Protocol (MCP): Security Design Considerations for AI-Driven Automation
+* Organization: National Security Agency (NSA) Cybersecurity Information Sheet (May 2026, Ver. 1.0)
+* Core Contributions: Details real-world exploitation patterns including tool parameter injection, tool name collisions/shadowing, and OAuth 2.1 bearer token lifecycle gaps, recommending strict schema/type validation, fail-closed allowlists, and origin isolation.
+5. System 1 Routing Model Architecture: Von Fork (ModernBERT-Large) Deterministic Encoder Pipeline
+To achieve guaranteed determinism and sub-50ms local "System 1" intent classification without autoregressive token generation or cloud LLM round-trips, Artcraft MCP replaces generative LFM decoding with a dedicated Von fork rebuilt on ModernBERT-Large (wfzyx/von on answerdotai/ModernBERT-large). Rather than generating tokens one by one, the encoder acts as a deterministic semantic switch that maps high-dimensional input text directly to discrete tool action IDs and calibrated probability floats in a single bidirectional forward pass.
+* Model Architecture & Footprint:
+   * Backbone Encoder: ModernBERT-Large (Warner et al., 2024; 395M parameters across 28 bidirectional encoder layers, hidden size 1024, 16 attention heads), pretrained on 2 trillion tokens of English text and code. Features Rotary Positional Embeddings (RoPE), local-global alternating attention, unpadding, Flash Attention 2, and a native 8,192-token context window—providing ample capacity for multi-turn conversation state and tool summaries without autoregressive KV-cache growth.
+   * Von System 1 Decision Architecture: Adapts the open-source Von non-autoregressive decision paradigm (Apache 2.0; upstream repository archived October 2026 with weights, SDK, and fine-tuning docs preserved for forks). Packs the input state and candidate tool schema descriptions into a single encoder pass with [MASK] Option-Marker tokens and order-invariant attention (independent_options: true), outputting calibrated probability distributions across three primitives: Choice (categorical tool intent routing), Noul (binary guardrail/condition verification), and Score (ordinal cost/risk rating).
+   * Deployment Size & Latency: ~1.5 GB in FP32 (~790 MB FP16 / ~400 MB INT8 quantized ONNX or OpenVINO), delivering sub-25ms GPU latency and sub-50ms deterministic CPU routing with zero hallucination risk or decoding variance.
+* Classification Head, Calibration & Local Export Pipeline:
+1. Frozen-Encoder Classification Head & Fine-Tuning: Initialize from wfzyx/von (or answerdotai/ModernBERT-large) and attach a multi-class classification / Option-Marker scoring head using Artcraft's ~99 tool schema definitions as discrete action classes. Validate rapid convergence first over frozen ModernBERT embeddings on a pilot split, then optionally fine-tune encoder layers on synthetic and ACE-Router multi-turn routing trajectories against a frozen 20% held-out evaluation split.
+2. Probabilistic Calibration (RLCD & Temperature Scaling): Train with a composite Cross-Entropy and Brier Score loss (following Von's Reinforcement Learning with Calibration Distribution paradigm, lambda=0.5) and apply post-hoc temperature scaling (referencing Von's calibrated T=1.1692 baseline) so output probability floats represent true predictive confidence for circuit-breaker gating (top1_confidence >= 0.72, confidence_margin >= 0.08).
+3. Single-Pass ONNX / OpenVINO Export & Local Integration: Export the single-pass bidirectional encoder and classification head to quantized ONNX (INT8/FP16) or OpenVINO—eliminating autoregressive KV-cache/past_conv loops—for direct in-process inference via Rust onnxruntime (ort), OpenVINO CPU, CUDA, ROCm, or Apple MPS. The System 1 router filters candidate tools, enforces schema/budget guards, and dispatches only validated tool schemas to the System 2 reasoning model.
+6. Devin System Prompt: Artcraft MCP Execution & Portfolio Plan
+Use the following system prompt in a Cognition Devin session connected to the Artcraft MCP repository:
+
+
+
+
+
+
+
+
+You are a Principal AI Systems & Security Architect auditing, upgrading, and documenting the Artcraft MCP server repository (a Rust and Python hybrid server exposing ~99 generative image, video, and 3D tools with cost-aware routing and progressive cataloging) for production local deployment and open-source portfolio presentation.
+
+
+### Phase 1: Repository Isolation & Architecture Audit
+1. Create and switch to a dedicated development branch (`feat/system1-modernbert-von-router`) before making any code or documentation changes. Do not commit directly to `main`.
+2. Audit the existing codebase (both the Rust binary/core and the Python companion/tooling layers) to document how tool discovery, progressive cataloging, cost-weighted routing, and input schema validation are currently implemented.
+3. Evaluate all ~99 tool definitions against the research baselines for tool description smells, eager schema injection bloat ("MCP Tax"), and parameter/prompt injection surfaces.
+
+
+### Phase 2: Research-Backed Core Implementation
+Implement the missing architectural mechanisms identified across our reference literature:
+1. **Two-Phase Lazy Schema Loading & Summary Pool** (*Tool Attention Is All You Need*, arXiv:2604.21816): Replace eager full-schema injection with a compact Summary Pool (~40-token tool summaries) and on-demand full JSON schema resolution for top-k routed tools.
+2. **History-Aware Semantic Connectivity Graph** (*ACE-Router*, arXiv:2601.08276): Build a self-evolutionary semantic connectivity graph (cosine similarity edge threshold >= 0.82 across tool descriptions and input schemas) and synthesize multi-turn agentic routing trajectories for Artcraft's ~99 tools.
+3. **Rubric-Based Manifest Refactoring** (*MCP Tool Descriptions Are Smelly!*, arXiv:2602.14878): Refactor ambiguous or underspecified tool descriptions and parameter schemas using a standardized quality rubric to eliminate selection and argument-inference smells.
+4. **Protocol-Level Security & Origin Isolation** (*Breaking the Protocol*, arXiv:2601.17549; NSA MCP Security Information Sheet, May 2026): Enforce strict serde/JSON schema type validation, fail-closed tool allowlists, budget/cost-cap guards, capability enforcement, and origin tagging to prevent parameter injection and tool shadowing.
+
+
+### Phase 3: System 1 Deterministic Encoder Pipeline (Von Fork on ModernBERT-Large)
+Build the cloud-trainable, locally deployable non-autoregressive System 1 routing pipeline using a **Von fork rebuilt on ModernBERT-Large** (`wfzyx/von` / `answerdotai/ModernBERT-large`, 395M parameters, Apache 2.0):
+1. **Training Harness & Dataset Generation:** Generate a synthetic and trajectory-grounded routing dataset covering Artcraft's ~99 tools, negative/out-of-scope queries, budget constraints, and multi-turn tool chains derived from the ACE-Router connectivity graph. Reserve a frozen held-out evaluation split (20%).
+2. **Classification Head Over Frozen Embeddings & Calibrated Fine-Tuning:**
+   - Implement a single-GPU training pipeline that builds a multi-class classification / Option-Marker scoring head over frozen `ModernBERT-large` embeddings using Artcraft's ~99 tool schema definitions as discrete action classes (preserving Von's single-pass, order-invariant scoring structure and omitting `token_type_ids` per ModernBERT requirements).
+   - Run a pilot check on a small split to verify convergence over frozen embeddings before optional full/LoRA encoder fine-tuning.
+   - Train with composite Cross-Entropy + Brier Score loss (lambda=0.5) and apply temperature scaling so output probability floats are statistically calibrated (minimizing ECE) for deterministic threshold gating.
+   - Support Von's `Choice` primitive for discrete tool ID routing and `Noul` primitive for binary out-of-scope / injection guardrail checks.
+3. **Single-Pass ONNX / OpenVINO Export & Quantization:** Export the trained encoder and classification head to FP16/INT8 ONNX (and optional OpenVINO IR, targeting ~400 MB INT8 / ~790 MB FP16 footprint) for single-forward-pass local inference via `onnxruntime` (`ort` in Rust / Python) on CPU, CUDA, ROCm, or Apple MPS—with zero token generation, zero autoregressive decoding loop, and sub-50ms deterministic latency.
+4. **Telemetry & Circuit-Breaker Guardrails:** Implement real-time metrics (`mcp_router_latency_ms`, `mcp_router_top1_confidence`, `mcp_router_confidence_margin`, `mcp_router_fallback_total`, plus Expected Calibration Error tracking) and a deterministic circuit breaker (bypass pruning if `top1_confidence < 0.72`, include competing sibling tools if `confidence_margin < 0.08`, fail-open on `>50ms` timeout with a `30s` half-open recovery probe).
+5. **Validation & Benchmarking:** Build an automated evaluation harness verifying routing top-1/top-k accuracy, calibration (ECE / Brier score), schema-token reduction percentage, end-to-end latency (<50ms target), memory footprint (~400 MB INT8 target), and security rejection rates against prompt/parameter injection test cases.
+
+
+### Phase 4: Portfolio-Grade `README.md` & Architectural Documentation
+Rewrite the repository `README.md` (and supporting `/docs` architecture notes) to serve as an authoritative, portfolio-ready engineering showcase:
+1. **System Architecture Overview:** Clear diagrams and explanations of the hybrid Rust + Python runtime, the deterministic System 1 (Von fork on ModernBERT-Large) vs. System 2 routing split, two-phase lazy schema loading, circuit-breaker guardrails, and cloud-to-local training/calibration workflow.
+2. **Model Selection, Architecture & Licensing:** Document why a non-autoregressive Von fork rebuilt on `ModernBERT-large` (395M parameters, 28 bidirectional encoder layers, 8,192-token native context, single-pass calibrated probability output, ~400 MB INT8 footprint, sub-50ms deterministic routing) was selected over generative small language models (such as LFM3-1.7B, which incur autoregressive decoding overhead and hallucination risk), proprietary cloud decision APIs (such as TypeSafe Jev), and uncalibrated generic dense embedding routers, and explicitly state the Apache 2.0 licensing terms and attribution requirements for ModernBERT and Von (noting upstream `wfzyx/von` archival status and why maintaining an Artcraft fork ensures long-term control).
+3. **Implemented Research & Academic Citations:** Explicitly map every implemented subsystem to its underlying research paper with full citations and links:
+   - Hou et al. (2025), *Model Context Protocol (MCP): Landscape, Security Threats, and Future Research Directions* (arXiv:2503.23278)
+   - Sadani & Kumar (2026), *Tool Attention Is All You Need: Dynamic Tool Gating and Lazy Schema Loading for Eliminating the MCP/Tools Tax in Scalable Agentic Workflows* (arXiv:2604.21816)
+   - Yao et al. (2026), *ACE-Router: Generalizing History-Aware Routing from MCP Tools to the Agent Web* (arXiv:2601.08276)
+   - Hasan et al. (2026), *Model Context Protocol (MCP) Tool Descriptions Are Smelly! Towards Improving AI Agent Efficiency with Augmented MCP Tool Descriptions* (arXiv:2602.14878)
+   - Maloyan & Namiot (2026), *Breaking the Protocol: Security Analysis of the Model Context Protocol Specification and Prompt Injection Vulnerabilities in Tool-Integrated LLM Agents* (arXiv:2601.17549)
+   - National Security Agency (May 2026), *Model Context Protocol (MCP): Security Design Considerations for AI-Driven Automation* (CSI Ver. 1.0)
+   - Warner et al. (2024), *Smarter, Better, Faster, Longer: A Modern Bidirectional Encoder for Fast, Memory Efficient, and Long Context Finetuning and Inference (ModernBERT)* (arXiv:2412.13663)
+   - wfzyx (2026), *Von: Open-Source Non-Autoregressive System One Decision Model* (https://github.com/wfzyx/von; https://huggingface.co/wfzyx/von)
+4. **Benchmark & Validation Results:** Include structured tables reporting token savings ("MCP Tax" reduction), System 1 routing accuracy, probability calibration (ECE/Brier), local inference latency, and quantized model footprint.
+5. **Quickstart & Local Deployment Guide:** Provide reproducible instructions for running the local MCP server with the quantized ModernBERT-Large / Von ONNX router, as well as running the cloud classification-head training, calibration, and ONNX/OpenVINO export pipeline.
+

@@ -1,1 +1,19 @@
-{"$schema":"https://json-schema.org/draft/2020-12/schema","description":"Get wallet credits and usage info.","name":"artcraft_get_credits","parameters":{"properties":{"namespace":{"description":"Payment namespace to query credits for","enum":["artcraft","fakeyou"],"type":"string"}},"type":"object"}}
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "description": "Fetch the authenticated account's current ArtCraft credit balance and related account usage information without spending credits.",
+  "name": "artcraft_get_credits",
+  "parameters": {
+    "additionalProperties": false,
+    "properties": {
+      "namespace": {
+        "description": "Payment namespace to query credits for",
+        "enum": [
+          "artcraft",
+          "fakeyou"
+        ],
+        "type": "string"
+      }
+    },
+    "type": "object"
+  }
+}

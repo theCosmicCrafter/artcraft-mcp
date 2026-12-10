@@ -111,7 +111,10 @@ fn score(meta: &ToolMeta, description: &str, query_terms: &[String]) -> u32 {
     score
 }
 
-pub async fn search_tools(arguments: Value) -> Result<Vec<ToolContent>> {
+pub async fn search_tools(
+    arguments: Value,
+    system1: &crate::system1::System1Runtime,
+) -> Result<Vec<ToolContent>> {
     let query = arguments["query"].as_str().unwrap_or("");
     let category_filter = arguments["category"].as_str();
     let detail = arguments["detail_level"].as_str().unwrap_or("summary");
@@ -144,9 +147,40 @@ pub async fn search_tools(arguments: Value) -> Result<Vec<ToolContent>> {
         .collect();
 
     scored.sort_by(|a, b| b.0.cmp(&a.0).then(a.1.name.cmp(b.1.name)));
+
+    let mut routing_line = String::new();
+    if category_filter.is_none() && !query.trim().is_empty() {
+        let decision = system1.route_query(query, 15).await;
+        routing_line = format!(
+            "System 1 routing: backend={} top1_confidence={:.3} confidence_margin={:.3} fallback={}\n",
+            match decision.backend {
+                crate::system1::RouterBackend::LexicalFallback => "lexical-fallback",
+            },
+            decision.top1_confidence,
+            decision.confidence_margin,
+            decision.fallback
+        );
+        if !decision.candidates.is_empty() {
+            let ranked_names: Vec<&str> = decision
+                .candidates
+                .iter()
+                .map(|candidate| candidate.name.as_str())
+                .collect();
+            scored.sort_by_key(|(_, meta, _)| {
+                ranked_names
+                    .iter()
+                    .position(|name| *name == meta.name)
+                    .unwrap_or(usize::MAX)
+            });
+            if !decision.fallback {
+                scored.retain(|(_, meta, _)| ranked_names.contains(&meta.name));
+            }
+        }
+    }
+
     scored.truncate(15);
 
-    let mut out = String::new();
+    let mut out = routing_line;
     if scored.is_empty() {
         out.push_str("No tools matched. Try broader terms or browse with a category filter.\n");
     }
@@ -292,6 +326,10 @@ pub async fn call_deferred_tool(
         }
         (_, other) => other,
     };
+    if let Some(schema) = &def.input_schema {
+        crate::validation::validate_tool_arguments(schema, &coerced)
+            .map_err(|error| anyhow!("invalid tool arguments: {}", error))?;
+    }
 
     crate::tools::execute_tool(name, coerced, client).await
 }

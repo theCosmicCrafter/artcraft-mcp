@@ -90,6 +90,37 @@ fn search_tools_finds_tts_catalog() {
 }
 
 #[test]
+fn search_tools_reports_system1_routing_diagnostics() {
+    let meta = modern_meta();
+    let call = serde_json::json!({"jsonrpc":"2.0","id":1,"method":"tools/call","params":{
+        "name": "artcraft_search_tools",
+        "arguments": {"query": "generate flux image"},
+        "_meta": meta
+    }});
+    let input = format!("{}\n", serde_json::to_string(&call).unwrap());
+    let out = run_stdio(&input);
+    assert!(out.contains("System 1 routing"), "search must expose routing diagnostics: {}", &out[..out.len().min(700)]);
+    assert!(out.contains("top1_confidence"), "missing calibrated confidence diagnostic: {}", &out[..out.len().min(700)]);
+}
+
+#[test]
+fn direct_call_rejects_unknown_argument_before_dispatch() {
+    let meta = modern_meta();
+    let call = serde_json::json!({"jsonrpc":"2.0","id":1,"method":"tools/call","params":{
+        "name": "artcraft_list_api_keys",
+        "arguments": {"unexpected_control": true},
+        "_meta": meta
+    }});
+    let input = format!("{}\n", serde_json::to_string(&call).unwrap());
+    let out = run_stdio(&input);
+    assert!(
+        out.contains("unknown argument") || out.contains("unexpected_control"),
+        "unknown argument must be rejected before upstream dispatch: {}",
+        &out[..out.len().min(500)]
+    );
+}
+
+#[test]
 fn coercion_meta_tool_rejects_unknown_tool() {
     let meta = modern_meta();
     let call = serde_json::json!({"jsonrpc":"2.0","id":1,"method":"tools/call","params":{

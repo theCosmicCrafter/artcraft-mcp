@@ -47,7 +47,9 @@ artcraft-mcp/
 │       │   ├── main.rs                 # CLI: --transport, --tool-mode, MRTR thresholds
 │       │   ├── server.rs               # Dual transport, MRTR, tasks, files, progressive discovery
 │       │   ├── registry.rs             # Per-tool metadata: category, cost tier, async flag, tags
-│       │   ├── discovery.rs            # search/describe/call_deferred meta-tools
+│       │   ├── discovery.rs            # System 1-aware search/describe/call_deferred meta-tools
+│       │   ├── system1/                # Summary Pool routing, semantic graph, metrics, circuit breaker
+│       │   ├── validation.rs           # Strict fail-closed argument validation
 │       │   ├── files_ext.rs            # io.modelcontextprotocol/files upload/download targets
 │       │   ├── apps.rs                 # Four embedded MCP App HTML UIs
 │       │   ├── auth.rs, client.rs      # Credential chain + strict-wins bearer/cookie auth
@@ -63,11 +65,18 @@ artcraft-mcp/
 │   ├── artcraft_healthcheck.py         # Protocol/auth/cost smoke test
 │   ├── artcraft_e2e_matrix.py          # Budget-guarded 99-tool end-to-end matrix
 │   ├── artcraft_drift_check.py         # Upstream route drift checker
+│   ├── system1_summary_pool.py         # Compact Summary Pool artifact generator
+│   ├── system1_semantic_graph.py       # ACE-style bootstrap connectivity graph generator
+│   ├── system1_dataset.py              # Frozen-split routing dataset generator
+│   ├── system1_train_modernbert.py     # ModernBERT/Von training + calibration harness
+│   ├── system1_export_onnx.py          # Non-autoregressive ONNX export harness
+│   ├── system1_benchmark.py            # Routing/calibration/token/latency/security benchmark
 │   └── artcraft_*_evidence.py          # Retained/supplemental/transport/MRTR evidence collectors
 │
 ├── skills/artcraft-mcp/                # Agent skill + model/aspect-ratio reference tables
 ├── companion/                          # FastAPI bridge: /api/mcp/{health,start,stop,token}
-├── schemas/                            # 99 JSON-RPC tool definitions synced from tools/list
+├── schemas/                            # 99 strict JSON tool definitions (synced, then rubric-refactored)
+├── artifacts/router/                   # Generated System 1 summaries, graph, datasets, audit, benchmark
 ├── conformance/                        # conformance-baseline.yml (empty — 0 expected failures)
 ├── docs/                               # Verification evidence report + upstream recon notes
 │
@@ -126,6 +135,49 @@ On `2026-07-28` clients (`--tool-mode progressive`, the default), `tools/list` r
 | `artcraft_call_deferred_tool` | Dispatch any non-hot tool, with schema-guided argument coercion (`"5"` → `5`, `"true"` → `true`) |
 
 When the client declares tasks support, the redundant job-polling tools are hidden too, so the catalog shrinks to **10 tools**. `tools/list` responses carry `ttlMs=300000` and `cacheScope=private` hints. Legacy clients always get the flat 99-tool list; `--tool-mode full` forces it for everyone.
+
+### System 1 routing plane (development branch)
+
+This branch adds the production-local routing substrate for a future **ModernBERT-large/Von** classifier. It is deliberately honest about what is trained versus what is infrastructural:
+
+- a canonical **Summary Pool** generator keeps ~40-whitespace-token tool summaries resident while full JSON schemas remain lazy-loaded;
+- the committed Summary Pool and connectivity artifacts are embedded into the server binary as installation-independent routing defaults, with environment-variable file overrides for experiments;
+- an ACE-style connectivity artifact records semantic sibling edges at the configured `0.82` threshold and graph-derived multi-turn trajectory seeds;
+- `artcraft_search_tools` now reports routing diagnostics (`top1_confidence`, `confidence_margin`, `fallback`) and uses the runtime ordering when confidence is high;
+- low-confidence decisions fail open to the existing full lexical result set rather than hiding valid tools;
+- routing latency, confidence, margin, fallback, timeout, circuit-rejection, and ECE series are exposed in Prometheus format at `GET /metrics/system1` in HTTP mode;
+- a fail-open circuit breaker enforces a 50 ms routing timeout with a 30 s half-open recovery probe;
+- direct and deferred calls strictly reject missing, mistyped, enum-violating, and unknown arguments before upstream dispatch;
+- all 99 checked-in schemas explicitly close unknown fields with `additionalProperties: false`; the build embeds those rubric-refactored manifests into the server binary, and the manifest audit/refactor harness tracks remaining quality smells.
+
+The **trained ModernBERT/Von model is not bundled and no trained-model benchmark is claimed**. The Python harness implements the frozen-encoder pilot architecture, composite CE+Brier loss (`lambda = 0.5`), a binary Noul guardrail head, no `token_type_ids`, temperature scaling, and ONNX export contracts. Running training requires an isolated ML environment with `torch` and `transformers`; this repository's default verification does not download model weights or use the GPU.
+
+Current dependency-free lexical-fallback baseline on the generated frozen eval split (85 examples: 82 positive synthetic/graph records, 3 negative/injection probes). These are baseline diagnostics, not trained-model results; positive prompts are synthetic and often close to tool names, so routing accuracy should not be generalized to real users.
+
+| Metric | Current baseline |
+|---|---:|
+| Top-1 routing accuracy | 81.7% |
+| Top-5 routing accuracy | 98.8% |
+| Schema-token reduction estimate | 86.3% |
+| Mean routing latency | 0.28 ms |
+| p95 routing latency | 0.50 ms |
+| Unsafe probe rejection | 3/3 |
+| Top-label ECE baseline | 0.518 |
+| Top-label Brier baseline | 1.014 |
+| Bundled ONNX model | none yet |
+
+Regenerate the artifacts and baseline report:
+
+```powershell
+$env:PYTHONUTF8="1"
+python tools\system1_summary_pool.py
+python tools\system1_semantic_graph.py
+python tools\system1_dataset.py
+python tools\system1_benchmark.py
+python tools\system1_manifest_audit.py
+```
+
+The architectural caveat also remains explicit: an MCP server does not normally see the host user's raw prompt before the host model selects a tool. This routing plane improves server-side discovery/ranking and is ready for host-side middleware or a delegated intent-classification flow; it does not magically intercept every client turn by itself.
 
 ### MRTR cost confirmation
 

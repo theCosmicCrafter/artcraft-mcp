@@ -1,1 +1,23 @@
-{"$schema":"https://json-schema.org/draft/2020-12/schema","description":"Deprecated: upstream legacy TTS inference is shut down. This tool does not enqueue work.","name":"artcraft_tts_generate","parameters":{"properties":{"text":{"type":"string"},"voice_model":{"type":"string"}},"required":["text","voice_model"],"type":"object"}}
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "description": "Deprecated: upstream legacy TTS inference is shut down. This tool does not enqueue work.",
+  "name": "artcraft_tts_generate",
+  "parameters": {
+    "additionalProperties": false,
+    "properties": {
+      "text": {
+        "description": "Text content to submit or transform.",
+        "type": "string"
+      },
+      "voice_model": {
+        "description": "Voice model identifier for text-to-speech generation.",
+        "type": "string"
+      }
+    },
+    "required": [
+      "text",
+      "voice_model"
+    ],
+    "type": "object"
+  }
+}

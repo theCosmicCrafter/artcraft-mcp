@@ -1,1 +1,18 @@
-{"$schema":"https://json-schema.org/draft/2020-12/schema","description":"Create a referral code.","name":"artcraft_create_referral_code","parameters":{"properties":{"code":{"type":"string"}},"required":["code"],"type":"object"}}
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "description": "Create a referral code for the authenticated ArtCraft account. This mutates account state but does not generate media or spend generation credits.",
+  "name": "artcraft_create_referral_code",
+  "parameters": {
+    "additionalProperties": false,
+    "properties": {
+      "code": {
+        "description": "Referral, beta, or access code supplied by the user.",
+        "type": "string"
+      }
+    },
+    "required": [
+      "code"
+    ],
+    "type": "object"
+  }
+}

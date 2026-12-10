@@ -1,1 +1,23 @@
-{"$schema":"https://json-schema.org/draft/2020-12/schema","description":"Comment on a media file.","name":"artcraft_create_comment","parameters":{"properties":{"media_token":{"type":"string"},"text":{"type":"string"}},"required":["media_token","text"],"type":"object"}}
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "description": "Create a comment on an ArtCraft media item. This publicly-visible community action mutates account state; use moderation flags only when authorized.",
+  "name": "artcraft_create_comment",
+  "parameters": {
+    "additionalProperties": false,
+    "properties": {
+      "media_token": {
+        "description": "Opaque ArtCraft media token identifying the target media item.",
+        "type": "string"
+      },
+      "text": {
+        "description": "Text content to submit or transform.",
+        "type": "string"
+      }
+    },
+    "required": [
+      "media_token",
+      "text"
+    ],
+    "type": "object"
+  }
+}

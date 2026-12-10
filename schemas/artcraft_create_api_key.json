@@ -1,1 +1,24 @@
-{"$schema":"https://json-schema.org/draft/2020-12/schema","description":"Create an ArtCraft API key. The full secret is returned exactly once; store it immediately. Upstream API-key management routes currently require web-session cookie credentials; API-key/MCP bearer credentials are not accepted by these routes.","name":"artcraft_create_api_key","parameters":{"properties":{"description":{"maxLength":512,"type":"string"},"name":{"maxLength":255,"type":"string"}},"required":["name"],"type":"object"}}
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "description": "Create an ArtCraft API key. The full secret is returned exactly once; store it immediately. Upstream API-key management routes currently require web-session cookie credentials; API-key/MCP bearer credentials are not accepted by these routes.",
+  "name": "artcraft_create_api_key",
+  "parameters": {
+    "additionalProperties": false,
+    "properties": {
+      "description": {
+        "description": "Human-readable description or notes for the resource.",
+        "maxLength": 512,
+        "type": "string"
+      },
+      "name": {
+        "description": "Human-readable display name for the resource being created or updated.",
+        "maxLength": 255,
+        "type": "string"
+      }
+    },
+    "required": [
+      "name"
+    ],
+    "type": "object"
+  }
+}

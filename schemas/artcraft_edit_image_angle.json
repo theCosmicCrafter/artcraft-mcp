@@ -1,1 +1,30 @@
-{"$schema":"https://json-schema.org/draft/2020-12/schema","description":"Manipulate camera angle of an image using Flux 2 LoRA or Qwen.","name":"artcraft_edit_image_angle","parameters":{"properties":{"horizontal_angle":{"type":"number"},"image_media_token":{"type":"string"},"vertical_angle":{"type":"number"},"zoom":{"type":"number"}},"required":["image_media_token"],"type":"object"}}
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "description": "Manipulate camera angle of an image using Flux 2 LoRA or Qwen.",
+  "name": "artcraft_edit_image_angle",
+  "parameters": {
+    "additionalProperties": false,
+    "properties": {
+      "horizontal_angle": {
+        "description": "Horizontal camera angle adjustment in degrees for angle-capable models.",
+        "type": "number"
+      },
+      "image_media_token": {
+        "description": "Opaque ArtCraft media-file token for the primary input image.",
+        "type": "string"
+      },
+      "vertical_angle": {
+        "description": "Vertical camera angle adjustment in degrees for angle-capable models.",
+        "type": "number"
+      },
+      "zoom": {
+        "description": "Camera zoom adjustment multiplier for angle-capable models.",
+        "type": "number"
+      }
+    },
+    "required": [
+      "image_media_token"
+    ],
+    "type": "object"
+  }
+}

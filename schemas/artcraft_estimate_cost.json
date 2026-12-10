@@ -1,1 +1,219 @@
-{"$schema":"https://json-schema.org/draft/2020-12/schema","description":"Estimate the cost of an image, video, audio, 3D mesh, or splat generation before running it. Returns credits and USD cents required.","name":"artcraft_estimate_cost","parameters":{"properties":{"aspect_ratio":{"type":"string"},"batch_count":{"type":"integer"},"duration_seconds":{"type":"integer"},"generate_audio":{"type":"boolean"},"generation_mode":{"description":"Generation mode","enum":["text_to_image","image_edit","text_to_video","start_frame_to_video","reference_image_to_video"],"type":"string"},"input_image_count":{"description":"Number of input reference images","type":"integer"},"media_type":{"description":"Type of media to estimate cost for","enum":["image","video","audio","mesh","splat"],"type":"string"},"model":{"description":"Model name","type":"string"},"quality":{"type":"string"},"resolution":{"type":"string"}},"required":["media_type","model"],"type":"object"}}
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "description": "Estimate the cost of an image, video, audio, 3D mesh, or splat generation before running it. Returns credits and USD cents required.",
+  "name": "artcraft_estimate_cost",
+  "parameters": {
+    "additionalProperties": false,
+    "properties": {
+      "aspect_ratio": {
+        "description": "Output aspect-ratio preset or ratio string supported by the selected model.",
+        "type": "string"
+      },
+      "audio_media_tokens": {
+        "description": "Reference audio or remix source media tokens",
+        "items": {
+          "type": "string"
+        },
+        "type": "array"
+      },
+      "back_image_media_token": {
+        "description": "Back camera view for multi-view input",
+        "type": "string"
+      },
+      "batch_count": {
+        "description": "Number of output items to generate in one upstream job.",
+        "type": "integer"
+      },
+      "bpm": {
+        "description": "Tempo in beats per minute (e.g. 120)",
+        "type": "integer"
+      },
+      "disable_recaption": {
+        "description": "Whether to bypass automatic prompt recaptioning",
+        "type": "boolean"
+      },
+      "duration_seconds": {
+        "description": "Requested output duration in seconds.",
+        "type": "integer"
+      },
+      "enable_pbr": {
+        "description": "Generate PBR materials",
+        "type": "boolean"
+      },
+      "enable_texture": {
+        "description": "Generate textures (Tripo3D can skip texturing for a cheaper run)",
+        "type": "boolean"
+      },
+      "front_image_media_token": {
+        "description": "Front camera view for multi-view input",
+        "type": "string"
+      },
+      "generate_audio": {
+        "description": "Whether the video model should generate native synchronized audio.",
+        "type": "boolean"
+      },
+      "generation_mode": {
+        "description": "Generation mode or pipeline variant whose upstream cost should be estimated.",
+        "enum": [
+          "text_to_image",
+          "image_edit",
+          "text_to_video",
+          "start_frame_to_video",
+          "reference_image_to_video"
+        ],
+        "type": "string"
+      },
+      "geometry_quality": {
+        "description": "Geometry quality (detailed costs extra on Tripo3D)",
+        "enum": [
+          "standard",
+          "detailed"
+        ],
+        "type": "string"
+      },
+      "has_reference_image": {
+        "description": "Whether splat pricing should be estimated with an image reference input.",
+        "type": "boolean"
+      },
+      "image_media_token": {
+        "description": "Primary input image (image-to-3D or sketch-to-3D)",
+        "type": "string"
+      },
+      "image_media_tokens": {
+        "description": "Optional reference image for image-to-audio (Seed Audio)",
+        "items": {
+          "type": "string"
+        },
+        "type": "array"
+      },
+      "input_image_count": {
+        "description": "Number of input reference images",
+        "type": "integer"
+      },
+      "input_mesh_media_file_token": {
+        "description": "Input mesh for retopology (Topology) or semantic part splitting (Part)",
+        "type": "string"
+      },
+      "is_instrumental": {
+        "description": "Whether to generate instrumental music without vocals",
+        "type": "boolean"
+      },
+      "is_loopable": {
+        "description": "Whether sound effect should cleanly loop (Suno Sounds)",
+        "type": "boolean"
+      },
+      "is_panoramic": {
+        "description": "Whether splat input is a 360-degree equirectangular panorama.",
+        "type": "boolean"
+      },
+      "keep_lyrics": {
+        "description": "Whether to retain original lyrics (Suno Remix)",
+        "type": "boolean"
+      },
+      "left_image_media_token": {
+        "description": "Left camera view for multi-view input",
+        "type": "string"
+      },
+      "media_type": {
+        "description": "Type of media to estimate cost for",
+        "enum": [
+          "image",
+          "video",
+          "audio",
+          "mesh",
+          "splat"
+        ],
+        "type": "string"
+      },
+      "model": {
+        "description": "Exact ArtCraft model identifier to use; omit or choose a documented model enum/default when unsure.",
+        "type": "string"
+      },
+      "musical_key": {
+        "description": "Musical key ('c_major', 'a_minor', 'auto', etc.)",
+        "type": "string"
+      },
+      "output_type": {
+        "description": "Mesh output type controlling whether the result is normal, low-poly, or geometry-focused.",
+        "enum": [
+          "normal",
+          "low_poly",
+          "geometry"
+        ],
+        "type": "string"
+      },
+      "pitch": {
+        "description": "Pitch shift in semitones -12 to 12 (Seed Audio)",
+        "type": "number"
+      },
+      "polygon_type": {
+        "description": "Mesh polygon topology preference, such as triangles or quads, when supported.",
+        "enum": [
+          "triangle",
+          "quad"
+        ],
+        "type": "string"
+      },
+      "prompt": {
+        "description": "Lyrics or text prompt for the audio generation",
+        "type": "string"
+      },
+      "quality": {
+        "description": "Generation quality preset supported by the selected model; higher quality usually costs more credits.",
+        "type": "string"
+      },
+      "reference_image_media_tokens": {
+        "description": "Additional reference images (Rodin accepts several)",
+        "items": {
+          "type": "string"
+        },
+        "type": "array"
+      },
+      "reference_video_media_token": {
+        "description": "Optional reference video",
+        "type": "string"
+      },
+      "resolution": {
+        "description": "Output resolution preset supported by the selected model.",
+        "type": "string"
+      },
+      "right_image_media_token": {
+        "description": "Right camera view for multi-view input",
+        "type": "string"
+      },
+      "sample_rate_hz": {
+        "description": "Sample rate in Hz: 8000, 16000, 24000, 32000, 44100, 48000 (Seed Audio)",
+        "type": "integer"
+      },
+      "speed": {
+        "description": "Playback speed multiplier 0.5 - 2.0 (Seed Audio)",
+        "type": "number"
+      },
+      "style_prompt": {
+        "description": "Genre/style tags (e.g. 'synthwave, electronic, upbeat 120bpm')",
+        "type": "string"
+      },
+      "target_face_count": {
+        "description": "Target face/polygon count",
+        "type": "integer"
+      },
+      "texture_quality": {
+        "description": "Texture quality (detailed costs extra on Tripo3D)",
+        "enum": [
+          "standard",
+          "detailed"
+        ],
+        "type": "string"
+      },
+      "volume": {
+        "description": "Volume multiplier 0.5 - 2.0 (Seed Audio)",
+        "type": "number"
+      }
+    },
+    "required": [
+      "media_type",
+      "model"
+    ],
+    "type": "object"
+  }
+}

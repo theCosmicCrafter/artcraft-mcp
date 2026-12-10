@@ -1,0 +1,702 @@
+{
+  "changed_count": 36,
+  "closed_objects": 0,
+  "descriptions_added": 17,
+  "files": [
+    {
+      "changed": false,
+      "closed_objects": 0,
+      "descriptions_added": 0,
+      "path": "schemas\\artcraft_add_media_to_folder.json",
+      "tool_descriptions_strengthened": 0
+    },
+    {
+      "changed": false,
+      "closed_objects": 0,
+      "descriptions_added": 0,
+      "path": "schemas\\artcraft_add_subfolders.json",
+      "tool_descriptions_strengthened": 0
+    },
+    {
+      "changed": false,
+      "closed_objects": 0,
+      "descriptions_added": 0,
+      "path": "schemas\\artcraft_convert_bvh_to_workflow.json",
+      "tool_descriptions_strengthened": 0
+    },
+    {
+      "changed": true,
+      "closed_objects": 0,
+      "descriptions_added": 1,
+      "path": "schemas\\artcraft_convert_fbx_to_gltf.json",
+      "tool_descriptions_strengthened": 0
+    },
+    {
+      "changed": false,
+      "closed_objects": 0,
+      "descriptions_added": 0,
+      "path": "schemas\\artcraft_convert_render_engine_scene.json",
+      "tool_descriptions_strengthened": 0
+    },
+    {
+      "changed": false,
+      "closed_objects": 0,
+      "descriptions_added": 0,
+      "path": "schemas\\artcraft_create_api_key.json",
+      "tool_descriptions_strengthened": 0
+    },
+    {
+      "changed": true,
+      "closed_objects": 0,
+      "descriptions_added": 0,
+      "path": "schemas\\artcraft_create_bookmark.json",
+      "tool_descriptions_strengthened": 1
+    },
+    {
+      "changed": false,
+      "closed_objects": 0,
+      "descriptions_added": 0,
+      "path": "schemas\\artcraft_create_character.json",
+      "tool_descriptions_strengthened": 0
+    },
+    {
+      "changed": false,
+      "closed_objects": 0,
+      "descriptions_added": 0,
+      "path": "schemas\\artcraft_create_checkout_session.json",
+      "tool_descriptions_strengthened": 0
+    },
+    {
+      "changed": true,
+      "closed_objects": 0,
+      "descriptions_added": 0,
+      "path": "schemas\\artcraft_create_comment.json",
+      "tool_descriptions_strengthened": 1
+    },
+    {
+      "changed": false,
+      "closed_objects": 0,
+      "descriptions_added": 0,
+      "path": "schemas\\artcraft_create_face_animation.json",
+      "tool_descriptions_strengthened": 0
+    },
+    {
+      "changed": false,
+      "closed_objects": 0,
+      "descriptions_added": 0,
+      "path": "schemas\\artcraft_create_folder.json",
+      "tool_descriptions_strengthened": 0
+    },
+    {
+      "changed": false,
+      "closed_objects": 0,
+      "descriptions_added": 0,
+      "path": "schemas\\artcraft_create_mcp_session.json",
+      "tool_descriptions_strengthened": 0
+    },
+    {
+      "changed": false,
+      "closed_objects": 0,
+      "descriptions_added": 0,
+      "path": "schemas\\artcraft_create_prompt.json",
+      "tool_descriptions_strengthened": 0
+    },
+    {
+      "changed": true,
+      "closed_objects": 0,
+      "descriptions_added": 0,
+      "path": "schemas\\artcraft_create_referral_code.json",
+      "tool_descriptions_strengthened": 1
+    },
+    {
+      "changed": true,
+      "closed_objects": 0,
+      "descriptions_added": 1,
+      "path": "schemas\\artcraft_create_rerender_animation.json",
+      "tool_descriptions_strengthened": 0
+    },
+    {
+      "changed": true,
+      "closed_objects": 0,
+      "descriptions_added": 1,
+      "path": "schemas\\artcraft_create_subscription_checkout.json",
+      "tool_descriptions_strengthened": 0
+    },
+    {
+      "changed": false,
+      "closed_objects": 0,
+      "descriptions_added": 0,
+      "path": "schemas\\artcraft_delete_api_key.json",
+      "tool_descriptions_strengthened": 0
+    },
+    {
+      "changed": false,
+      "closed_objects": 0,
+      "descriptions_added": 0,
+      "path": "schemas\\artcraft_delete_bookmark.json",
+      "tool_descriptions_strengthened": 0
+    },
+    {
+      "changed": true,
+      "closed_objects": 0,
+      "descriptions_added": 0,
+      "path": "schemas\\artcraft_delete_character.json",
+      "tool_descriptions_strengthened": 1
+    },
+    {
+      "changed": true,
+      "closed_objects": 0,
+      "descriptions_added": 0,
+      "path": "schemas\\artcraft_delete_comment.json",
+      "tool_descriptions_strengthened": 1
+    },
+    {
+      "changed": false,
+      "closed_objects": 0,
+      "descriptions_added": 0,
+      "path": "schemas\\artcraft_delete_folder.json",
+      "tool_descriptions_strengthened": 0
+    },
+    {
+      "changed": false,
+      "closed_objects": 0,
+      "descriptions_added": 0,
+      "path": "schemas\\artcraft_delete_mcp_session.json",
+      "tool_descriptions_strengthened": 0
+    },
+    {
+      "changed": true,
+      "closed_objects": 0,
+      "descriptions_added": 0,
+      "path": "schemas\\artcraft_delete_media_file.json",
+      "tool_descriptions_strengthened": 1
+    },
+    {
+      "changed": true,
+      "closed_objects": 0,
+      "descriptions_added": 0,
+      "path": "schemas\\artcraft_delete_weight.json",
+      "tool_descriptions_strengthened": 1
+    },
+    {
+      "changed": true,
+      "closed_objects": 0,
+      "descriptions_added": 1,
+      "path": "schemas\\artcraft_download_media_file.json",
+      "tool_descriptions_strengthened": 0
+    },
+    {
+      "changed": false,
+      "closed_objects": 0,
+      "descriptions_added": 0,
+      "path": "schemas\\artcraft_edit_image.json",
+      "tool_descriptions_strengthened": 0
+    },
+    {
+      "changed": false,
+      "closed_objects": 0,
+      "descriptions_added": 0,
+      "path": "schemas\\artcraft_edit_image_angle.json",
+      "tool_descriptions_strengthened": 0
+    },
+    {
+      "changed": true,
+      "closed_objects": 0,
+      "descriptions_added": 0,
+      "path": "schemas\\artcraft_edit_video.json",
+      "tool_descriptions_strengthened": 1
+    },
+    {
+      "changed": true,
+      "closed_objects": 0,
+      "descriptions_added": 2,
+      "path": "schemas\\artcraft_estimate_cost.json",
+      "tool_descriptions_strengthened": 0
+    },
+    {
+      "changed": false,
+      "closed_objects": 0,
+      "descriptions_added": 0,
+      "path": "schemas\\artcraft_estimate_splat_cost.json",
+      "tool_descriptions_strengthened": 0
+    },
+    {
+      "changed": true,
+      "closed_objects": 0,
+      "descriptions_added": 3,
+      "path": "schemas\\artcraft_generate_3d_object.json",
+      "tool_descriptions_strengthened": 0
+    },
+    {
+      "changed": false,
+      "closed_objects": 0,
+      "descriptions_added": 0,
+      "path": "schemas\\artcraft_generate_audio.json",
+      "tool_descriptions_strengthened": 0
+    },
+    {
+      "changed": true,
+      "closed_objects": 0,
+      "descriptions_added": 1,
+      "path": "schemas\\artcraft_generate_image.json",
+      "tool_descriptions_strengthened": 0
+    },
+    {
+      "changed": true,
+      "closed_objects": 0,
+      "descriptions_added": 1,
+      "path": "schemas\\artcraft_generate_splat.json",
+      "tool_descriptions_strengthened": 0
+    },
+    {
+      "changed": true,
+      "closed_objects": 0,
+      "descriptions_added": 2,
+      "path": "schemas\\artcraft_generate_video.json",
+      "tool_descriptions_strengthened": 0
+    },
+    {
+      "changed": false,
+      "closed_objects": 0,
+      "descriptions_added": 0,
+      "path": "schemas\\artcraft_get_api_key.json",
+      "tool_descriptions_strengthened": 0
+    },
+    {
+      "changed": false,
+      "closed_objects": 0,
+      "descriptions_added": 0,
+      "path": "schemas\\artcraft_get_billing_cancel_plan_url.json",
+      "tool_descriptions_strengthened": 0
+    },
+    {
+      "changed": false,
+      "closed_objects": 0,
+      "descriptions_added": 0,
+      "path": "schemas\\artcraft_get_billing_portal_url.json",
+      "tool_descriptions_strengthened": 0
+    },
+    {
+      "changed": false,
+      "closed_objects": 0,
+      "descriptions_added": 0,
+      "path": "schemas\\artcraft_get_billing_switch_plan_url.json",
+      "tool_descriptions_strengthened": 0
+    },
+    {
+      "changed": false,
+      "closed_objects": 0,
+      "descriptions_added": 0,
+      "path": "schemas\\artcraft_get_billing_update_payment_method_url.json",
+      "tool_descriptions_strengthened": 0
+    },
+    {
+      "changed": true,
+      "closed_objects": 0,
+      "descriptions_added": 0,
+      "path": "schemas\\artcraft_get_character.json",
+      "tool_descriptions_strengthened": 1
+    },
+    {
+      "changed": false,
+      "closed_objects": 0,
+      "descriptions_added": 0,
+      "path": "schemas\\artcraft_get_craft_apps_release_info.json",
+      "tool_descriptions_strengthened": 0
+    },
+    {
+      "changed": true,
+      "closed_objects": 0,
+      "descriptions_added": 0,
+      "path": "schemas\\artcraft_get_credits.json",
+      "tool_descriptions_strengthened": 1
+    },
+    {
+      "changed": false,
+      "closed_objects": 0,
+      "descriptions_added": 0,
+      "path": "schemas\\artcraft_get_folder.json",
+      "tool_descriptions_strengthened": 0
+    },
+    {
+      "changed": false,
+      "closed_objects": 0,
+      "descriptions_added": 0,
+      "path": "schemas\\artcraft_get_job_status.json",
+      "tool_descriptions_strengthened": 0
+    },
+    {
+      "changed": false,
+      "closed_objects": 0,
+      "descriptions_added": 0,
+      "path": "schemas\\artcraft_get_media_file.json",
+      "tool_descriptions_strengthened": 0
+    },
+    {
+      "changed": true,
+      "closed_objects": 0,
+      "descriptions_added": 0,
+      "path": "schemas\\artcraft_get_prompt.json",
+      "tool_descriptions_strengthened": 1
+    },
+    {
+      "changed": false,
+      "closed_objects": 0,
+      "descriptions_added": 0,
+      "path": "schemas\\artcraft_get_session_info.json",
+      "tool_descriptions_strengthened": 0
+    },
+    {
+      "changed": true,
+      "closed_objects": 0,
+      "descriptions_added": 0,
+      "path": "schemas\\artcraft_get_subscription.json",
+      "tool_descriptions_strengthened": 1
+    },
+    {
+      "changed": true,
+      "closed_objects": 0,
+      "descriptions_added": 0,
+      "path": "schemas\\artcraft_get_weight.json",
+      "tool_descriptions_strengthened": 1
+    },
+    {
+      "changed": false,
+      "closed_objects": 0,
+      "descriptions_added": 0,
+      "path": "schemas\\artcraft_inpaint_image.json",
+      "tool_descriptions_strengthened": 0
+    },
+    {
+      "changed": false,
+      "closed_objects": 0,
+      "descriptions_added": 0,
+      "path": "schemas\\artcraft_is_featured_item.json",
+      "tool_descriptions_strengthened": 0
+    },
+    {
+      "changed": false,
+      "closed_objects": 0,
+      "descriptions_added": 0,
+      "path": "schemas\\artcraft_list_api_keys.json",
+      "tool_descriptions_strengthened": 0
+    },
+    {
+      "changed": false,
+      "closed_objects": 0,
+      "descriptions_added": 0,
+      "path": "schemas\\artcraft_list_beta_keys.json",
+      "tool_descriptions_strengthened": 0
+    },
+    {
+      "changed": true,
+      "closed_objects": 0,
+      "descriptions_added": 0,
+      "path": "schemas\\artcraft_list_bookmarks.json",
+      "tool_descriptions_strengthened": 1
+    },
+    {
+      "changed": false,
+      "closed_objects": 0,
+      "descriptions_added": 0,
+      "path": "schemas\\artcraft_list_characters.json",
+      "tool_descriptions_strengthened": 0
+    },
+    {
+      "changed": true,
+      "closed_objects": 0,
+      "descriptions_added": 0,
+      "path": "schemas\\artcraft_list_comments.json",
+      "tool_descriptions_strengthened": 1
+    },
+    {
+      "changed": false,
+      "closed_objects": 0,
+      "descriptions_added": 0,
+      "path": "schemas\\artcraft_list_featured_media.json",
+      "tool_descriptions_strengthened": 0
+    },
+    {
+      "changed": false,
+      "closed_objects": 0,
+      "descriptions_added": 0,
+      "path": "schemas\\artcraft_list_folder_media_files.json",
+      "tool_descriptions_strengthened": 0
+    },
+    {
+      "changed": false,
+      "closed_objects": 0,
+      "descriptions_added": 0,
+      "path": "schemas\\artcraft_list_folders.json",
+      "tool_descriptions_strengthened": 0
+    },
+    {
+      "changed": false,
+      "closed_objects": 0,
+      "descriptions_added": 0,
+      "path": "schemas\\artcraft_list_image_models.json",
+      "tool_descriptions_strengthened": 0
+    },
+    {
+      "changed": false,
+      "closed_objects": 0,
+      "descriptions_added": 0,
+      "path": "schemas\\artcraft_list_jobs.json",
+      "tool_descriptions_strengthened": 0
+    },
+    {
+      "changed": false,
+      "closed_objects": 0,
+      "descriptions_added": 0,
+      "path": "schemas\\artcraft_list_mcp_sessions.json",
+      "tool_descriptions_strengthened": 0
+    },
+    {
+      "changed": false,
+      "closed_objects": 0,
+      "descriptions_added": 0,
+      "path": "schemas\\artcraft_list_media_files.json",
+      "tool_descriptions_strengthened": 0
+    },
+    {
+      "changed": false,
+      "closed_objects": 0,
+      "descriptions_added": 0,
+      "path": "schemas\\artcraft_list_media_files_without_folder.json",
+      "tool_descriptions_strengthened": 0
+    },
+    {
+      "changed": true,
+      "closed_objects": 0,
+      "descriptions_added": 0,
+      "path": "schemas\\artcraft_list_referral_codes.json",
+      "tool_descriptions_strengthened": 1
+    },
+    {
+      "changed": false,
+      "closed_objects": 0,
+      "descriptions_added": 0,
+      "path": "schemas\\artcraft_list_subfolders.json",
+      "tool_descriptions_strengthened": 0
+    },
+    {
+      "changed": true,
+      "closed_objects": 0,
+      "descriptions_added": 0,
+      "path": "schemas\\artcraft_list_tags.json",
+      "tool_descriptions_strengthened": 1
+    },
+    {
+      "changed": false,
+      "closed_objects": 0,
+      "descriptions_added": 0,
+      "path": "schemas\\artcraft_list_video_models.json",
+      "tool_descriptions_strengthened": 0
+    },
+    {
+      "changed": true,
+      "closed_objects": 0,
+      "descriptions_added": 0,
+      "path": "schemas\\artcraft_list_weights.json",
+      "tool_descriptions_strengthened": 1
+    },
+    {
+      "changed": true,
+      "closed_objects": 0,
+      "descriptions_added": 1,
+      "path": "schemas\\artcraft_move_media_to_folder.json",
+      "tool_descriptions_strengthened": 0
+    },
+    {
+      "changed": true,
+      "closed_objects": 0,
+      "descriptions_added": 0,
+      "path": "schemas\\artcraft_rate_media.json",
+      "tool_descriptions_strengthened": 1
+    },
+    {
+      "changed": false,
+      "closed_objects": 0,
+      "descriptions_added": 0,
+      "path": "schemas\\artcraft_redeem_beta_key.json",
+      "tool_descriptions_strengthened": 0
+    },
+    {
+      "changed": false,
+      "closed_objects": 0,
+      "descriptions_added": 0,
+      "path": "schemas\\artcraft_refresh_mcp_session.json",
+      "tool_descriptions_strengthened": 0
+    },
+    {
+      "changed": true,
+      "closed_objects": 0,
+      "descriptions_added": 0,
+      "path": "schemas\\artcraft_remove_background.json",
+      "tool_descriptions_strengthened": 1
+    },
+    {
+      "changed": false,
+      "closed_objects": 0,
+      "descriptions_added": 0,
+      "path": "schemas\\artcraft_remove_media_from_folder.json",
+      "tool_descriptions_strengthened": 0
+    },
+    {
+      "changed": false,
+      "closed_objects": 0,
+      "descriptions_added": 0,
+      "path": "schemas\\artcraft_remove_subfolders.json",
+      "tool_descriptions_strengthened": 0
+    },
+    {
+      "changed": false,
+      "closed_objects": 0,
+      "descriptions_added": 0,
+      "path": "schemas\\artcraft_rename_folder.json",
+      "tool_descriptions_strengthened": 0
+    },
+    {
+      "changed": true,
+      "closed_objects": 0,
+      "descriptions_added": 0,
+      "path": "schemas\\artcraft_rename_media_file.json",
+      "tool_descriptions_strengthened": 1
+    },
+    {
+      "changed": false,
+      "closed_objects": 0,
+      "descriptions_added": 0,
+      "path": "schemas\\artcraft_revoke_mcp_session.json",
+      "tool_descriptions_strengthened": 0
+    },
+    {
+      "changed": false,
+      "closed_objects": 0,
+      "descriptions_added": 0,
+      "path": "schemas\\artcraft_search_featured_media.json",
+      "tool_descriptions_strengthened": 0
+    },
+    {
+      "changed": true,
+      "closed_objects": 0,
+      "descriptions_added": 0,
+      "path": "schemas\\artcraft_search_media.json",
+      "tool_descriptions_strengthened": 1
+    },
+    {
+      "changed": false,
+      "closed_objects": 0,
+      "descriptions_added": 0,
+      "path": "schemas\\artcraft_search_weights.json",
+      "tool_descriptions_strengthened": 0
+    },
+    {
+      "changed": false,
+      "closed_objects": 0,
+      "descriptions_added": 0,
+      "path": "schemas\\artcraft_set_folder_color.json",
+      "tool_descriptions_strengthened": 0
+    },
+    {
+      "changed": false,
+      "closed_objects": 0,
+      "descriptions_added": 0,
+      "path": "schemas\\artcraft_set_folder_cover_image.json",
+      "tool_descriptions_strengthened": 0
+    },
+    {
+      "changed": false,
+      "closed_objects": 0,
+      "descriptions_added": 0,
+      "path": "schemas\\artcraft_set_folder_star.json",
+      "tool_descriptions_strengthened": 0
+    },
+    {
+      "changed": false,
+      "closed_objects": 0,
+      "descriptions_added": 0,
+      "path": "schemas\\artcraft_set_media_visibility.json",
+      "tool_descriptions_strengthened": 0
+    },
+    {
+      "changed": false,
+      "closed_objects": 0,
+      "descriptions_added": 0,
+      "path": "schemas\\artcraft_set_tags.json",
+      "tool_descriptions_strengthened": 0
+    },
+    {
+      "changed": false,
+      "closed_objects": 0,
+      "descriptions_added": 0,
+      "path": "schemas\\artcraft_set_unsubscribe_reason.json",
+      "tool_descriptions_strengthened": 0
+    },
+    {
+      "changed": false,
+      "closed_objects": 0,
+      "descriptions_added": 0,
+      "path": "schemas\\artcraft_terminate_job.json",
+      "tool_descriptions_strengthened": 0
+    },
+    {
+      "changed": false,
+      "closed_objects": 0,
+      "descriptions_added": 0,
+      "path": "schemas\\artcraft_tts_generate.json",
+      "tool_descriptions_strengthened": 0
+    },
+    {
+      "changed": false,
+      "closed_objects": 0,
+      "descriptions_added": 0,
+      "path": "schemas\\artcraft_tts_search_models.json",
+      "tool_descriptions_strengthened": 0
+    },
+    {
+      "changed": false,
+      "closed_objects": 0,
+      "descriptions_added": 0,
+      "path": "schemas\\artcraft_update_api_key.json",
+      "tool_descriptions_strengthened": 0
+    },
+    {
+      "changed": true,
+      "closed_objects": 0,
+      "descriptions_added": 0,
+      "path": "schemas\\artcraft_upload_audio.json",
+      "tool_descriptions_strengthened": 1
+    },
+    {
+      "changed": true,
+      "closed_objects": 0,
+      "descriptions_added": 1,
+      "path": "schemas\\artcraft_upload_image.json",
+      "tool_descriptions_strengthened": 0
+    },
+    {
+      "changed": true,
+      "closed_objects": 0,
+      "descriptions_added": 1,
+      "path": "schemas\\artcraft_upload_studio_scene_snapshot.json",
+      "tool_descriptions_strengthened": 0
+    },
+    {
+      "changed": true,
+      "closed_objects": 0,
+      "descriptions_added": 1,
+      "path": "schemas\\artcraft_upload_studio_shot.json",
+      "tool_descriptions_strengthened": 0
+    },
+    {
+      "changed": false,
+      "closed_objects": 0,
+      "descriptions_added": 0,
+      "path": "schemas\\artcraft_upload_video.json",
+      "tool_descriptions_strengthened": 0
+    }
+  ],
+  "schema_count": 99,
+  "tool_descriptions_strengthened": 23
+}

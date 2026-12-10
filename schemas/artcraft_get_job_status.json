@@ -1,1 +1,18 @@
-{"$schema":"https://json-schema.org/draft/2020-12/schema","description":"Poll the status of a single inference job by token.","name":"artcraft_get_job_status","parameters":{"properties":{"job_token":{"type":"string"}},"required":["job_token"],"type":"object"}}
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "description": "Poll the status of a single inference job by token.",
+  "name": "artcraft_get_job_status",
+  "parameters": {
+    "additionalProperties": false,
+    "properties": {
+      "job_token": {
+        "description": "Opaque ArtCraft asynchronous job token returned when generation was enqueued.",
+        "type": "string"
+      }
+    },
+    "required": [
+      "job_token"
+    ],
+    "type": "object"
+  }
+}

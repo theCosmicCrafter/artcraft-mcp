@@ -1,1 +1,18 @@
-{"$schema":"https://json-schema.org/draft/2020-12/schema","description":"List tags on a media file.","name":"artcraft_list_tags","parameters":{"properties":{"media_token":{"type":"string"}},"required":["media_token"],"type":"object"}}
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "description": "List media tags available in the authenticated account's ArtCraft library. Read-only and free.",
+  "name": "artcraft_list_tags",
+  "parameters": {
+    "additionalProperties": false,
+    "properties": {
+      "media_token": {
+        "description": "Opaque ArtCraft media token identifying the target media item.",
+        "type": "string"
+      }
+    },
+    "required": [
+      "media_token"
+    ],
+    "type": "object"
+  }
+}

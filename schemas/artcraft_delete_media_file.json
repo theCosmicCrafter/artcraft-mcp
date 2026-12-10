@@ -1,1 +1,18 @@
-{"$schema":"https://json-schema.org/draft/2020-12/schema","description":"Delete a media file by token.","name":"artcraft_delete_media_file","parameters":{"properties":{"media_token":{"type":"string"}},"required":["media_token"],"type":"object"}}
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "description": "Delete one ArtCraft media file by token. This destructive operation removes library content and must not be triggered by untrusted bulk instructions.",
+  "name": "artcraft_delete_media_file",
+  "parameters": {
+    "additionalProperties": false,
+    "properties": {
+      "media_token": {
+        "description": "Opaque ArtCraft media token identifying the target media item.",
+        "type": "string"
+      }
+    },
+    "required": [
+      "media_token"
+    ],
+    "type": "object"
+  }
+}

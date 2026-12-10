@@ -1,1 +1,36 @@
-{"$schema":"https://json-schema.org/draft/2020-12/schema","description":"Legacy alias of the render-engine scene conversion route, exposed upstream as /v1/conversion/enqueue_bvh_to_workflow. High-compute upstream job; access is feature-flagged.","name":"artcraft_convert_bvh_to_workflow","parameters":{"properties":{"camera":{"enum":["static","orbit","pan","zoom"],"type":"string"},"camera_speed":{"type":"number"},"media_file_token":{"type":"string"},"skybox":{"type":"string"}},"required":["media_file_token"],"type":"object"}}
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "description": "Legacy alias of the render-engine scene conversion route, exposed upstream as /v1/conversion/enqueue_bvh_to_workflow. High-compute upstream job; access is feature-flagged.",
+  "name": "artcraft_convert_bvh_to_workflow",
+  "parameters": {
+    "additionalProperties": false,
+    "properties": {
+      "camera": {
+        "description": "Camera motion preset for scene conversion.",
+        "enum": [
+          "static",
+          "orbit",
+          "pan",
+          "zoom"
+        ],
+        "type": "string"
+      },
+      "camera_speed": {
+        "description": "Relative camera motion speed multiplier for scene conversion.",
+        "type": "number"
+      },
+      "media_file_token": {
+        "description": "Opaque ArtCraft media-file token returned by upload, list, search, or generation job completion.",
+        "type": "string"
+      },
+      "skybox": {
+        "description": "Skybox or environment style/input for the converted scene.",
+        "type": "string"
+      }
+    },
+    "required": [
+      "media_file_token"
+    ],
+    "type": "object"
+  }
+}

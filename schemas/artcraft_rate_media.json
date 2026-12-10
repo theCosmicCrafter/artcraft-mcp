@@ -1,1 +1,28 @@
-{"$schema":"https://json-schema.org/draft/2020-12/schema","description":"Rate a media file (thumbs up/down).","name":"artcraft_rate_media","parameters":{"properties":{"media_token":{"type":"string"},"rating":{"enum":["up","down","neutral"],"type":"string"}},"required":["media_token","rating"],"type":"object"}}
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "description": "Apply a user rating to one ArtCraft media item. This mutates library metadata but does not spend generation credits.",
+  "name": "artcraft_rate_media",
+  "parameters": {
+    "additionalProperties": false,
+    "properties": {
+      "media_token": {
+        "description": "Opaque ArtCraft media token identifying the target media item.",
+        "type": "string"
+      },
+      "rating": {
+        "description": "User rating value to apply, within the upstream-supported range.",
+        "enum": [
+          "up",
+          "down",
+          "neutral"
+        ],
+        "type": "string"
+      }
+    },
+    "required": [
+      "media_token",
+      "rating"
+    ],
+    "type": "object"
+  }
+}

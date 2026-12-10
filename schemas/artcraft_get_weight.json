@@ -1,1 +1,18 @@
-{"$schema":"https://json-schema.org/draft/2020-12/schema","description":"Get details of a specific weight.","name":"artcraft_get_weight","parameters":{"properties":{"weight_token":{"type":"string"}},"required":["weight_token"],"type":"object"}}
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "description": "Fetch one ArtCraft LoRA/weight by token, including model metadata needed for generation or inspection workflows.",
+  "name": "artcraft_get_weight",
+  "parameters": {
+    "additionalProperties": false,
+    "properties": {
+      "weight_token": {
+        "description": "Opaque ArtCraft LoRA/weight token returned by weight list/search/get operations.",
+        "type": "string"
+      }
+    },
+    "required": [
+      "weight_token"
+    ],
+    "type": "object"
+  }
+}

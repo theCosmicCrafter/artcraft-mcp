@@ -1,0 +1,1543 @@
+{
+  "count": 99,
+  "tools": [
+    {
+      "async_job": false,
+      "category": "files",
+      "cost_tier": "free",
+      "name": "artcraft_add_media_to_folder",
+      "schema_token_estimate": 132,
+      "summary": "artcraft_add_media_to_folder: Bulk-add up to 500 media files to a folder. category files; cost free; tags files add media",
+      "summary_token_estimate": 18,
+      "tags": [
+        "files",
+        "add",
+        "media",
+        "to",
+        "folder"
+      ],
+      "version": 1
+    },
+    {
+      "async_job": false,
+      "category": "files",
+      "cost_tier": "free",
+      "name": "artcraft_add_subfolders",
+      "schema_token_estimate": 125,
+      "summary": "artcraft_add_subfolders: Bulk-reparent up to 500 folders under a parent folder. category files; cost free; tags files add subfolders",
+      "summary_token_estimate": 18,
+      "tags": [
+        "files",
+        "add",
+        "subfolders"
+      ],
+      "version": 1
+    },
+    {
+      "async_job": true,
+      "category": "community",
+      "cost_tier": "free",
+      "name": "artcraft_convert_bvh_to_workflow",
+      "schema_token_estimate": 183,
+      "summary": "artcraft_convert_bvh_to_workflow: Legacy alias of the render-engine scene conversion route, exposed upstream as /v1/conversion/enqueue_bvh_to_workflow. category community; cost free; tags community convert bvh",
+      "summary_token_estimate": 21,
+      "tags": [
+        "community",
+        "convert",
+        "bvh",
+        "to",
+        "workflow"
+      ],
+      "version": 1
+    },
+    {
+      "async_job": true,
+      "category": "community",
+      "cost_tier": "free",
+      "name": "artcraft_convert_fbx_to_gltf",
+      "schema_token_estimate": 71,
+      "summary": "artcraft_convert_fbx_to_gltf: Queue a legacy Studio FBX-to-glTF conversion job for an existing FBX media file. category community; cost free; tags community convert fbx",
+      "summary_token_estimate": 22,
+      "tags": [
+        "community",
+        "convert",
+        "fbx",
+        "to",
+        "gltf"
+      ],
+      "version": 1
+    },
+    {
+      "async_job": true,
+      "category": "community",
+      "cost_tier": "free",
+      "name": "artcraft_convert_render_engine_scene",
+      "schema_token_estimate": 183,
+      "summary": "artcraft_convert_render_engine_scene: Queue a legacy render-engine scene-to-video conversion job for an existing engine scene/media file (scene.ron, BVH, GLB, etc.). category community; cost free; tags community convert render",
+      "summary_token_estimate": 26,
+      "tags": [
+        "community",
+        "convert",
+        "render",
+        "engine",
+        "scene"
+      ],
+      "version": 1
+    },
+    {
+      "async_job": false,
+      "category": "account",
+      "cost_tier": "free",
+      "name": "artcraft_create_api_key",
+      "schema_token_estimate": 108,
+      "summary": "artcraft_create_api_key: Create an ArtCraft API key. category account; cost free; tags account create api",
+      "summary_token_estimate": 14,
+      "tags": [
+        "account",
+        "create",
+        "api",
+        "key"
+      ],
+      "version": 1
+    },
+    {
+      "async_job": false,
+      "category": "community",
+      "cost_tier": "free",
+      "name": "artcraft_create_bookmark",
+      "schema_token_estimate": 62,
+      "summary": "artcraft_create_bookmark: Bookmark a media file in the caller's ArtCraft library. category community; cost free; tags community create bookmark",
+      "summary_token_estimate": 18,
+      "tags": [
+        "community",
+        "create",
+        "bookmark"
+      ],
+      "version": 1
+    },
+    {
+      "async_job": false,
+      "category": "character",
+      "cost_tier": "free",
+      "name": "artcraft_create_character",
+      "schema_token_estimate": 170,
+      "summary": "artcraft_create_character: Create a character from a reference image for consistent identity. category character; cost free; tags character create",
+      "summary_token_estimate": 18,
+      "tags": [
+        "character",
+        "create"
+      ],
+      "version": 1
+    },
+    {
+      "async_job": false,
+      "category": "account",
+      "cost_tier": "free",
+      "name": "artcraft_create_checkout_session",
+      "schema_token_estimate": 82,
+      "summary": "artcraft_create_checkout_session: Create a Stripe checkout session to purchase credit packs when user credits are low. category account; cost free; tags account create checkout",
+      "summary_token_estimate": 23,
+      "tags": [
+        "account",
+        "create",
+        "checkout",
+        "session"
+      ],
+      "version": 1
+    },
+    {
+      "async_job": false,
+      "category": "community",
+      "cost_tier": "free",
+      "name": "artcraft_create_comment",
+      "schema_token_estimate": 94,
+      "summary": "artcraft_create_comment: Create a comment on an ArtCraft media item. category community; cost free; tags community create comment",
+      "summary_token_estimate": 17,
+      "tags": [
+        "community",
+        "create",
+        "comment"
+      ],
+      "version": 1
+    },
+    {
+      "async_job": true,
+      "category": "community",
+      "cost_tier": "medium",
+      "name": "artcraft_create_face_animation",
+      "schema_token_estimate": 408,
+      "summary": "artcraft_create_face_animation: Queue a legacy SadTalker face-animation/lipsync job from one audio source and one image source. category community; cost medium; tags community create face",
+      "summary_token_estimate": 23,
+      "tags": [
+        "community",
+        "create",
+        "face",
+        "animation"
+      ],
+      "version": 1
+    },
+    {
+      "async_job": false,
+      "category": "files",
+      "cost_tier": "free",
+      "name": "artcraft_create_folder",
+      "schema_token_estimate": 145,
+      "summary": "artcraft_create_folder: Create a folder, optionally under a parent folder. category files; cost free; tags files create folder",
+      "summary_token_estimate": 17,
+      "tags": [
+        "files",
+        "create",
+        "folder"
+      ],
+      "version": 1
+    },
+    {
+      "async_job": false,
+      "category": "account",
+      "cost_tier": "free",
+      "name": "artcraft_create_mcp_session",
+      "schema_token_estimate": 142,
+      "summary": "artcraft_create_mcp_session: Create an MCP private session. category account; cost free; tags account create mcp",
+      "summary_token_estimate": 14,
+      "tags": [
+        "account",
+        "create",
+        "mcp",
+        "session"
+      ],
+      "version": 1
+    },
+    {
+      "async_job": false,
+      "category": "community",
+      "cost_tier": "free",
+      "name": "artcraft_create_prompt",
+      "schema_token_estimate": 59,
+      "summary": "artcraft_create_prompt: Create a prompt object to associate with future generations. category community; cost free; tags community create prompt",
+      "summary_token_estimate": 18,
+      "tags": [
+        "community",
+        "create",
+        "prompt"
+      ],
+      "version": 1
+    },
+    {
+      "async_job": false,
+      "category": "account",
+      "cost_tier": "free",
+      "name": "artcraft_create_referral_code",
+      "schema_token_estimate": 64,
+      "summary": "artcraft_create_referral_code: Create a referral code for the authenticated ArtCraft account. category account; cost free; tags account create referral",
+      "summary_token_estimate": 18,
+      "tags": [
+        "account",
+        "create",
+        "referral",
+        "code"
+      ],
+      "version": 1
+    },
+    {
+      "async_job": true,
+      "category": "community",
+      "cost_tier": "medium",
+      "name": "artcraft_create_rerender_animation",
+      "schema_token_estimate": 299,
+      "summary": "artcraft_create_rerender_animation: Queue a legacy video rerender job. category community; cost medium; tags community create rerender",
+      "summary_token_estimate": 15,
+      "tags": [
+        "community",
+        "create",
+        "rerender",
+        "animation"
+      ],
+      "version": 1
+    },
+    {
+      "async_job": false,
+      "category": "account",
+      "cost_tier": "free",
+      "name": "artcraft_create_subscription_checkout",
+      "schema_token_estimate": 118,
+      "summary": "artcraft_create_subscription_checkout: Create a Stripe subscription checkout link to upgrade or subscribe to ArtCraft Basic, Pro, or Max. category account; cost free; tags account create subscription",
+      "summary_token_estimate": 25,
+      "tags": [
+        "account",
+        "create",
+        "subscription",
+        "checkout"
+      ],
+      "version": 1
+    },
+    {
+      "async_job": false,
+      "category": "account",
+      "cost_tier": "free",
+      "name": "artcraft_delete_api_key",
+      "schema_token_estimate": 75,
+      "summary": "artcraft_delete_api_key: Soft-delete an API key by its non-secret api_key_token. category account; cost free; tags account delete api",
+      "summary_token_estimate": 17,
+      "tags": [
+        "account",
+        "delete",
+        "api",
+        "key"
+      ],
+      "version": 1
+    },
+    {
+      "async_job": false,
+      "category": "community",
+      "cost_tier": "free",
+      "name": "artcraft_delete_bookmark",
+      "schema_token_estimate": 64,
+      "summary": "artcraft_delete_bookmark: Delete a bookmark by its bookmark token. category community; cost free; tags community delete bookmark",
+      "summary_token_estimate": 16,
+      "tags": [
+        "community",
+        "delete",
+        "bookmark"
+      ],
+      "version": 1
+    },
+    {
+      "async_job": false,
+      "category": "character",
+      "cost_tier": "free",
+      "name": "artcraft_delete_character",
+      "schema_token_estimate": 66,
+      "summary": "artcraft_delete_character: Delete one ArtCraft character by token. category character; cost free; tags character delete",
+      "summary_token_estimate": 14,
+      "tags": [
+        "character",
+        "delete"
+      ],
+      "version": 1
+    },
+    {
+      "async_job": false,
+      "category": "community",
+      "cost_tier": "free",
+      "name": "artcraft_delete_comment",
+      "schema_token_estimate": 96,
+      "summary": "artcraft_delete_comment: Delete one ArtCraft comment by token. category community; cost free; tags community delete comment",
+      "summary_token_estimate": 15,
+      "tags": [
+        "community",
+        "delete",
+        "comment"
+      ],
+      "version": 1
+    },
+    {
+      "async_job": false,
+      "category": "files",
+      "cost_tier": "free",
+      "name": "artcraft_delete_folder",
+      "schema_token_estimate": 66,
+      "summary": "artcraft_delete_folder: Soft-delete an owned folder. category files; cost free; tags files delete folder",
+      "summary_token_estimate": 13,
+      "tags": [
+        "files",
+        "delete",
+        "folder"
+      ],
+      "version": 1
+    },
+    {
+      "async_job": false,
+      "category": "account",
+      "cost_tier": "free",
+      "name": "artcraft_delete_mcp_session",
+      "schema_token_estimate": 64,
+      "summary": "artcraft_delete_mcp_session: Terminate an MCP session by its non-secret management token. category account; cost free; tags account delete mcp",
+      "summary_token_estimate": 18,
+      "tags": [
+        "account",
+        "delete",
+        "mcp",
+        "session"
+      ],
+      "version": 1
+    },
+    {
+      "async_job": false,
+      "category": "files",
+      "cost_tier": "free",
+      "name": "artcraft_delete_media_file",
+      "schema_token_estimate": 62,
+      "summary": "artcraft_delete_media_file: Delete one ArtCraft media file by token. category files; cost free; tags files delete media",
+      "summary_token_estimate": 16,
+      "tags": [
+        "files",
+        "delete",
+        "media",
+        "file"
+      ],
+      "version": 1
+    },
+    {
+      "async_job": false,
+      "category": "lora",
+      "cost_tier": "free",
+      "name": "artcraft_delete_weight",
+      "schema_token_estimate": 68,
+      "summary": "artcraft_delete_weight: Delete one ArtCraft LoRA/weight by token. category lora; cost free; tags lora delete weight",
+      "summary_token_estimate": 15,
+      "tags": [
+        "lora",
+        "delete",
+        "weight"
+      ],
+      "version": 1
+    },
+    {
+      "async_job": false,
+      "category": "files",
+      "cost_tier": "free",
+      "name": "artcraft_download_media_file",
+      "schema_token_estimate": 143,
+      "summary": "artcraft_download_media_file: Download a generated media file (image, video, audio, 3D mesh, or splat) directly to local disk. category files; cost free; tags files download media",
+      "summary_token_estimate": 25,
+      "tags": [
+        "files",
+        "download",
+        "media",
+        "file"
+      ],
+      "version": 1
+    },
+    {
+      "async_job": true,
+      "category": "image",
+      "cost_tier": "medium",
+      "name": "artcraft_edit_image",
+      "schema_token_estimate": 145,
+      "summary": "artcraft_edit_image: Re-edit an image using Flux Pro Kontext Max, Gemini 2.5 Flash, GPT-Image 1, Qwen, or SeedEdit 3. category image; cost medium; tags image edit",
+      "summary_token_estimate": 25,
+      "tags": [
+        "image",
+        "edit"
+      ],
+      "version": 1
+    },
+    {
+      "async_job": true,
+      "category": "image",
+      "cost_tier": "medium",
+      "name": "artcraft_edit_image_angle",
+      "schema_token_estimate": 161,
+      "summary": "artcraft_edit_image_angle: Manipulate camera angle of an image using Flux 2 LoRA or Qwen. category image; cost medium; tags image edit angle",
+      "summary_token_estimate": 21,
+      "tags": [
+        "image",
+        "edit",
+        "angle"
+      ],
+      "version": 1
+    },
+    {
+      "async_job": true,
+      "category": "video",
+      "cost_tier": "high",
+      "name": "artcraft_edit_video",
+      "schema_token_estimate": 100,
+      "summary": "artcraft_edit_video: Edit an existing video with Beeble SwitchX using a source video token and natural-language instruction. category video; cost high; tags video edit",
+      "summary_token_estimate": 23,
+      "tags": [
+        "video",
+        "edit"
+      ],
+      "version": 1
+    },
+    {
+      "async_job": false,
+      "category": "community",
+      "cost_tier": "free",
+      "name": "artcraft_estimate_cost",
+      "schema_token_estimate": 1493,
+      "summary": "artcraft_estimate_cost: Estimate the cost of an image, video, audio, 3D mesh, or splat generation before running it. category community; cost free; tags community estimate cost",
+      "summary_token_estimate": 25,
+      "tags": [
+        "community",
+        "estimate",
+        "cost"
+      ],
+      "version": 1
+    },
+    {
+      "async_job": false,
+      "category": "splat",
+      "cost_tier": "free",
+      "name": "artcraft_estimate_splat_cost",
+      "schema_token_estimate": 138,
+      "summary": "artcraft_estimate_splat_cost: Estimate the credit cost of generating a Gaussian splat world before running it. category splat; cost free; tags splat estimate cost",
+      "summary_token_estimate": 22,
+      "tags": [
+        "splat",
+        "estimate",
+        "cost"
+      ],
+      "version": 1
+    },
+    {
+      "async_job": true,
+      "category": "3d",
+      "cost_tier": "high",
+      "name": "artcraft_generate_3d_object",
+      "schema_token_estimate": 636,
+      "summary": "artcraft_generate_3d_object: Generate 3D meshes using ArtCraft's OmniGen Mesh API. category 3d; cost high; tags 3d generate object",
+      "summary_token_estimate": 17,
+      "tags": [
+        "3d",
+        "generate",
+        "object"
+      ],
+      "version": 1
+    },
+    {
+      "async_job": true,
+      "category": "audio",
+      "cost_tier": "medium",
+      "name": "artcraft_generate_audio",
+      "schema_token_estimate": 540,
+      "summary": "artcraft_generate_audio: Generate music, remix audio, or synthesize sound effects using ArtCraft's OmniGen Audio API. category audio; cost medium; tags audio generate",
+      "summary_token_estimate": 21,
+      "tags": [
+        "audio",
+        "generate"
+      ],
+      "version": 1
+    },
+    {
+      "async_job": true,
+      "category": "image",
+      "cost_tier": "medium",
+      "name": "artcraft_generate_image",
+      "schema_token_estimate": 443,
+      "summary": "artcraft_generate_image: Generate images using ArtCraft's unified OmniGen API. category image; cost medium; tags image generate",
+      "summary_token_estimate": 15,
+      "tags": [
+        "image",
+        "generate"
+      ],
+      "version": 1
+    },
+    {
+      "async_job": true,
+      "category": "splat",
+      "cost_tier": "high",
+      "name": "artcraft_generate_splat",
+      "schema_token_estimate": 265,
+      "summary": "artcraft_generate_splat: Generate 3D Gaussian splat worlds using ArtCraft's OmniGen Splat API. category splat; cost high; tags splat generate",
+      "summary_token_estimate": 18,
+      "tags": [
+        "splat",
+        "generate"
+      ],
+      "version": 1
+    },
+    {
+      "async_job": true,
+      "category": "video",
+      "cost_tier": "high",
+      "name": "artcraft_generate_video",
+      "schema_token_estimate": 645,
+      "summary": "artcraft_generate_video: Generate videos using ArtCraft's unified OmniGen API. category video; cost high; tags video generate",
+      "summary_token_estimate": 15,
+      "tags": [
+        "video",
+        "generate"
+      ],
+      "version": 1
+    },
+    {
+      "async_job": false,
+      "category": "account",
+      "cost_tier": "free",
+      "name": "artcraft_get_api_key",
+      "schema_token_estimate": 75,
+      "summary": "artcraft_get_api_key: Get one API-key management record by its non-secret api_key_token. category account; cost free; tags account get api",
+      "summary_token_estimate": 18,
+      "tags": [
+        "account",
+        "get",
+        "api",
+        "key"
+      ],
+      "version": 1
+    },
+    {
+      "async_job": false,
+      "category": "account",
+      "cost_tier": "free",
+      "name": "artcraft_get_billing_cancel_plan_url",
+      "schema_token_estimate": 22,
+      "summary": "artcraft_get_billing_cancel_plan_url: Get a Stripe customer portal URL preconfigured for cancelling the current ArtCraft plan. category account; cost free; tags account get billing",
+      "summary_token_estimate": 22,
+      "tags": [
+        "account",
+        "get",
+        "billing",
+        "cancel",
+        "plan",
+        "url"
+      ],
+      "version": 1
+    },
+    {
+      "async_job": false,
+      "category": "account",
+      "cost_tier": "free",
+      "name": "artcraft_get_billing_portal_url",
+      "schema_token_estimate": 22,
+      "summary": "artcraft_get_billing_portal_url: Get a Stripe customer billing portal URL where the user can manage cards, subscriptions, invoices, and plans. category account; cost free; tags account get billing",
+      "summary_token_estimate": 26,
+      "tags": [
+        "account",
+        "get",
+        "billing",
+        "portal",
+        "url"
+      ],
+      "version": 1
+    },
+    {
+      "async_job": false,
+      "category": "account",
+      "cost_tier": "free",
+      "name": "artcraft_get_billing_switch_plan_url",
+      "schema_token_estimate": 118,
+      "summary": "artcraft_get_billing_switch_plan_url: Get a Stripe customer portal URL preconfigured for switching to another ArtCraft subscription plan/cadence. category account; cost free; tags account get billing",
+      "summary_token_estimate": 23,
+      "tags": [
+        "account",
+        "get",
+        "billing",
+        "switch",
+        "plan",
+        "url"
+      ],
+      "version": 1
+    },
+    {
+      "async_job": false,
+      "category": "account",
+      "cost_tier": "free",
+      "name": "artcraft_get_billing_update_payment_method_url",
+      "schema_token_estimate": 22,
+      "summary": "artcraft_get_billing_update_payment_method_url: Get a Stripe customer portal URL preconfigured for updating the payment method. category account; cost free; tags account get billing",
+      "summary_token_estimate": 21,
+      "tags": [
+        "account",
+        "get",
+        "billing",
+        "update",
+        "payment",
+        "method",
+        "url"
+      ],
+      "version": 1
+    },
+    {
+      "async_job": false,
+      "category": "character",
+      "cost_tier": "free",
+      "name": "artcraft_get_character",
+      "schema_token_estimate": 66,
+      "summary": "artcraft_get_character: Fetch one ArtCraft character by token, including metadata needed for character-reference generation workflows. category character; cost free; tags character get",
+      "summary_token_estimate": 21,
+      "tags": [
+        "character",
+        "get"
+      ],
+      "version": 1
+    },
+    {
+      "async_job": false,
+      "category": "community",
+      "cost_tier": "free",
+      "name": "artcraft_get_craft_apps_release_info",
+      "schema_token_estimate": 22,
+      "summary": "artcraft_get_craft_apps_release_info: Get the latest Craft app release information cached by the public ArtCraft backend: app versions, release assets, repository/app renames, and launcher notices. category community; cost free; tags community get craft",
+      "summary_token_estimate": 31,
+      "tags": [
+        "community",
+        "get",
+        "craft",
+        "apps",
+        "release",
+        "info"
+      ],
+      "version": 1
+    },
+    {
+      "async_job": false,
+      "category": "account",
+      "cost_tier": "free",
+      "name": "artcraft_get_credits",
+      "schema_token_estimate": 62,
+      "summary": "artcraft_get_credits: Fetch the authenticated account's current ArtCraft credit balance and related account usage information without spending credits. category account; cost free; tags account get credits",
+      "summary_token_estimate": 25,
+      "tags": [
+        "account",
+        "get",
+        "credits"
+      ],
+      "version": 1
+    },
+    {
+      "async_job": false,
+      "category": "files",
+      "cost_tier": "free",
+      "name": "artcraft_get_folder",
+      "schema_token_estimate": 66,
+      "summary": "artcraft_get_folder: Get one owned folder by token. category files; cost free; tags files get folder",
+      "summary_token_estimate": 15,
+      "tags": [
+        "files",
+        "get",
+        "folder"
+      ],
+      "version": 1
+    },
+    {
+      "async_job": false,
+      "category": "jobs",
+      "cost_tier": "free",
+      "name": "artcraft_get_job_status",
+      "schema_token_estimate": 63,
+      "summary": "artcraft_get_job_status: Poll the status of a single inference job by token. category jobs; cost free; tags jobs get job",
+      "summary_token_estimate": 19,
+      "tags": [
+        "jobs",
+        "get",
+        "job",
+        "status"
+      ],
+      "version": 1
+    },
+    {
+      "async_job": false,
+      "category": "files",
+      "cost_tier": "free",
+      "name": "artcraft_get_media_file",
+      "schema_token_estimate": 62,
+      "summary": "artcraft_get_media_file: Get details about a media file by token. category files; cost free; tags files get media",
+      "summary_token_estimate": 17,
+      "tags": [
+        "files",
+        "get",
+        "media",
+        "file"
+      ],
+      "version": 1
+    },
+    {
+      "async_job": false,
+      "category": "community",
+      "cost_tier": "free",
+      "name": "artcraft_get_prompt",
+      "schema_token_estimate": 64,
+      "summary": "artcraft_get_prompt: Fetch one saved ArtCraft prompt by token, including prompt text and metadata for reuse in generation workflows. category community; cost free; tags community get prompt",
+      "summary_token_estimate": 26,
+      "tags": [
+        "community",
+        "get",
+        "prompt"
+      ],
+      "version": 1
+    },
+    {
+      "async_job": false,
+      "category": "account",
+      "cost_tier": "free",
+      "name": "artcraft_get_session_info",
+      "schema_token_estimate": 22,
+      "summary": "artcraft_get_session_info: Get the currently authenticated user's info. category account; cost free; tags account get session",
+      "summary_token_estimate": 15,
+      "tags": [
+        "account",
+        "get",
+        "session",
+        "info"
+      ],
+      "version": 1
+    },
+    {
+      "async_job": false,
+      "category": "account",
+      "cost_tier": "free",
+      "name": "artcraft_get_subscription",
+      "schema_token_estimate": 22,
+      "summary": "artcraft_get_subscription: Fetch the authenticated account's subscription status and plan metadata without changing billing state. category account; cost free; tags account get subscription",
+      "summary_token_estimate": 22,
+      "tags": [
+        "account",
+        "get",
+        "subscription"
+      ],
+      "version": 1
+    },
+    {
+      "async_job": false,
+      "category": "lora",
+      "cost_tier": "free",
+      "name": "artcraft_get_weight",
+      "schema_token_estimate": 68,
+      "summary": "artcraft_get_weight: Fetch one ArtCraft LoRA/weight by token, including model metadata needed for generation or inspection workflows. category lora; cost free; tags lora get weight",
+      "summary_token_estimate": 24,
+      "tags": [
+        "lora",
+        "get",
+        "weight"
+      ],
+      "version": 1
+    },
+    {
+      "async_job": true,
+      "category": "image",
+      "cost_tier": "medium",
+      "name": "artcraft_inpaint_image",
+      "schema_token_estimate": 178,
+      "summary": "artcraft_inpaint_image: Inpaint an image using a mask and prompt. category image; cost medium; tags image inpaint",
+      "summary_token_estimate": 16,
+      "tags": [
+        "image",
+        "inpaint"
+      ],
+      "version": 1
+    },
+    {
+      "async_job": false,
+      "category": "community",
+      "cost_tier": "free",
+      "name": "artcraft_is_featured_item",
+      "schema_token_estimate": 119,
+      "summary": "artcraft_is_featured_item: Check whether a user, media file, or model weight is featured. category community; cost free; tags community is featured",
+      "summary_token_estimate": 20,
+      "tags": [
+        "community",
+        "is",
+        "featured",
+        "item"
+      ],
+      "version": 1
+    },
+    {
+      "async_job": false,
+      "category": "account",
+      "cost_tier": "free",
+      "name": "artcraft_list_api_keys",
+      "schema_token_estimate": 103,
+      "summary": "artcraft_list_api_keys: List your API keys, including soft-deleted rows, newest first. category account; cost free; tags account list api",
+      "summary_token_estimate": 18,
+      "tags": [
+        "account",
+        "list",
+        "api",
+        "keys"
+      ],
+      "version": 1
+    },
+    {
+      "async_job": false,
+      "category": "community",
+      "cost_tier": "free",
+      "name": "artcraft_list_beta_keys",
+      "schema_token_estimate": 204,
+      "summary": "artcraft_list_beta_keys: List beta keys visible to your account. category community; cost free; tags community list beta",
+      "summary_token_estimate": 16,
+      "tags": [
+        "community",
+        "list",
+        "beta",
+        "keys"
+      ],
+      "version": 1
+    },
+    {
+      "async_job": false,
+      "category": "community",
+      "cost_tier": "free",
+      "name": "artcraft_list_bookmarks",
+      "schema_token_estimate": 22,
+      "summary": "artcraft_list_bookmarks: List media bookmarks for the authenticated account with pagination. category community; cost free; tags community list bookmarks",
+      "summary_token_estimate": 18,
+      "tags": [
+        "community",
+        "list",
+        "bookmarks"
+      ],
+      "version": 1
+    },
+    {
+      "async_job": false,
+      "category": "character",
+      "cost_tier": "free",
+      "name": "artcraft_list_characters",
+      "schema_token_estimate": 61,
+      "summary": "artcraft_list_characters: List user characters for the current session. category character; cost free; tags character list characters",
+      "summary_token_estimate": 16,
+      "tags": [
+        "character",
+        "list",
+        "characters"
+      ],
+      "version": 1
+    },
+    {
+      "async_job": false,
+      "category": "community",
+      "cost_tier": "free",
+      "name": "artcraft_list_comments",
+      "schema_token_estimate": 62,
+      "summary": "artcraft_list_comments: List comments for an ArtCraft media item with pagination. category community; cost free; tags community list comments",
+      "summary_token_estimate": 18,
+      "tags": [
+        "community",
+        "list",
+        "comments"
+      ],
+      "version": 1
+    },
+    {
+      "async_job": false,
+      "category": "files",
+      "cost_tier": "free",
+      "name": "artcraft_list_featured_media",
+      "schema_token_estimate": 287,
+      "summary": "artcraft_list_featured_media: List public featured media files. category files; cost free; tags files list featured",
+      "summary_token_estimate": 14,
+      "tags": [
+        "files",
+        "list",
+        "featured",
+        "media"
+      ],
+      "version": 1
+    },
+    {
+      "async_job": false,
+      "category": "files",
+      "cost_tier": "free",
+      "name": "artcraft_list_folder_media_files",
+      "schema_token_estimate": 146,
+      "summary": "artcraft_list_folder_media_files: List media files in an owned folder, with visibility/cover filtering applied upstream. category files; cost free; tags files list folder",
+      "summary_token_estimate": 21,
+      "tags": [
+        "files",
+        "list",
+        "folder",
+        "media"
+      ],
+      "version": 1
+    },
+    {
+      "async_job": false,
+      "category": "files",
+      "cost_tier": "free",
+      "name": "artcraft_list_folders",
+      "schema_token_estimate": 99,
+      "summary": "artcraft_list_folders: List all live folders you own, newest first. category files; cost free; tags files list folders",
+      "summary_token_estimate": 17,
+      "tags": [
+        "files",
+        "list",
+        "folders"
+      ],
+      "version": 1
+    },
+    {
+      "async_job": false,
+      "category": "image",
+      "cost_tier": "free",
+      "name": "artcraft_list_image_models",
+      "schema_token_estimate": 64,
+      "summary": "artcraft_list_image_models: List all available image generation models with their capabilities. category image; cost free; tags image list models",
+      "summary_token_estimate": 18,
+      "tags": [
+        "image",
+        "list",
+        "models"
+      ],
+      "version": 1
+    },
+    {
+      "async_job": false,
+      "category": "jobs",
+      "cost_tier": "free",
+      "name": "artcraft_list_jobs",
+      "schema_token_estimate": 145,
+      "summary": "artcraft_list_jobs: List recent jobs for the current authenticated or anonymous visitor session. category jobs; cost free; tags jobs list",
+      "summary_token_estimate": 19,
+      "tags": [
+        "jobs",
+        "list"
+      ],
+      "version": 1
+    },
+    {
+      "async_job": false,
+      "category": "account",
+      "cost_tier": "free",
+      "name": "artcraft_list_mcp_sessions",
+      "schema_token_estimate": 103,
+      "summary": "artcraft_list_mcp_sessions: List your MCP sessions, including terminated sessions, newest first. category account; cost free; tags account list mcp",
+      "summary_token_estimate": 18,
+      "tags": [
+        "account",
+        "list",
+        "mcp",
+        "sessions"
+      ],
+      "version": 1
+    },
+    {
+      "async_job": false,
+      "category": "files",
+      "cost_tier": "free",
+      "name": "artcraft_list_media_files",
+      "schema_token_estimate": 89,
+      "summary": "artcraft_list_media_files: List all session media files with pagination. category files; cost free; tags files list media",
+      "summary_token_estimate": 16,
+      "tags": [
+        "files",
+        "list",
+        "media"
+      ],
+      "version": 1
+    },
+    {
+      "async_job": false,
+      "category": "files",
+      "cost_tier": "free",
+      "name": "artcraft_list_media_files_without_folder",
+      "schema_token_estimate": 160,
+      "summary": "artcraft_list_media_files_without_folder: List your media files that are not in any live folder. category files; cost free; tags files list media",
+      "summary_token_estimate": 20,
+      "tags": [
+        "files",
+        "list",
+        "media",
+        "without",
+        "folder"
+      ],
+      "version": 1
+    },
+    {
+      "async_job": false,
+      "category": "account",
+      "cost_tier": "free",
+      "name": "artcraft_list_referral_codes",
+      "schema_token_estimate": 22,
+      "summary": "artcraft_list_referral_codes: List referral codes belonging to the authenticated ArtCraft account. category account; cost free; tags account list referral",
+      "summary_token_estimate": 18,
+      "tags": [
+        "account",
+        "list",
+        "referral",
+        "codes"
+      ],
+      "version": 1
+    },
+    {
+      "async_job": false,
+      "category": "files",
+      "cost_tier": "free",
+      "name": "artcraft_list_subfolders",
+      "schema_token_estimate": 146,
+      "summary": "artcraft_list_subfolders: List subfolders of an owned parent folder. category files; cost free; tags files list subfolders",
+      "summary_token_estimate": 16,
+      "tags": [
+        "files",
+        "list",
+        "subfolders"
+      ],
+      "version": 1
+    },
+    {
+      "async_job": false,
+      "category": "community",
+      "cost_tier": "free",
+      "name": "artcraft_list_tags",
+      "schema_token_estimate": 62,
+      "summary": "artcraft_list_tags: List media tags available in the authenticated account's ArtCraft library. category community; cost free; tags community list tags",
+      "summary_token_estimate": 19,
+      "tags": [
+        "community",
+        "list",
+        "tags"
+      ],
+      "version": 1
+    },
+    {
+      "async_job": false,
+      "category": "video",
+      "cost_tier": "free",
+      "name": "artcraft_list_video_models",
+      "schema_token_estimate": 64,
+      "summary": "artcraft_list_video_models: List all available video generation models with their capabilities. category video; cost free; tags video list models",
+      "summary_token_estimate": 18,
+      "tags": [
+        "video",
+        "list",
+        "models"
+      ],
+      "version": 1
+    },
+    {
+      "async_job": false,
+      "category": "lora",
+      "cost_tier": "free",
+      "name": "artcraft_list_weights",
+      "schema_token_estimate": 89,
+      "summary": "artcraft_list_weights: List LoRA/model weights available to the authenticated account with pagination. category lora; cost free; tags lora list weights",
+      "summary_token_estimate": 19,
+      "tags": [
+        "lora",
+        "list",
+        "weights"
+      ],
+      "version": 1
+    },
+    {
+      "async_job": false,
+      "category": "files",
+      "cost_tier": "free",
+      "name": "artcraft_move_media_to_folder",
+      "schema_token_estimate": 166,
+      "summary": "artcraft_move_media_to_folder: Atomically move up to 500 media files from a source folder into the destination folder token. category files; cost free; tags files move media",
+      "summary_token_estimate": 25,
+      "tags": [
+        "files",
+        "move",
+        "media",
+        "to",
+        "folder"
+      ],
+      "version": 1
+    },
+    {
+      "async_job": false,
+      "category": "files",
+      "cost_tier": "free",
+      "name": "artcraft_rate_media",
+      "schema_token_estimate": 118,
+      "summary": "artcraft_rate_media: Apply a user rating to one ArtCraft media item. category files; cost free; tags files rate media",
+      "summary_token_estimate": 18,
+      "tags": [
+        "files",
+        "rate",
+        "media"
+      ],
+      "version": 1
+    },
+    {
+      "async_job": false,
+      "category": "community",
+      "cost_tier": "free",
+      "name": "artcraft_redeem_beta_key",
+      "schema_token_estimate": 61,
+      "summary": "artcraft_redeem_beta_key: Redeem a beta key on the current account. category community; cost free; tags community redeem beta",
+      "summary_token_estimate": 17,
+      "tags": [
+        "community",
+        "redeem",
+        "beta",
+        "key"
+      ],
+      "version": 1
+    },
+    {
+      "async_job": false,
+      "category": "account",
+      "cost_tier": "free",
+      "name": "artcraft_refresh_mcp_session",
+      "schema_token_estimate": 72,
+      "summary": "artcraft_refresh_mcp_session: Refresh the calling MCP private session and rotate its refresh token. category account; cost free; tags account refresh mcp",
+      "summary_token_estimate": 20,
+      "tags": [
+        "account",
+        "refresh",
+        "mcp",
+        "session"
+      ],
+      "version": 1
+    },
+    {
+      "async_job": false,
+      "category": "community",
+      "cost_tier": "free",
+      "name": "artcraft_remove_background",
+      "schema_token_estimate": 64,
+      "summary": "artcraft_remove_background: Remove the background from one input image and produce a cutout image. category community; cost free; tags community remove background",
+      "summary_token_estimate": 21,
+      "tags": [
+        "community",
+        "remove",
+        "background"
+      ],
+      "version": 1
+    },
+    {
+      "async_job": false,
+      "category": "files",
+      "cost_tier": "free",
+      "name": "artcraft_remove_media_from_folder",
+      "schema_token_estimate": 132,
+      "summary": "artcraft_remove_media_from_folder: Bulk-remove up to 500 media files from a folder. category files; cost free; tags files remove media",
+      "summary_token_estimate": 18,
+      "tags": [
+        "files",
+        "remove",
+        "media",
+        "from",
+        "folder"
+      ],
+      "version": 1
+    },
+    {
+      "async_job": false,
+      "category": "files",
+      "cost_tier": "free",
+      "name": "artcraft_remove_subfolders",
+      "schema_token_estimate": 125,
+      "summary": "artcraft_remove_subfolders: Bulk-unparent up to 500 subfolders from a parent folder. category files; cost free; tags files remove subfolders",
+      "summary_token_estimate": 18,
+      "tags": [
+        "files",
+        "remove",
+        "subfolders"
+      ],
+      "version": 1
+    },
+    {
+      "async_job": false,
+      "category": "files",
+      "cost_tier": "free",
+      "name": "artcraft_rename_folder",
+      "schema_token_estimate": 104,
+      "summary": "artcraft_rename_folder: Rename an owned folder. category files; cost free; tags files rename folder",
+      "summary_token_estimate": 13,
+      "tags": [
+        "files",
+        "rename",
+        "folder"
+      ],
+      "version": 1
+    },
+    {
+      "async_job": false,
+      "category": "files",
+      "cost_tier": "free",
+      "name": "artcraft_rename_media_file",
+      "schema_token_estimate": 98,
+      "summary": "artcraft_rename_media_file: Rename one ArtCraft media file in the caller's library. category files; cost free; tags files rename media",
+      "summary_token_estimate": 18,
+      "tags": [
+        "files",
+        "rename",
+        "media",
+        "file"
+      ],
+      "version": 1
+    },
+    {
+      "async_job": false,
+      "category": "account",
+      "cost_tier": "free",
+      "name": "artcraft_revoke_mcp_session",
+      "schema_token_estimate": 29,
+      "summary": "artcraft_revoke_mcp_session: Revoke the calling MCP private session. category account; cost free; tags account revoke mcp",
+      "summary_token_estimate": 15,
+      "tags": [
+        "account",
+        "revoke",
+        "mcp",
+        "session"
+      ],
+      "version": 1
+    },
+    {
+      "async_job": false,
+      "category": "files",
+      "cost_tier": "free",
+      "name": "artcraft_search_featured_media",
+      "schema_token_estimate": 166,
+      "summary": "artcraft_search_featured_media: Search public featured media files by text. category files; cost free; tags files search featured",
+      "summary_token_estimate": 16,
+      "tags": [
+        "files",
+        "search",
+        "featured",
+        "media"
+      ],
+      "version": 1
+    },
+    {
+      "async_job": false,
+      "category": "files",
+      "cost_tier": "free",
+      "name": "artcraft_search_media",
+      "schema_token_estimate": 61,
+      "summary": "artcraft_search_media: Search the authenticated account's ArtCraft media library by text and structured media filters with pagination. category files; cost free; tags files search media",
+      "summary_token_estimate": 24,
+      "tags": [
+        "files",
+        "search",
+        "media"
+      ],
+      "version": 1
+    },
+    {
+      "async_job": false,
+      "category": "lora",
+      "cost_tier": "free",
+      "name": "artcraft_search_weights",
+      "schema_token_estimate": 61,
+      "summary": "artcraft_search_weights: Search model weights by keyword. category lora; cost free; tags lora search weights",
+      "summary_token_estimate": 14,
+      "tags": [
+        "lora",
+        "search",
+        "weights"
+      ],
+      "version": 1
+    },
+    {
+      "async_job": false,
+      "category": "files",
+      "cost_tier": "free",
+      "name": "artcraft_set_folder_color",
+      "schema_token_estimate": 110,
+      "summary": "artcraft_set_folder_color: Set or clear an owned folder's color code. category files; cost free; tags files set folder",
+      "summary_token_estimate": 17,
+      "tags": [
+        "files",
+        "set",
+        "folder",
+        "color"
+      ],
+      "version": 1
+    },
+    {
+      "async_job": false,
+      "category": "image",
+      "cost_tier": "free",
+      "name": "artcraft_set_folder_cover_image",
+      "schema_token_estimate": 106,
+      "summary": "artcraft_set_folder_cover_image: Set or clear an owned folder's custom cover image. category image; cost free; tags image set folder",
+      "summary_token_estimate": 18,
+      "tags": [
+        "image",
+        "set",
+        "folder",
+        "cover"
+      ],
+      "version": 1
+    },
+    {
+      "async_job": false,
+      "category": "files",
+      "cost_tier": "free",
+      "name": "artcraft_set_folder_star",
+      "schema_token_estimate": 101,
+      "summary": "artcraft_set_folder_star: Set or clear the star flag on an owned folder. category files; cost free; tags files set folder",
+      "summary_token_estimate": 19,
+      "tags": [
+        "files",
+        "set",
+        "folder",
+        "star"
+      ],
+      "version": 1
+    },
+    {
+      "async_job": false,
+      "category": "files",
+      "cost_tier": "free",
+      "name": "artcraft_set_media_visibility",
+      "schema_token_estimate": 102,
+      "summary": "artcraft_set_media_visibility: Set media visibility to public or private. category files; cost free; tags files set media",
+      "summary_token_estimate": 16,
+      "tags": [
+        "files",
+        "set",
+        "media",
+        "visibility"
+      ],
+      "version": 1
+    },
+    {
+      "async_job": false,
+      "category": "community",
+      "cost_tier": "free",
+      "name": "artcraft_set_tags",
+      "schema_token_estimate": 152,
+      "summary": "artcraft_set_tags: Replace the complete tag set on a media file. category community; cost free; tags community set tags",
+      "summary_token_estimate": 18,
+      "tags": [
+        "community",
+        "set",
+        "tags"
+      ],
+      "version": 1
+    },
+    {
+      "async_job": false,
+      "category": "community",
+      "cost_tier": "free",
+      "name": "artcraft_set_unsubscribe_reason",
+      "schema_token_estimate": 71,
+      "summary": "artcraft_set_unsubscribe_reason: Submit optional user feedback explaining why they unsubscribed. category community; cost free; tags community set unsubscribe",
+      "summary_token_estimate": 17,
+      "tags": [
+        "community",
+        "set",
+        "unsubscribe",
+        "reason"
+      ],
+      "version": 1
+    },
+    {
+      "async_job": false,
+      "category": "jobs",
+      "cost_tier": "free",
+      "name": "artcraft_terminate_job",
+      "schema_token_estimate": 63,
+      "summary": "artcraft_terminate_job: Cancel a running or pending job owned by this user/session. category jobs; cost free; tags jobs terminate job",
+      "summary_token_estimate": 19,
+      "tags": [
+        "jobs",
+        "terminate",
+        "job"
+      ],
+      "version": 1
+    },
+    {
+      "async_job": false,
+      "category": "audio",
+      "cost_tier": "free",
+      "name": "artcraft_tts_generate",
+      "schema_token_estimate": 95,
+      "summary": "artcraft_tts_generate: Deprecated: upstream legacy TTS inference is shut down. category audio; cost free; tags audio tts generate",
+      "summary_token_estimate": 17,
+      "tags": [
+        "audio",
+        "tts",
+        "generate"
+      ],
+      "version": 1
+    },
+    {
+      "async_job": false,
+      "category": "audio",
+      "cost_tier": "free",
+      "name": "artcraft_tts_search_models",
+      "schema_token_estimate": 22,
+      "summary": "artcraft_tts_search_models: List legacy TTS voice/model metadata using the upstream /tts/list compatibility endpoint. category audio; cost free; tags audio tts search",
+      "summary_token_estimate": 20,
+      "tags": [
+        "audio",
+        "tts",
+        "search",
+        "models"
+      ],
+      "version": 1
+    },
+    {
+      "async_job": false,
+      "category": "account",
+      "cost_tier": "free",
+      "name": "artcraft_update_api_key",
+      "schema_token_estimate": 112,
+      "summary": "artcraft_update_api_key: Update or clear an API key's description by its non-secret api_key_token. category account; cost free; tags account update api",
+      "summary_token_estimate": 20,
+      "tags": [
+        "account",
+        "update",
+        "api",
+        "key"
+      ],
+      "version": 1
+    },
+    {
+      "async_job": false,
+      "category": "audio",
+      "cost_tier": "free",
+      "name": "artcraft_upload_audio",
+      "schema_token_estimate": 159,
+      "summary": "artcraft_upload_audio: Upload a local audio file to ArtCraft and return a media token suitable for audio reference or generation workflows. category audio; cost free; tags audio upload",
+      "summary_token_estimate": 27,
+      "tags": [
+        "audio",
+        "upload"
+      ],
+      "version": 1
+    },
+    {
+      "async_job": false,
+      "category": "image",
+      "cost_tier": "free",
+      "name": "artcraft_upload_image",
+      "schema_token_estimate": 159,
+      "summary": "artcraft_upload_image: Upload an image for use as reference or keyframe in generation. category image; cost free; tags image upload",
+      "summary_token_estimate": 19,
+      "tags": [
+        "image",
+        "upload"
+      ],
+      "version": 1
+    },
+    {
+      "async_job": false,
+      "category": "community",
+      "cost_tier": "free",
+      "name": "artcraft_upload_studio_scene_snapshot",
+      "schema_token_estimate": 140,
+      "summary": "artcraft_upload_studio_scene_snapshot: Upload an image snapshot of a 3D Image Studio scene. category community; cost free; tags community upload studio",
+      "summary_token_estimate": 19,
+      "tags": [
+        "community",
+        "upload",
+        "studio",
+        "scene",
+        "snapshot"
+      ],
+      "version": 1
+    },
+    {
+      "async_job": false,
+      "category": "community",
+      "cost_tier": "free",
+      "name": "artcraft_upload_studio_shot",
+      "schema_token_estimate": 211,
+      "summary": "artcraft_upload_studio_shot: Upload a Studio render as a zip of image frames. category community; cost free; tags community upload studio",
+      "summary_token_estimate": 19,
+      "tags": [
+        "community",
+        "upload",
+        "studio",
+        "shot"
+      ],
+      "version": 1
+    },
+    {
+      "async_job": false,
+      "category": "video",
+      "cost_tier": "free",
+      "name": "artcraft_upload_video",
+      "schema_token_estimate": 159,
+      "summary": "artcraft_upload_video: Upload a video for use as reference in generation. category video; cost free; tags video upload",
+      "summary_token_estimate": 17,
+      "tags": [
+        "video",
+        "upload"
+      ],
+      "version": 1
+    }
+  ],
+  "version": 1
+}

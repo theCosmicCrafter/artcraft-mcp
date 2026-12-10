@@ -1,1 +1,19 @@
-{"$schema":"https://json-schema.org/draft/2020-12/schema","description":"List available model weights (LoRAs).","name":"artcraft_list_weights","parameters":{"properties":{"cursor":{"type":"string"},"limit":{"type":"integer"}},"type":"object"}}
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "description": "List LoRA/model weights available to the authenticated account with pagination. Read-only and free.",
+  "name": "artcraft_list_weights",
+  "parameters": {
+    "additionalProperties": false,
+    "properties": {
+      "cursor": {
+        "description": "Opaque pagination cursor returned by a previous list response; pass it unchanged to fetch the next page.",
+        "type": "string"
+      },
+      "limit": {
+        "description": "Maximum number of results to return.",
+        "type": "integer"
+      }
+    },
+    "type": "object"
+  }
+}

@@ -1,1 +1,30 @@
-{"$schema":"https://json-schema.org/draft/2020-12/schema","description":"Replace the complete tag set on a media file. Pass an empty tags array to clear tags.","name":"artcraft_set_tags","parameters":{"properties":{"add":{"description":"Deprecated compatibility input; ignored. The upstream endpoint always replaces the full set.","type":"boolean"},"media_token":{"type":"string"},"tags":{"items":{"type":"string"},"type":"array"}},"required":["media_token","tags"],"type":"object"}}
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "description": "Replace the complete tag set on a media file. Pass an empty tags array to clear tags.",
+  "name": "artcraft_set_tags",
+  "parameters": {
+    "additionalProperties": false,
+    "properties": {
+      "add": {
+        "description": "Deprecated compatibility input; ignored. The upstream endpoint always replaces the full set.",
+        "type": "boolean"
+      },
+      "media_token": {
+        "description": "Opaque ArtCraft media token identifying the target media item.",
+        "type": "string"
+      },
+      "tags": {
+        "description": "Array of lowercase user-visible tags to attach or use as a filter.",
+        "items": {
+          "type": "string"
+        },
+        "type": "array"
+      }
+    },
+    "required": [
+      "media_token",
+      "tags"
+    ],
+    "type": "object"
+  }
+}

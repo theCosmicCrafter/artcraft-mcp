@@ -1,1 +1,18 @@
-{"$schema":"https://json-schema.org/draft/2020-12/schema","description":"Queue a legacy Studio FBX-to-glTF conversion job for an existing FBX media file. High-compute upstream job; access is feature-flagged and cookie/web-session auth is the reliable mode.","name":"artcraft_convert_fbx_to_gltf","parameters":{"properties":{"media_file_token":{"description":"Existing FBX media file token","type":"string"}},"required":["media_file_token"],"type":"object"}}
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "description": "Queue a legacy Studio FBX-to-glTF conversion job for an existing FBX media file. High-compute upstream job; access is feature-flagged and cookie/web-session auth is the reliable mode.",
+  "name": "artcraft_convert_fbx_to_gltf",
+  "parameters": {
+    "additionalProperties": false,
+    "properties": {
+      "media_file_token": {
+        "description": "Opaque ArtCraft media-file token returned by upload, list, search, or generation job completion.",
+        "type": "string"
+      }
+    },
+    "required": [
+      "media_file_token"
+    ],
+    "type": "object"
+  }
+}

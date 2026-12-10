@@ -1,1 +1,30 @@
-{"$schema":"https://json-schema.org/draft/2020-12/schema","description":"Upload an audio file.","name":"artcraft_upload_audio","parameters":{"properties":{"file_path":{"type":"string"}},"required":["file_path"],"type":"object"}}
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "description": "Upload a local audio file to ArtCraft and return a media token suitable for audio reference or generation workflows.",
+  "name": "artcraft_upload_audio",
+  "parameters": {
+    "additionalProperties": false,
+    "properties": {
+      "file_path": {
+        "description": "Absolute or workspace-relative local file path to upload; the file must exist and be readable by the MCP server process.",
+        "type": "string"
+      },
+      "title": {
+        "description": "Optional human-readable title for the uploaded media item.",
+        "type": "string"
+      },
+      "visibility": {
+        "description": "Optional uploaded-media visibility; use private unless the user explicitly requests public sharing.",
+        "enum": [
+          "public",
+          "private"
+        ],
+        "type": "string"
+      }
+    },
+    "required": [
+      "file_path"
+    ],
+    "type": "object"
+  }
+}

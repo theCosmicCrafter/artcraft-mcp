@@ -1,1 +1,18 @@
-{"$schema":"https://json-schema.org/draft/2020-12/schema","description":"Delete a bookmark by its bookmark token.","name":"artcraft_delete_bookmark","parameters":{"properties":{"bookmark_token":{"type":"string"}},"required":["bookmark_token"],"type":"object"}}
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "description": "Delete a bookmark by its bookmark token.",
+  "name": "artcraft_delete_bookmark",
+  "parameters": {
+    "additionalProperties": false,
+    "properties": {
+      "bookmark_token": {
+        "description": "Opaque ArtCraft bookmark token returned by bookmark list/create operations.",
+        "type": "string"
+      }
+    },
+    "required": [
+      "bookmark_token"
+    ],
+    "type": "object"
+  }
+}

@@ -1,1 +1,18 @@
-{"$schema":"https://json-schema.org/draft/2020-12/schema","description":"Delete a character.","name":"artcraft_delete_character","parameters":{"properties":{"character_token":{"type":"string"}},"required":["character_token"],"type":"object"}}
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "description": "Delete one ArtCraft character by token. This destructive account mutation cannot be undone through the MCP catalog.",
+  "name": "artcraft_delete_character",
+  "parameters": {
+    "additionalProperties": false,
+    "properties": {
+      "character_token": {
+        "description": "Opaque ArtCraft character token returned by character list/create/get operations.",
+        "type": "string"
+      }
+    },
+    "required": [
+      "character_token"
+    ],
+    "type": "object"
+  }
+}

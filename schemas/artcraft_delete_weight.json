@@ -1,1 +1,18 @@
-{"$schema":"https://json-schema.org/draft/2020-12/schema","description":"Delete a model weight.","name":"artcraft_delete_weight","parameters":{"properties":{"weight_token":{"type":"string"}},"required":["weight_token"],"type":"object"}}
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "description": "Delete one ArtCraft LoRA/weight by token. This destructive account mutation cannot be undone through the MCP catalog.",
+  "name": "artcraft_delete_weight",
+  "parameters": {
+    "additionalProperties": false,
+    "properties": {
+      "weight_token": {
+        "description": "Opaque ArtCraft LoRA/weight token returned by weight list/search/get operations.",
+        "type": "string"
+      }
+    },
+    "required": [
+      "weight_token"
+    ],
+    "type": "object"
+  }
+}

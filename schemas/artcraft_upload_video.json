@@ -1,1 +1,30 @@
-{"$schema":"https://json-schema.org/draft/2020-12/schema","description":"Upload a video for use as reference in generation.","name":"artcraft_upload_video","parameters":{"properties":{"file_path":{"type":"string"}},"required":["file_path"],"type":"object"}}
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "description": "Upload a video for use as reference in generation.",
+  "name": "artcraft_upload_video",
+  "parameters": {
+    "additionalProperties": false,
+    "properties": {
+      "file_path": {
+        "description": "Absolute or workspace-relative local file path to upload; the file must exist and be readable by the MCP server process.",
+        "type": "string"
+      },
+      "title": {
+        "description": "Optional human-readable title for the uploaded media item.",
+        "type": "string"
+      },
+      "visibility": {
+        "description": "Optional uploaded-media visibility; use private unless the user explicitly requests public sharing.",
+        "enum": [
+          "public",
+          "private"
+        ],
+        "type": "string"
+      }
+    },
+    "required": [
+      "file_path"
+    ],
+    "type": "object"
+  }
+}

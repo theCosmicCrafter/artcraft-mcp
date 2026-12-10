@@ -1,1 +1,10 @@
-{"$schema":"https://json-schema.org/draft/2020-12/schema","description":"View your referral codes.","name":"artcraft_list_referral_codes","parameters":{"properties":{},"type":"object"}}
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "description": "List referral codes belonging to the authenticated ArtCraft account. Read-only and free.",
+  "name": "artcraft_list_referral_codes",
+  "parameters": {
+    "additionalProperties": false,
+    "properties": {},
+    "type": "object"
+  }
+}

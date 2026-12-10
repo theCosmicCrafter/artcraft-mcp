@@ -1,1 +1,32 @@
-{"$schema":"https://json-schema.org/draft/2020-12/schema","description":"Inpaint an image using a mask and prompt. Models: 'flux_pro_1' (default, first-party Fal flux-pro fill — works) or 'flux_dev_juggernaut' (currently broken upstream, returns HTTP 500). The mask must match the image dimensions; white regions are inpainted.","name":"artcraft_inpaint_image","parameters":{"properties":{"image_media_token":{"type":"string"},"mask_media_token":{"type":"string"},"model":{"type":"string"},"prompt":{"type":"string"}},"required":["prompt","image_media_token","mask_media_token"],"type":"object"}}
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "description": "Inpaint an image using a mask and prompt. Models: 'flux_pro_1' (default, first-party Fal flux-pro fill \u2014 works) or 'flux_dev_juggernaut' (currently broken upstream, returns HTTP 500). The mask must match the image dimensions; white regions are inpainted.",
+  "name": "artcraft_inpaint_image",
+  "parameters": {
+    "additionalProperties": false,
+    "properties": {
+      "image_media_token": {
+        "description": "Opaque ArtCraft media-file token for the primary input image.",
+        "type": "string"
+      },
+      "mask_media_token": {
+        "description": "Opaque ArtCraft media-file token for the inpainting mask image.",
+        "type": "string"
+      },
+      "model": {
+        "description": "Exact ArtCraft model identifier to use; omit or choose a documented model enum/default when unsure.",
+        "type": "string"
+      },
+      "prompt": {
+        "description": "Natural-language generation or editing instruction supplied by the user.",
+        "type": "string"
+      }
+    },
+    "required": [
+      "prompt",
+      "image_media_token",
+      "mask_media_token"
+    ],
+    "type": "object"
+  }
+}

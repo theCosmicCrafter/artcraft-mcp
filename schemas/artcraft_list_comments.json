@@ -1,1 +1,18 @@
-{"$schema":"https://json-schema.org/draft/2020-12/schema","description":"List comments on a media file.","name":"artcraft_list_comments","parameters":{"properties":{"media_token":{"type":"string"}},"required":["media_token"],"type":"object"}}
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "description": "List comments for an ArtCraft media item with pagination. Read-only and free.",
+  "name": "artcraft_list_comments",
+  "parameters": {
+    "additionalProperties": false,
+    "properties": {
+      "media_token": {
+        "description": "Opaque ArtCraft media token identifying the target media item.",
+        "type": "string"
+      }
+    },
+    "required": [
+      "media_token"
+    ],
+    "type": "object"
+  }
+}

@@ -1,1 +1,30 @@
-{"$schema":"https://json-schema.org/draft/2020-12/schema","description":"Search public featured media files by text.","name":"artcraft_search_featured_media","parameters":{"properties":{"filter_engine_categories":{"type":"string"},"filter_media_classes":{"type":"string"},"filter_media_type":{"type":"string"},"query":{"type":"string"}},"required":["query"],"type":"object"}}
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "description": "Search public featured media files by text.",
+  "name": "artcraft_search_featured_media",
+  "parameters": {
+    "additionalProperties": false,
+    "properties": {
+      "filter_engine_categories": {
+        "description": "Comma-separated engine/category names used to filter media results.",
+        "type": "string"
+      },
+      "filter_media_classes": {
+        "description": "Comma-separated media classes used to filter media results.",
+        "type": "string"
+      },
+      "filter_media_type": {
+        "description": "Media type filter such as image, video, audio, mesh, or splat when supported.",
+        "type": "string"
+      },
+      "query": {
+        "description": "Search query text used to filter matching resources.",
+        "type": "string"
+      }
+    },
+    "required": [
+      "query"
+    ],
+    "type": "object"
+  }
+}

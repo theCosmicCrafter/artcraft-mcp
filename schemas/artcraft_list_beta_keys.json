@@ -1,1 +1,39 @@
-{"$schema":"https://json-schema.org/draft/2020-12/schema","description":"List beta keys visible to your account. Non-moderators are automatically scoped to keys they refer. Requires web-session cookie auth.","name":"artcraft_list_beta_keys","parameters":{"properties":{"filter":{"enum":["all","redeemed","unredeemed"],"type":"string"},"page_index":{"minimum":0,"type":"integer"},"page_size":{"minimum":1,"type":"integer"},"referrer_username":{"description":"Moderator-only username scope","type":"string"},"sort_ascending":{"type":"boolean"}},"required":[],"type":"object"}}
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "description": "List beta keys visible to your account. Non-moderators are automatically scoped to keys they refer. Requires web-session cookie auth.",
+  "name": "artcraft_list_beta_keys",
+  "parameters": {
+    "additionalProperties": false,
+    "properties": {
+      "filter": {
+        "description": "Structured or textual filter used to narrow listed results.",
+        "enum": [
+          "all",
+          "redeemed",
+          "unredeemed"
+        ],
+        "type": "string"
+      },
+      "page_index": {
+        "description": "Zero-based page index for paginated upstream results.",
+        "minimum": 0,
+        "type": "integer"
+      },
+      "page_size": {
+        "description": "Maximum number of results per page.",
+        "minimum": 1,
+        "type": "integer"
+      },
+      "referrer_username": {
+        "description": "Moderator-only username scope",
+        "type": "string"
+      },
+      "sort_ascending": {
+        "description": "Whether to sort results ascending instead of descending.",
+        "type": "boolean"
+      }
+    },
+    "required": [],
+    "type": "object"
+  }
+}

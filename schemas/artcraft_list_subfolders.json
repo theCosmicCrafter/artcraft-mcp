@@ -1,1 +1,28 @@
-{"$schema":"https://json-schema.org/draft/2020-12/schema","description":"List subfolders of an owned parent folder. Upstream folder endpoints currently require web-session cookie credentials; API-key/MCP bearer credentials are not accepted by these routes.","name":"artcraft_list_subfolders","parameters":{"properties":{"cursor":{"type":"string"},"folder_token":{"type":"string"},"limit":{"maximum":1000,"minimum":1,"type":"integer"}},"required":["folder_token"],"type":"object"}}
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "description": "List subfolders of an owned parent folder. Upstream folder endpoints currently require web-session cookie credentials; API-key/MCP bearer credentials are not accepted by these routes.",
+  "name": "artcraft_list_subfolders",
+  "parameters": {
+    "additionalProperties": false,
+    "properties": {
+      "cursor": {
+        "description": "Opaque pagination cursor returned by a previous list response; pass it unchanged to fetch the next page.",
+        "type": "string"
+      },
+      "folder_token": {
+        "description": "Opaque ArtCraft folder token returned by folder list/create/get operations.",
+        "type": "string"
+      },
+      "limit": {
+        "description": "Maximum number of results to return.",
+        "maximum": 1000,
+        "minimum": 1,
+        "type": "integer"
+      }
+    },
+    "required": [
+      "folder_token"
+    ],
+    "type": "object"
+  }
+}

@@ -1,1 +1,18 @@
-{"$schema":"https://json-schema.org/draft/2020-12/schema","description":"Retrieve a prompt object by token.","name":"artcraft_get_prompt","parameters":{"properties":{"prompt_token":{"type":"string"}},"required":["prompt_token"],"type":"object"}}
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "description": "Fetch one saved ArtCraft prompt by token, including prompt text and metadata for reuse in generation workflows.",
+  "name": "artcraft_get_prompt",
+  "parameters": {
+    "additionalProperties": false,
+    "properties": {
+      "prompt_token": {
+        "description": "Opaque ArtCraft prompt token returned by prompt create/get operations.",
+        "type": "string"
+      }
+    },
+    "required": [
+      "prompt_token"
+    ],
+    "type": "object"
+  }
+}

@@ -1,1 +1,32 @@
-{"$schema":"https://json-schema.org/draft/2020-12/schema","description":"Atomically move up to 500 media files from a source folder into the destination folder token. Upstream folder endpoints currently require web-session cookie credentials; API-key/MCP bearer credentials are not accepted by these routes.","name":"artcraft_move_media_to_folder","parameters":{"properties":{"folder_token":{"description":"Destination folder token","type":"string"},"media_file_tokens":{"items":{"type":"string"},"maxItems":500,"type":"array"},"source_folder_token":{"type":"string"}},"required":["folder_token","source_folder_token","media_file_tokens"],"type":"object"}}
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "description": "Atomically move up to 500 media files from a source folder into the destination folder token. Upstream folder endpoints currently require web-session cookie credentials; API-key/MCP bearer credentials are not accepted by these routes.",
+  "name": "artcraft_move_media_to_folder",
+  "parameters": {
+    "additionalProperties": false,
+    "properties": {
+      "folder_token": {
+        "description": "Opaque ArtCraft folder token returned by folder list/create/get operations.",
+        "type": "string"
+      },
+      "media_file_tokens": {
+        "description": "Array of opaque ArtCraft media-file tokens returned by upload, list, search, or generation job completion.",
+        "items": {
+          "type": "string"
+        },
+        "maxItems": 500,
+        "type": "array"
+      },
+      "source_folder_token": {
+        "description": "Opaque ArtCraft folder token for the source folder.",
+        "type": "string"
+      }
+    },
+    "required": [
+      "folder_token",
+      "source_folder_token",
+      "media_file_tokens"
+    ],
+    "type": "object"
+  }
+}

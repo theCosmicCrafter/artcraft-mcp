@@ -1,1 +1,10 @@
-{"$schema":"https://json-schema.org/draft/2020-12/schema","description":"List your bookmarks.","name":"artcraft_list_bookmarks","parameters":{"properties":{},"type":"object"}}
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "description": "List media bookmarks for the authenticated account with pagination. Read-only and free.",
+  "name": "artcraft_list_bookmarks",
+  "parameters": {
+    "additionalProperties": false,
+    "properties": {},
+    "type": "object"
+  }
+}

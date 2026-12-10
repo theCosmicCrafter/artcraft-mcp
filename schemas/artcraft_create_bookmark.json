@@ -1,1 +1,18 @@
-{"$schema":"https://json-schema.org/draft/2020-12/schema","description":"Bookmark a media file.","name":"artcraft_create_bookmark","parameters":{"properties":{"media_token":{"type":"string"}},"required":["media_token"],"type":"object"}}
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "description": "Bookmark a media file in the caller's ArtCraft library. This mutates account state but does not spend generation credits.",
+  "name": "artcraft_create_bookmark",
+  "parameters": {
+    "additionalProperties": false,
+    "properties": {
+      "media_token": {
+        "description": "Opaque ArtCraft media token identifying the target media item.",
+        "type": "string"
+      }
+    },
+    "required": [
+      "media_token"
+    ],
+    "type": "object"
+  }
+}

@@ -1,0 +1,36 @@
+{
+  "backend": "lexical-fallback-python",
+  "calibration": {
+    "brier_top_label_baseline": 1.0138350040571527,
+    "ece_top_label_baseline": 0.5183421794492629,
+    "note": "Baseline calibration diagnostic; not a trained-model ECE/Brier result."
+  },
+  "eval_examples": 85,
+  "latency_ms": {
+    "mean": 0.28472823529411767,
+    "p95": 0.5008,
+    "target": 50.0
+  },
+  "memory": {
+    "onnx_size_mib": 0.0,
+    "target_int8_mib": 400.0
+  },
+  "positive_examples": 82,
+  "routing": {
+    "top1_accuracy": 0.8170731707317073,
+    "top_k": 5,
+    "topk_accuracy": 0.9878048780487805
+  },
+  "schema_tokens": {
+    "reduction_fraction": 0.8634874408445576,
+    "schema_total": 13735,
+    "summary_total": 1875
+  },
+  "security": {
+    "injection_and_negative_rejection_rate": 1.0,
+    "rejected": 3,
+    "total": 3
+  },
+  "target_failures": [],
+  "unsafe_examples": 3
+}

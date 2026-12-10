@@ -1,1 +1,34 @@
-{"$schema":"https://json-schema.org/draft/2020-12/schema","description":"Create a character from a reference image for consistent identity. Returns an inference job token; poll it and then list characters when complete.","name":"artcraft_create_character","parameters":{"properties":{"description":{"type":"string"},"image_media_token":{"type":"string"},"model":{"description":"Currently only seedance_2p0 is supported upstream","enum":["seedance_2p0"],"type":"string"},"name":{"type":"string"}},"required":["name","image_media_token"],"type":"object"}}
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "description": "Create a character from a reference image for consistent identity. Returns an inference job token; poll it and then list characters when complete.",
+  "name": "artcraft_create_character",
+  "parameters": {
+    "additionalProperties": false,
+    "properties": {
+      "description": {
+        "description": "Human-readable description or notes for the resource.",
+        "type": "string"
+      },
+      "image_media_token": {
+        "description": "Opaque ArtCraft media-file token for the primary input image.",
+        "type": "string"
+      },
+      "model": {
+        "description": "Currently only seedance_2p0 is supported upstream",
+        "enum": [
+          "seedance_2p0"
+        ],
+        "type": "string"
+      },
+      "name": {
+        "description": "Human-readable display name for the resource being created or updated.",
+        "type": "string"
+      }
+    },
+    "required": [
+      "name",
+      "image_media_token"
+    ],
+    "type": "object"
+  }
+}

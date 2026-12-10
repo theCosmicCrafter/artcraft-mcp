@@ -1,1 +1,28 @@
-{"$schema":"https://json-schema.org/draft/2020-12/schema","description":"Re-edit an image using Flux Pro Kontext Max, Gemini 2.5 Flash, GPT-Image 1, Qwen, or SeedEdit 3.","name":"artcraft_edit_image","parameters":{"properties":{"image_media_token":{"type":"string"},"model":{"type":"string"},"prompt":{"type":"string"}},"required":["model","prompt","image_media_token"],"type":"object"}}
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "description": "Re-edit an image using Flux Pro Kontext Max, Gemini 2.5 Flash, GPT-Image 1, Qwen, or SeedEdit 3.",
+  "name": "artcraft_edit_image",
+  "parameters": {
+    "additionalProperties": false,
+    "properties": {
+      "image_media_token": {
+        "description": "Opaque ArtCraft media-file token for the primary input image.",
+        "type": "string"
+      },
+      "model": {
+        "description": "Exact ArtCraft model identifier to use; omit or choose a documented model enum/default when unsure.",
+        "type": "string"
+      },
+      "prompt": {
+        "description": "Natural-language generation or editing instruction supplied by the user.",
+        "type": "string"
+      }
+    },
+    "required": [
+      "model",
+      "prompt",
+      "image_media_token"
+    ],
+    "type": "object"
+  }
+}

@@ -1,0 +1,227 @@
+{
+  "counts": {
+    "numeric-unbounded": 31
+  },
+  "finding_count": 31,
+  "findings": [
+    {
+      "code": "numeric-unbounded",
+      "message": "numeric property has no documented bounds",
+      "path": "parameters.properties.camera_speed",
+      "severity": "warning",
+      "tool": "artcraft_convert_bvh_to_workflow"
+    },
+    {
+      "code": "numeric-unbounded",
+      "message": "numeric property has no documented bounds",
+      "path": "parameters.properties.camera_speed",
+      "severity": "warning",
+      "tool": "artcraft_convert_render_engine_scene"
+    },
+    {
+      "code": "numeric-unbounded",
+      "message": "numeric property has no documented bounds",
+      "path": "parameters.properties.seed",
+      "severity": "warning",
+      "tool": "artcraft_create_rerender_animation"
+    },
+    {
+      "code": "numeric-unbounded",
+      "message": "numeric property has no documented bounds",
+      "path": "parameters.properties.horizontal_angle",
+      "severity": "warning",
+      "tool": "artcraft_edit_image_angle"
+    },
+    {
+      "code": "numeric-unbounded",
+      "message": "numeric property has no documented bounds",
+      "path": "parameters.properties.vertical_angle",
+      "severity": "warning",
+      "tool": "artcraft_edit_image_angle"
+    },
+    {
+      "code": "numeric-unbounded",
+      "message": "numeric property has no documented bounds",
+      "path": "parameters.properties.zoom",
+      "severity": "warning",
+      "tool": "artcraft_edit_image_angle"
+    },
+    {
+      "code": "numeric-unbounded",
+      "message": "numeric property has no documented bounds",
+      "path": "parameters.properties.batch_count",
+      "severity": "warning",
+      "tool": "artcraft_estimate_cost"
+    },
+    {
+      "code": "numeric-unbounded",
+      "message": "numeric property has no documented bounds",
+      "path": "parameters.properties.bpm",
+      "severity": "warning",
+      "tool": "artcraft_estimate_cost"
+    },
+    {
+      "code": "numeric-unbounded",
+      "message": "numeric property has no documented bounds",
+      "path": "parameters.properties.duration_seconds",
+      "severity": "warning",
+      "tool": "artcraft_estimate_cost"
+    },
+    {
+      "code": "numeric-unbounded",
+      "message": "numeric property has no documented bounds",
+      "path": "parameters.properties.input_image_count",
+      "severity": "warning",
+      "tool": "artcraft_estimate_cost"
+    },
+    {
+      "code": "numeric-unbounded",
+      "message": "numeric property has no documented bounds",
+      "path": "parameters.properties.pitch",
+      "severity": "warning",
+      "tool": "artcraft_estimate_cost"
+    },
+    {
+      "code": "numeric-unbounded",
+      "message": "numeric property has no documented bounds",
+      "path": "parameters.properties.sample_rate_hz",
+      "severity": "warning",
+      "tool": "artcraft_estimate_cost"
+    },
+    {
+      "code": "numeric-unbounded",
+      "message": "numeric property has no documented bounds",
+      "path": "parameters.properties.speed",
+      "severity": "warning",
+      "tool": "artcraft_estimate_cost"
+    },
+    {
+      "code": "numeric-unbounded",
+      "message": "numeric property has no documented bounds",
+      "path": "parameters.properties.target_face_count",
+      "severity": "warning",
+      "tool": "artcraft_estimate_cost"
+    },
+    {
+      "code": "numeric-unbounded",
+      "message": "numeric property has no documented bounds",
+      "path": "parameters.properties.volume",
+      "severity": "warning",
+      "tool": "artcraft_estimate_cost"
+    },
+    {
+      "code": "numeric-unbounded",
+      "message": "numeric property has no documented bounds",
+      "path": "parameters.properties.target_face_count",
+      "severity": "warning",
+      "tool": "artcraft_generate_3d_object"
+    },
+    {
+      "code": "numeric-unbounded",
+      "message": "numeric property has no documented bounds",
+      "path": "parameters.properties.bpm",
+      "severity": "warning",
+      "tool": "artcraft_generate_audio"
+    },
+    {
+      "code": "numeric-unbounded",
+      "message": "numeric property has no documented bounds",
+      "path": "parameters.properties.pitch",
+      "severity": "warning",
+      "tool": "artcraft_generate_audio"
+    },
+    {
+      "code": "numeric-unbounded",
+      "message": "numeric property has no documented bounds",
+      "path": "parameters.properties.sample_rate_hz",
+      "severity": "warning",
+      "tool": "artcraft_generate_audio"
+    },
+    {
+      "code": "numeric-unbounded",
+      "message": "numeric property has no documented bounds",
+      "path": "parameters.properties.speed",
+      "severity": "warning",
+      "tool": "artcraft_generate_audio"
+    },
+    {
+      "code": "numeric-unbounded",
+      "message": "numeric property has no documented bounds",
+      "path": "parameters.properties.volume",
+      "severity": "warning",
+      "tool": "artcraft_generate_audio"
+    },
+    {
+      "code": "numeric-unbounded",
+      "message": "numeric property has no documented bounds",
+      "path": "parameters.properties.adjust_horizontal_angle",
+      "severity": "warning",
+      "tool": "artcraft_generate_image"
+    },
+    {
+      "code": "numeric-unbounded",
+      "message": "numeric property has no documented bounds",
+      "path": "parameters.properties.adjust_vertical_angle",
+      "severity": "warning",
+      "tool": "artcraft_generate_image"
+    },
+    {
+      "code": "numeric-unbounded",
+      "message": "numeric property has no documented bounds",
+      "path": "parameters.properties.adjust_zoom",
+      "severity": "warning",
+      "tool": "artcraft_generate_image"
+    },
+    {
+      "code": "numeric-unbounded",
+      "message": "numeric property has no documented bounds",
+      "path": "parameters.properties.image_batch_count",
+      "severity": "warning",
+      "tool": "artcraft_generate_image"
+    },
+    {
+      "code": "numeric-unbounded",
+      "message": "numeric property has no documented bounds",
+      "path": "parameters.properties.duration_seconds",
+      "severity": "warning",
+      "tool": "artcraft_generate_video"
+    },
+    {
+      "code": "numeric-unbounded",
+      "message": "numeric property has no documented bounds",
+      "path": "parameters.properties.video_batch_count",
+      "severity": "warning",
+      "tool": "artcraft_generate_video"
+    },
+    {
+      "code": "numeric-unbounded",
+      "message": "numeric property has no documented bounds",
+      "path": "parameters.properties.cursor",
+      "severity": "warning",
+      "tool": "artcraft_list_characters"
+    },
+    {
+      "code": "numeric-unbounded",
+      "message": "numeric property has no documented bounds",
+      "path": "parameters.properties.limit",
+      "severity": "warning",
+      "tool": "artcraft_list_jobs"
+    },
+    {
+      "code": "numeric-unbounded",
+      "message": "numeric property has no documented bounds",
+      "path": "parameters.properties.limit",
+      "severity": "warning",
+      "tool": "artcraft_list_media_files"
+    },
+    {
+      "code": "numeric-unbounded",
+      "message": "numeric property has no documented bounds",
+      "path": "parameters.properties.limit",
+      "severity": "warning",
+      "tool": "artcraft_list_weights"
+    }
+  ],
+  "rubric_version": 1,
+  "schema_count": 99
+}

@@ -1,1 +1,15 @@
-{"$schema":"https://json-schema.org/draft/2020-12/schema","description":"List user characters for the current session.","name":"artcraft_list_characters","parameters":{"properties":{"cursor":{"type":"integer"}},"type":"object"}}
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "description": "List user characters for the current session.",
+  "name": "artcraft_list_characters",
+  "parameters": {
+    "additionalProperties": false,
+    "properties": {
+      "cursor": {
+        "description": "Opaque pagination cursor returned by a previous list response; pass it unchanged to fetch the next page.",
+        "type": "integer"
+      }
+    },
+    "type": "object"
+  }
+}

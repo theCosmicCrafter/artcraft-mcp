@@ -17,9 +17,11 @@ mod discovery;
 mod files_ext;
 mod registry;
 mod server;
+mod system1;
 mod telemetry;
 mod tools;
 mod types;
+mod validation;
 
 #[derive(Copy, Clone, Debug, ValueEnum, PartialEq, Eq)]
 pub enum Transport {
