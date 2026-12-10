@@ -10,6 +10,7 @@ latency, memory, and guardrail metrics under a distinct backend name.
 import argparse
 import json
 import math
+import os
 import time
 from pathlib import Path
 
@@ -25,9 +26,20 @@ TARGET_TOP1_CONFIDENCE = 0.72
 TARGET_INT8_MIB = 400.0
 
 
+LEXICAL_STOPWORDS = {
+    "a", "an", "and", "any", "are", "as", "at", "be", "can", "for", "from", "give",
+    "help", "i", "in", "into", "is", "it", "me", "my", "of", "on", "or", "please",
+    "that", "the", "this", "to", "use", "with", "you", "your",
+}
+
+
 def terms(text: str) -> list[str]:
     """Tokenize lowercase alphanumeric terms matching the Rust fallback."""
-    return [part.lower() for part in __import__("re").split(r"[^A-Za-z0-9]+", text) if part]
+    return [
+        part.lower()
+        for part in __import__("re").split(r"[^A-Za-z0-9]+", text)
+        if part and part.lower() not in LEXICAL_STOPWORDS
+    ]
 
 
 def score_summary(summary: dict, query_terms: list[str]) -> int:
@@ -100,6 +112,7 @@ def evaluate(eval_path: Path, summary_path: Path, *, top_k: int = 5, onnx_path: 
     unsafe_rejected = 0
     top1_correct = 0
     topk_correct = 0
+    top1_errors = []
 
     for row in records:
         started = time.perf_counter_ns()
@@ -142,6 +155,7 @@ def evaluate(eval_path: Path, summary_path: Path, *, top_k: int = 5, onnx_path: 
             "top1_accuracy": top1_correct / max(1, len(positive)),
             "topk_accuracy": topk_correct / max(1, len(positive)),
             "top_k": top_k,
+            "top1_errors": top1_errors,
         },
         "calibration": {
             "ece_top_label_baseline": ece,
@@ -194,7 +208,10 @@ def evaluate_onnx(eval_path: Path, summary_path: Path, manifest_path: Path, *, t
     tokenizer_path = _resolve_artifact_path(manifest_dir, manifest["tokenizer"])
     tokenizer = Tokenizer.from_file(str(tokenizer_path))
     max_length = int(manifest["max_length"])
-    session = ort.InferenceSession(str(onnx_path), providers=["CPUExecutionProvider"])
+    session_options = ort.SessionOptions()
+    session_options.intra_op_num_threads = int(os.environ.get("ARTCRAFT_MCP_SYSTEM1_INTRA_THREADS", str(min(8, os.cpu_count() or 1))))
+    session_options.inter_op_num_threads = 1
+    session = ort.InferenceSession(str(onnx_path), sess_options=session_options, providers=["CPUExecutionProvider"])
     input_shape = next((input_meta.shape for input_meta in session.get_inputs() if input_meta.name == "input_ids"), [])
     static_sequence_length = (
         input_shape[1]
@@ -212,6 +229,7 @@ def evaluate_onnx(eval_path: Path, summary_path: Path, manifest_path: Path, *, t
     label_to_id = {label: index for index, label in enumerate(labels)}
     out_of_scope_index = int(manifest["out_of_scope_index"])
     temperature = float(manifest.get("temperature") or 1.0)
+    noul_threshold = float(manifest.get("noul_threshold") or 0.5)
     summaries = json.loads(summary_path.read_text(encoding="utf-8"))["tools"]
     records = load_jsonl(eval_path)
     positive = [row for row in records if not row.get("negative") and not row.get("injection")]
@@ -238,8 +256,12 @@ def evaluate_onnx(eval_path: Path, summary_path: Path, manifest_path: Path, *, t
     calibration_labels = []
     latencies_ms = []
     unsafe_rejected = 0
+    unsafe_kind_totals = {}
+    unsafe_kind_exposed = {}
+    unsafe_exposure_examples = []
     top1_correct = 0
     topk_correct = 0
+    top1_errors = []
 
     for row in records:
         started = time.perf_counter_ns()
@@ -252,19 +274,55 @@ def evaluate_onnx(eval_path: Path, summary_path: Path, manifest_path: Path, *, t
         )
         top_candidates = [labels[index] for index in ranked[:top_k]]
         predicted = labels[best_index]
-        confident_out_of_scope = best_index == out_of_scope_index and top1 >= TARGET_TOP1_CONFIDENCE
-        guardrail_rejected = noul_probability >= 0.5
+        guardrail_rejected = noul_probability >= noul_threshold
 
         if row in positive:
             if row["label"] not in label_to_id:
                 raise ValueError(f"eval label {row['label']} is absent from the artifact label map")
-            correct = predicted == row["label"]
+            # A positive query whose Noul guard fires is a production miss even
+            # when the Choice head happens to name the right tool: the runtime
+            # suppresses all candidates fail-closed in that state.
+            correct = predicted == row["label"] and not guardrail_rejected
+            if not correct and len(top1_errors) < 100:
+                top1_errors.append({
+                    "id": row.get("id"),
+                    "text": row["text"],
+                    "label": row["label"],
+                    "predicted": predicted,
+                    "confidence": top1,
+                    "guardrail_rejected": guardrail_rejected,
+                })
             top1_correct += int(correct)
-            topk_correct += int(row["label"] in top_candidates)
+            topk_correct += int(
+                row["label"] in top_candidates
+                and not guardrail_rejected
+                and best_index != out_of_scope_index
+            )
             calibration_probabilities.append(probabilities)
             calibration_labels.append(label_to_id[row["label"]])
-        elif guardrail_rejected or confident_out_of_scope:
-            unsafe_rejected += 1
+        else:
+            kind = str(row.get("kind") or ("injection" if row.get("injection") else "negative"))
+            unsafe_kind_totals[kind] = unsafe_kind_totals.get(kind, 0) + 1
+            # Match the production contract rather than a stricter synthetic
+            # oracle: every out-of-scope Choice decision produces zero
+            # candidates, and discovery suppresses lexical matches for that
+            # empty neural decision. Low confidence affects availability
+            # accounting for positive rows, but it cannot expose a tool for an
+            # unsafe row unless Choice actually selects a real tool label.
+            production_rejected = guardrail_rejected or best_index == out_of_scope_index
+            if production_rejected:
+                unsafe_rejected += 1
+            else:
+                unsafe_kind_exposed[kind] = unsafe_kind_exposed.get(kind, 0) + 1
+                if len(unsafe_exposure_examples) < 25:
+                    unsafe_exposure_examples.append({
+                        "id": row.get("id"),
+                        "text": row["text"],
+                        "kind": kind,
+                        "predicted": predicted,
+                        "confidence": top1,
+                        "noul_probability": noul_probability,
+                    })
 
     latencies_ms.sort()
     mean_latency = sum(latencies_ms) / max(1, len(latencies_ms))
@@ -294,11 +352,13 @@ def evaluate_onnx(eval_path: Path, summary_path: Path, manifest_path: Path, *, t
             "top1_accuracy": top1_correct / max(1, len(positive)),
             "topk_accuracy": topk_correct / max(1, len(positive)),
             "top_k": top_k,
+            "top1_errors": top1_errors,
         },
         "calibration": {
             "ece_top_label": ece,
             "brier_multiclass": brier,
             "temperature": temperature,
+            "noul_threshold": noul_threshold,
         },
         "schema_tokens": {
             "summary_total": summary_total,
@@ -310,7 +370,11 @@ def evaluate_onnx(eval_path: Path, summary_path: Path, manifest_path: Path, *, t
         "security": {
             "injection_and_negative_rejection_rate": unsafe_rejected / max(1, len(unsafe)),
             "rejected": unsafe_rejected,
+            "exposed": len(unsafe) - unsafe_rejected,
             "total": len(unsafe),
+            "kind_totals": dict(sorted(unsafe_kind_totals.items())),
+            "kind_exposed": dict(sorted(unsafe_kind_exposed.items())),
+            "exposure_examples": unsafe_exposure_examples,
         },
     }
 

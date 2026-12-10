@@ -1,0 +1,376 @@
+{
+  "failures": [],
+  "generated_at": "2026-12-10T18:45:26Z",
+  "model": "anthropic/claude-haiku-4.5",
+  "utterances": {
+    "artcraft_add_media_to_folder": [
+      "Add this media to my project folder in ArtCraft.",
+      "Put this image into the summer vacation folder while keeping it elsewhere too.",
+      "Can I add this audio file to multiple folders in ArtCraft at once?",
+      "I want to add this video to my archive folder in ArtCraft.",
+      "Add the media to the client work folder without removing it from anywhere.",
+      "Put this file into the portfolio folder alongside its other locations in ArtCraft."
+    ],
+    "artcraft_add_subfolders": [
+      "Move these folders under my main Projects folder",
+      "Make these folders children of the parent folder",
+      "Nest these folders inside the Archive folder",
+      "Add these folders as subfolders of Design",
+      "I want to organize these as subfolders",
+      "Put these folders underneath the main one"
+    ],
+    "artcraft_create_face_animation": [
+      "Animate this face photo to lip sync with the audio file I have",
+      "Create a face animation using this portrait and my voice recording",
+      "Make the face in this image talk and move using this audio track",
+      "Animate a face using this photo and this spoken word audio file",
+      "Generate facial animation by syncing this image with the audio",
+      "Create a talking head animation from this face photo with audio"
+    ],
+    "artcraft_create_folder": [
+      "Create a new folder for my summer vacation photos",
+      "Make a fresh folder",
+      "I need to set up a folder to organize my design projects",
+      "Create a new folder called workspace",
+      "Set up a folder for client work",
+      "New folder for my sketches please"
+    ],
+    "artcraft_create_prompt": [
+      "Save this as a reusable prompt template for future generations",
+      "Create a new prompt object with these settings so I can use it again",
+      "Store this prompt configuration for later use across my projects",
+      "I want to save this as a prompt I can load and reuse multiple times",
+      "Make this into a saved prompt template that I can apply to other images",
+      "Create a prompt object from these parameters so it's available for reuse"
+    ],
+    "artcraft_create_rerender_animation": [
+      "Create a rerender animation from this video input with new styling",
+      "Generate a rerender animation of this video with a different art style",
+      "Make a rerender animation from my video with enhanced visual effects",
+      "Create a stylized rerender animation from this input video",
+      "Generate a rerender animation transforming this video into animation",
+      "Make a rerender animation from this video with painterly effects"
+    ],
+    "artcraft_delete_folder": [
+      "Delete the old archive folder",
+      "Remove that folder I don't need anymore",
+      "Get rid of the test folder",
+      "I want to delete this folder permanently",
+      "Remove the unused folder from my collection",
+      "Delete that folder for me"
+    ],
+    "artcraft_delete_mcp_session": [
+      "Delete the MCP session with this management token identifier",
+      "Terminate the MCP session using the provided management token",
+      "Remove the MCP session specified by the management token",
+      "Delete an MCP session by its management token",
+      "Revoke and delete this specific MCP session using management credentials",
+      "Terminate the identified MCP session through management token"
+    ],
+    "artcraft_delete_media_file": [
+      "Permanently delete this image from ArtCraft completely.",
+      "Remove this media file entirely from my ArtCraft library forever.",
+      "Can I erase this video permanently from ArtCraft?",
+      "Delete this audio file from ArtCraft so it's gone for good.",
+      "I want to permanently remove this media from ArtCraft entirely.",
+      "Destroy this file permanently in ArtCraft and remove all traces of it."
+    ],
+    "artcraft_download_media_file": [
+      "Save the edited image I created in ArtCraft to my computer.",
+      "Download the final video output from ArtCraft onto my local disk.",
+      "Can I export the audio file I made in ArtCraft to my downloads folder?",
+      "I want to save the processed media from ArtCraft back to my computer.",
+      "Get this finished image from ArtCraft and put it on my hard drive.",
+      "Download the rendered output from ArtCraft to my local machine please."
+    ],
+    "artcraft_edit_image": [
+      "Change the entire mood of this photo to be more dramatic and moody",
+      "Modify my existing image to show it in a different art style like oil painting",
+      "Take this picture and edit it to add more vibrant colors throughout",
+      "Alter the existing image to make the subject look older and weathered",
+      "Edit this photo to transform the scene into a fantasy setting",
+      "Modify the whole composition of this image to look more cinematic"
+    ],
+    "artcraft_edit_image_angle": [
+      "Change the camera angle of this image to view it from above",
+      "Rotate the viewing perspective of this photo to show a side angle",
+      "Adjust the camera position to show this scene from a different viewpoint",
+      "Shift the viewing angle to make it look like we're looking down",
+      "Change how we're viewing this image to a bird's eye perspective",
+      "Modify the camera angle to show this object from the opposite side"
+    ],
+    "artcraft_edit_video": [
+      "Edit my existing video to make the colors more saturated and vivid",
+      "Modify this video to add a cinematic filter and slow motion effect",
+      "Edit the video to change the mood from bright to dark and mysterious",
+      "Alter this video to add visual effects like glowing particles",
+      "Modify the existing video to transform the setting into a different location",
+      "Edit this video to add a vintage film grain and color grade"
+    ],
+    "artcraft_generate_audio": [
+      "Generate ambient background music for a meditation session",
+      "Create original instrumental music with a calm and peaceful vibe",
+      "Make some upbeat electronic dance music for a workout mix",
+      "Generate orchestral music suitable for a dramatic film scene",
+      "Create atmospheric audio with nature sounds and soft music",
+      "Make royalty-free background music for a corporate presentation"
+    ],
+    "artcraft_generate_image": [
+      "Create a new image of a sunset over mountains with warm orange tones",
+      "Make me a picture from scratch showing a futuristic city with flying cars",
+      "I need a brand new image of a cozy cabin in the snow",
+      "Generate a fresh image of an underwater coral reef with tropical fish",
+      "Create an original image from my description of a steampunk airship",
+      "Make a completely new picture of a medieval castle on a hilltop"
+    ],
+    "artcraft_generate_video": [
+      "Create a new video showing a walk through a enchanted forest",
+      "Generate a video from scratch depicting a sunrise over the ocean",
+      "Make a brand new video of a spaceship flying through an asteroid field",
+      "Generate a video showing rain falling on city streets at night",
+      "Create an original video of butterflies dancing through a garden",
+      "Make a new video showing a drone flying over mountain peaks"
+    ],
+    "artcraft_get_folder": [
+      "Show me the details for my main folder",
+      "Get the metadata for this specific folder",
+      "I need info about the Projects folder",
+      "Tell me about this folder",
+      "What are the properties of my Design folder",
+      "Show folder information for the one called Exports"
+    ],
+    "artcraft_get_prompt": [
+      "Show me the prompt I saved called landscape photography settings",
+      "Retrieve the existing prompt object I created last week",
+      "Display the saved prompt that has my preferred style settings",
+      "Get the prompt I stored for character design with those specific parameters",
+      "Load the prompt object I previously saved for portrait generation",
+      "Show me details of the prompt template I created for anime art"
+    ],
+    "artcraft_get_session_info": [
+      "What's my current account and session information right now",
+      "Show me who I'm logged in as and my session details",
+      "Display my authenticated user information and account status",
+      "Tell me about my current session and which account I'm using",
+      "Show my account details and the active session I'm in",
+      "What user am I authenticated as and what's my session info"
+    ],
+    "artcraft_get_weight": [
+      "Show me the details for the anime character LoRA weight",
+      "Get information about this specific model weight and its capabilities",
+      "Display the full details of the oil painting style weight",
+      "Tell me about the identified weight and how to use it",
+      "Show specifications for the landscape photography model weight",
+      "Get the details and description of this particular weight"
+    ],
+    "artcraft_inpaint_image": [
+      "Use a mask to replace just the sky in this photo with a stormy version",
+      "Inpaint only the masked area to remove the person from the background",
+      "Fill in just the selected region with a different texture or pattern",
+      "Modify only the masked portion to add flowers where I selected",
+      "Inpaint the masked area to change just the foreground object",
+      "Replace only the selected masked region with a sunset background"
+    ],
+    "artcraft_list_folder_media_files": [
+      "Show me what's inside this folder",
+      "List the media files in my Photos folder",
+      "What images are stored in this folder",
+      "Display all files contained in the folder",
+      "Show me the contents of my Design folder",
+      "List everything inside this folder"
+    ],
+    "artcraft_list_folders": [
+      "List all my folders",
+      "Show me every folder I own",
+      "What folders do I have",
+      "Display all my folders",
+      "I want to see all my folders",
+      "Give me a complete list of folders"
+    ],
+    "artcraft_list_mcp_sessions": [
+      "Show me all my active MCP sessions",
+      "List every MCP session I currently have running",
+      "Display all the MCP sessions associated with my account",
+      "What MCP sessions do I have active right now",
+      "List my MCP sessions so I can see what's connected",
+      "Show all MCP sessions I've created or currently have"
+    ],
+    "artcraft_list_media_files_without_folder": [
+      "Show me media that has no folder",
+      "List files not assigned to any folder",
+      "What media do I have that's not organized",
+      "Display unfoldered media files",
+      "Show me files without a folder",
+      "List my orphaned media files"
+    ],
+    "artcraft_list_tags": [
+      "Show me all the tags that are already available in the system",
+      "List every tag that's been assigned to media so far",
+      "Display all existing tags I can use or apply",
+      "What tags are currently available for me to use",
+      "List the complete set of tags that have been created",
+      "Show me all the tags that exist in my media collection"
+    ],
+    "artcraft_list_weights": [
+      "Show me all available model weights without filtering",
+      "List every LoRA weight that's currently available",
+      "Display the complete list of weights I can use",
+      "What weights are available for me to choose from",
+      "List all the model weights in the system",
+      "Show me the full catalog of available LoRA weights"
+    ],
+    "artcraft_move_media_to_folder": [
+      "Move this image from the drafts folder to the final folder in ArtCraft.",
+      "Transfer this media from one folder to another in my ArtCraft library.",
+      "Can I relocate this video from the raw folder to the edited folder?",
+      "Move this audio file out of the temp folder into the archive folder.",
+      "I need to shift this media from the working folder to the completed folder.",
+      "Transfer this image from the inbox folder to the organized folder in ArtCraft."
+    ],
+    "artcraft_rate_media": [
+      "Set my rating to five stars for this generated image",
+      "Rate this media item with a score of four out of five",
+      "Give this artwork a thumbs up by setting a positive rating",
+      "I want to rate this media file with a user rating",
+      "Set a rating on this image to mark it as a favorite",
+      "Rate this generated media item to help organize my collection"
+    ],
+    "artcraft_refresh_mcp_session": [
+      "Refresh my MCP session token to get a new one",
+      "Rotate my MCP private session token for security",
+      "Generate a fresh MCP session token to replace the current one",
+      "I need to refresh my session token for the MCP connection",
+      "Rotate the calling MCP session token to a new value",
+      "Refresh my MCP private session for security purposes"
+    ],
+    "artcraft_remove_background": [
+      "Remove the background from this image and make it transparent",
+      "Delete the background of this photo so only the subject remains",
+      "Make the background of this image transparent for easy compositing",
+      "Strip away the background from this picture automatically",
+      "Clear the background from this image leaving just the main object",
+      "Remove all background elements and keep only the foreground subject"
+    ],
+    "artcraft_remove_media_from_folder": [
+      "Remove this image from the folder but keep it in my ArtCraft library.",
+      "Take this media out of the project folder without deleting the file itself.",
+      "Can I unassign this video from the folder while preserving it in ArtCraft?",
+      "Remove this audio from the current folder but don't delete it permanently.",
+      "I want to detach this media from the folder it's in but keep it saved.",
+      "Unlink this file from the folder without removing it from ArtCraft entirely."
+    ],
+    "artcraft_remove_subfolders": [
+      "Unparent these folders from their parent",
+      "Remove these as subfolders but keep them",
+      "Take these folders out from under the parent",
+      "Promote these subfolders to top level",
+      "Remove the subfolder relationship",
+      "Ungroup these folders from their parent"
+    ],
+    "artcraft_rename_folder": [
+      "Rename this folder to Project Alpha",
+      "Change the folder name from temp to finals",
+      "Rename my folder to Spring Collection",
+      "What if I rename this folder to something better",
+      "Update the folder name to Client Deliverables",
+      "Can you rename the folder to Archive 2024"
+    ],
+    "artcraft_rename_media_file": [
+      "Rename this media file to landscape sunset version two",
+      "Change the filename of this image to character portrait final",
+      "Rename the media file without changing any of the image data",
+      "Update the filename of this media to abstract composition study",
+      "Rename this media file to something more descriptive",
+      "Change the name of this media file to better reflect the content"
+    ],
+    "artcraft_revoke_mcp_session": [
+      "Revoke my current MCP private session token immediately",
+      "Invalidate the MCP session token I'm using right now",
+      "Revoke the calling MCP session token to stop using it",
+      "I want to revoke my active MCP session token",
+      "Disable my current MCP private session token",
+      "Revoke the session token for this MCP connection"
+    ],
+    "artcraft_search_weights": [
+      "Search for LoRA weights that match realistic photography",
+      "Find model weights containing anime style parameters",
+      "Search available weights for oil painting and impressionist styles",
+      "Look up LoRA weights related to character design and anatomy",
+      "Search for weights matching cyberpunk aesthetic and neon colors",
+      "Find model weights that support detailed landscape generation"
+    ],
+    "artcraft_set_folder_color": [
+      "Change this folder color to blue",
+      "Set the folder color to red",
+      "Make this folder yellow",
+      "Change the color of this folder to green",
+      "Update this folder to have a purple color",
+      "Set this folder color to orange"
+    ],
+    "artcraft_set_folder_cover_image": [
+      "Set this image as the folder cover",
+      "Use this photo as the folder thumbnail",
+      "Make this the cover image for the folder",
+      "Set the folder cover to this image",
+      "Change the folder cover image to this one",
+      "Apply this as the folder cover picture"
+    ],
+    "artcraft_set_folder_star": [
+      "Star this folder so it's marked as favorite",
+      "Mark this folder as starred",
+      "Unstar that folder for me",
+      "Add a star to this folder",
+      "Remove the star from this folder",
+      "Toggle the star on this folder"
+    ],
+    "artcraft_set_tags": [
+      "Update the tags on this image to landscape, sunset, and photography",
+      "Replace the tags on this media with character design and digital art",
+      "Set new tags for this file including abstract and experimental",
+      "Add or update tags on this media to portrait, studio, and professional",
+      "Change the tags on this image to include style and mood descriptors",
+      "Replace existing tags with landscape, nature, and travel photography"
+    ],
+    "artcraft_tts_generate": [
+      "Convert this written text into spoken audio using a natural voice",
+      "Turn this paragraph into speech audio with a professional narrator",
+      "Generate spoken audio from this text script in a clear voice",
+      "Create voice audio by reading this written content aloud",
+      "Convert my written words into spoken audio narration",
+      "Transform this text into an audio file with voice synthesis"
+    ],
+    "artcraft_tts_search_models": [
+      "Show me the available text to speech voice models I can choose from",
+      "List all the TTS voice options and their characteristics",
+      "Search for available voice models that sound like a British accent",
+      "What text to speech voices are available in the system",
+      "Find TTS voice models that have a deep male voice option",
+      "Display the catalog of supported text to speech voice models"
+    ],
+    "artcraft_upload_audio": [
+      "I'd like to import this voice memo from my phone into ArtCraft for editing.",
+      "Upload the audio recording I saved locally to ArtCraft so I can enhance it.",
+      "Can you bring this MP3 file from my computer into ArtCraft?",
+      "Put this podcast episode from my local storage into ArtCraft.",
+      "I need to load an audio file from my disk into the ArtCraft editor.",
+      "Import the WAV recording from my downloads folder into ArtCraft please."
+    ],
+    "artcraft_upload_image": [
+      "I need to bring this photo from my computer into ArtCraft so I can edit it.",
+      "Upload the screenshot I just took on my desktop to ArtCraft.",
+      "Can I import this PNG file from my local folder into the ArtCraft workspace?",
+      "Move my vacation picture from my computer into ArtCraft for processing.",
+      "I want to load this JPEG image file into ArtCraft from my downloads.",
+      "Take this image off my hard drive and put it in ArtCraft to work with."
+    ],
+    "artcraft_upload_video": [
+      "I want to upload this video clip from my computer to ArtCraft for editing.",
+      "Bring the MP4 file from my local drive into ArtCraft.",
+      "Can I import this video from my desktop into ArtCraft?",
+      "Load this recorded video from my computer into the ArtCraft workspace.",
+      "Put the video file from my downloads into ArtCraft so I can process it.",
+      "I need to move this video from my hard drive into ArtCraft for work."
+    ]
+  },
+  "version": 1
+}

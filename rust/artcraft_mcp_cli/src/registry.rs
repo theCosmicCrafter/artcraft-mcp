@@ -79,10 +79,10 @@ impl ToolMeta {
             || name == "artcraft_describe_tool"
             || name == "artcraft_search_tools";
         // Destructive covers deletion/termination plus operations that
-        // overwrite or remove existing data. Media downloads overwrite host files.
+        // overwrite or remove existing data. Downloads deliberately refuse to
+        // overwrite existing host files, so they are not destructive.
         let destructive = name.contains("delete")
             || name.contains("terminate")
-            || name.contains("download")
             || name.contains("update")
             || name.contains("revoke")
             || name.starts_with("artcraft_remove_media_from_folder")
@@ -174,8 +174,8 @@ pub const REGISTRY: &[ToolMeta] = &[
     ToolMeta {
         name: "artcraft_tts_generate",
         category: Category::Audio,
-        cost: CostTier::Low,
-        async_job: true,
+        cost: CostTier::Free,
+        async_job: false,
         tags: &["tts", "speech", "text-to-speech"],
     },
     ToolMeta {
@@ -418,7 +418,7 @@ pub const REGISTRY: &[ToolMeta] = &[
         name: "artcraft_create_character",
         category: Category::Character,
         cost: CostTier::Free,
-        async_job: false,
+        async_job: true,
         tags: &["character", "create"],
     },
     ToolMeta {

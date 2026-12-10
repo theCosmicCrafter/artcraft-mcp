@@ -3,51 +3,4359 @@
   "edges": [
     {
       "features": {
+        "relation": "folder-organization",
+        "vectorizer": "hashed-lexical-schema-ngram-v2"
+      },
+      "source": "artcraft_add_media_to_folder",
+      "target": "artcraft_add_subfolders",
+      "weight": 0.86
+    },
+    {
+      "features": {
+        "relation": "folder-organization",
+        "vectorizer": "hashed-lexical-schema-ngram-v2"
+      },
+      "source": "artcraft_add_media_to_folder",
+      "target": "artcraft_create_folder",
+      "weight": 0.86
+    },
+    {
+      "features": {
+        "relation": "folder-organization",
+        "vectorizer": "hashed-lexical-schema-ngram-v2"
+      },
+      "source": "artcraft_add_media_to_folder",
+      "target": "artcraft_delete_folder",
+      "weight": 0.86
+    },
+    {
+      "features": {
+        "relation": "media-asset-management",
+        "vectorizer": "hashed-lexical-schema-ngram-v2"
+      },
+      "source": "artcraft_add_media_to_folder",
+      "target": "artcraft_delete_media_file",
+      "weight": 0.84
+    },
+    {
+      "features": {
+        "relation": "media-asset-management",
+        "vectorizer": "hashed-lexical-schema-ngram-v2"
+      },
+      "source": "artcraft_add_media_to_folder",
+      "target": "artcraft_download_media_file",
+      "weight": 0.84
+    },
+    {
+      "features": {
+        "relation": "folder-organization",
+        "vectorizer": "hashed-lexical-schema-ngram-v2"
+      },
+      "source": "artcraft_add_media_to_folder",
+      "target": "artcraft_get_folder",
+      "weight": 0.86
+    },
+    {
+      "features": {
+        "relation": "media-asset-management",
+        "vectorizer": "hashed-lexical-schema-ngram-v2"
+      },
+      "source": "artcraft_add_media_to_folder",
+      "target": "artcraft_get_media_file",
+      "weight": 0.84
+    },
+    {
+      "features": {
+        "relation": "media-asset-management",
+        "vectorizer": "hashed-lexical-schema-ngram-v2"
+      },
+      "source": "artcraft_add_media_to_folder",
+      "target": "artcraft_list_featured_media",
+      "weight": 0.84
+    },
+    {
+      "features": {
+        "relation": "folder-organization",
+        "vectorizer": "hashed-lexical-schema-ngram-v2"
+      },
+      "source": "artcraft_add_media_to_folder",
+      "target": "artcraft_list_folder_media_files",
+      "weight": 0.86
+    },
+    {
+      "features": {
+        "relation": "folder-organization",
+        "vectorizer": "hashed-lexical-schema-ngram-v2"
+      },
+      "source": "artcraft_add_media_to_folder",
+      "target": "artcraft_list_folders",
+      "weight": 0.86
+    },
+    {
+      "features": {
+        "relation": "media-asset-management",
+        "vectorizer": "hashed-lexical-schema-ngram-v2"
+      },
+      "source": "artcraft_add_media_to_folder",
+      "target": "artcraft_list_media_files",
+      "weight": 0.84
+    },
+    {
+      "features": {
+        "relation": "folder-organization",
+        "vectorizer": "hashed-lexical-schema-ngram-v2"
+      },
+      "source": "artcraft_add_media_to_folder",
+      "target": "artcraft_list_media_files_without_folder",
+      "weight": 0.86
+    },
+    {
+      "features": {
+        "relation": "folder-organization",
+        "vectorizer": "hashed-lexical-schema-ngram-v2"
+      },
+      "source": "artcraft_add_media_to_folder",
+      "target": "artcraft_list_subfolders",
+      "weight": 0.86
+    },
+    {
+      "features": {
+        "relation": "media-asset-management",
+        "vectorizer": "hashed-lexical-schema-ngram-v2"
+      },
+      "source": "artcraft_add_media_to_folder",
+      "target": "artcraft_list_tags",
+      "weight": 0.84
+    },
+    {
+      "features": {
+        "relation": "folder-organization",
         "vectorizer": "hashed-lexical-schema-ngram-v2"
       },
       "source": "artcraft_add_media_to_folder",
       "target": "artcraft_move_media_to_folder",
-      "weight": 0.822135
+      "weight": 0.86
     },
     {
       "features": {
+        "relation": "media-asset-management",
+        "vectorizer": "hashed-lexical-schema-ngram-v2"
+      },
+      "source": "artcraft_add_media_to_folder",
+      "target": "artcraft_rate_media",
+      "weight": 0.84
+    },
+    {
+      "features": {
+        "relation": "folder-organization",
+        "vectorizer": "hashed-lexical-schema-ngram-v2"
+      },
+      "source": "artcraft_add_media_to_folder",
+      "target": "artcraft_remove_media_from_folder",
+      "weight": 0.86
+    },
+    {
+      "features": {
+        "relation": "folder-organization",
+        "vectorizer": "hashed-lexical-schema-ngram-v2"
+      },
+      "source": "artcraft_add_media_to_folder",
+      "target": "artcraft_remove_subfolders",
+      "weight": 0.86
+    },
+    {
+      "features": {
+        "relation": "folder-organization",
+        "vectorizer": "hashed-lexical-schema-ngram-v2"
+      },
+      "source": "artcraft_add_media_to_folder",
+      "target": "artcraft_rename_folder",
+      "weight": 0.86
+    },
+    {
+      "features": {
+        "relation": "media-asset-management",
+        "vectorizer": "hashed-lexical-schema-ngram-v2"
+      },
+      "source": "artcraft_add_media_to_folder",
+      "target": "artcraft_rename_media_file",
+      "weight": 0.84
+    },
+    {
+      "features": {
+        "relation": "media-asset-management",
+        "vectorizer": "hashed-lexical-schema-ngram-v2"
+      },
+      "source": "artcraft_add_media_to_folder",
+      "target": "artcraft_search_featured_media",
+      "weight": 0.84
+    },
+    {
+      "features": {
+        "relation": "media-asset-management",
+        "vectorizer": "hashed-lexical-schema-ngram-v2"
+      },
+      "source": "artcraft_add_media_to_folder",
+      "target": "artcraft_search_media",
+      "weight": 0.84
+    },
+    {
+      "features": {
+        "relation": "folder-organization",
+        "vectorizer": "hashed-lexical-schema-ngram-v2"
+      },
+      "source": "artcraft_add_media_to_folder",
+      "target": "artcraft_set_folder_color",
+      "weight": 0.86
+    },
+    {
+      "features": {
+        "relation": "folder-organization",
+        "vectorizer": "hashed-lexical-schema-ngram-v2"
+      },
+      "source": "artcraft_add_media_to_folder",
+      "target": "artcraft_set_folder_cover_image",
+      "weight": 0.86
+    },
+    {
+      "features": {
+        "relation": "folder-organization",
+        "vectorizer": "hashed-lexical-schema-ngram-v2"
+      },
+      "source": "artcraft_add_media_to_folder",
+      "target": "artcraft_set_folder_star",
+      "weight": 0.86
+    },
+    {
+      "features": {
+        "relation": "media-asset-management",
+        "vectorizer": "hashed-lexical-schema-ngram-v2"
+      },
+      "source": "artcraft_add_media_to_folder",
+      "target": "artcraft_set_media_visibility",
+      "weight": 0.84
+    },
+    {
+      "features": {
+        "relation": "media-asset-management",
+        "vectorizer": "hashed-lexical-schema-ngram-v2"
+      },
+      "source": "artcraft_add_media_to_folder",
+      "target": "artcraft_set_tags",
+      "weight": 0.84
+    },
+    {
+      "features": {
+        "relation": "media-asset-management",
+        "vectorizer": "hashed-lexical-schema-ngram-v2"
+      },
+      "source": "artcraft_add_media_to_folder",
+      "target": "artcraft_upload_audio",
+      "weight": 0.84
+    },
+    {
+      "features": {
+        "relation": "media-asset-management",
+        "vectorizer": "hashed-lexical-schema-ngram-v2"
+      },
+      "source": "artcraft_add_media_to_folder",
+      "target": "artcraft_upload_image",
+      "weight": 0.84
+    },
+    {
+      "features": {
+        "relation": "media-asset-management",
+        "vectorizer": "hashed-lexical-schema-ngram-v2"
+      },
+      "source": "artcraft_add_media_to_folder",
+      "target": "artcraft_upload_video",
+      "weight": 0.84
+    },
+    {
+      "features": {
+        "relation": "folder-organization",
+        "vectorizer": "hashed-lexical-schema-ngram-v2"
+      },
+      "source": "artcraft_add_subfolders",
+      "target": "artcraft_create_folder",
+      "weight": 0.86
+    },
+    {
+      "features": {
+        "relation": "folder-organization",
+        "vectorizer": "hashed-lexical-schema-ngram-v2"
+      },
+      "source": "artcraft_add_subfolders",
+      "target": "artcraft_delete_folder",
+      "weight": 0.86
+    },
+    {
+      "features": {
+        "relation": "folder-organization",
+        "vectorizer": "hashed-lexical-schema-ngram-v2"
+      },
+      "source": "artcraft_add_subfolders",
+      "target": "artcraft_get_folder",
+      "weight": 0.86
+    },
+    {
+      "features": {
+        "relation": "folder-organization",
+        "vectorizer": "hashed-lexical-schema-ngram-v2"
+      },
+      "source": "artcraft_add_subfolders",
+      "target": "artcraft_list_folder_media_files",
+      "weight": 0.86
+    },
+    {
+      "features": {
+        "relation": "folder-organization",
+        "vectorizer": "hashed-lexical-schema-ngram-v2"
+      },
+      "source": "artcraft_add_subfolders",
+      "target": "artcraft_list_folders",
+      "weight": 0.86
+    },
+    {
+      "features": {
+        "relation": "folder-organization",
+        "vectorizer": "hashed-lexical-schema-ngram-v2"
+      },
+      "source": "artcraft_add_subfolders",
+      "target": "artcraft_list_media_files_without_folder",
+      "weight": 0.86
+    },
+    {
+      "features": {
+        "relation": "folder-organization",
+        "vectorizer": "hashed-lexical-schema-ngram-v2"
+      },
+      "source": "artcraft_add_subfolders",
+      "target": "artcraft_list_subfolders",
+      "weight": 0.86
+    },
+    {
+      "features": {
+        "relation": "folder-organization",
+        "vectorizer": "hashed-lexical-schema-ngram-v2"
+      },
+      "source": "artcraft_add_subfolders",
+      "target": "artcraft_move_media_to_folder",
+      "weight": 0.86
+    },
+    {
+      "features": {
+        "relation": "folder-organization",
+        "vectorizer": "hashed-lexical-schema-ngram-v2"
+      },
+      "source": "artcraft_add_subfolders",
+      "target": "artcraft_remove_media_from_folder",
+      "weight": 0.86
+    },
+    {
+      "features": {
+        "relation": "folder-organization",
         "vectorizer": "hashed-lexical-schema-ngram-v2"
       },
       "source": "artcraft_add_subfolders",
       "target": "artcraft_remove_subfolders",
-      "weight": 0.827326
+      "weight": 0.86
     },
     {
       "features": {
+        "relation": "folder-organization",
+        "vectorizer": "hashed-lexical-schema-ngram-v2"
+      },
+      "source": "artcraft_add_subfolders",
+      "target": "artcraft_rename_folder",
+      "weight": 0.86
+    },
+    {
+      "features": {
+        "relation": "folder-organization",
+        "vectorizer": "hashed-lexical-schema-ngram-v2"
+      },
+      "source": "artcraft_add_subfolders",
+      "target": "artcraft_set_folder_color",
+      "weight": 0.86
+    },
+    {
+      "features": {
+        "relation": "folder-organization",
+        "vectorizer": "hashed-lexical-schema-ngram-v2"
+      },
+      "source": "artcraft_add_subfolders",
+      "target": "artcraft_set_folder_cover_image",
+      "weight": 0.86
+    },
+    {
+      "features": {
+        "relation": "folder-organization",
+        "vectorizer": "hashed-lexical-schema-ngram-v2"
+      },
+      "source": "artcraft_add_subfolders",
+      "target": "artcraft_set_folder_star",
+      "weight": 0.86
+    },
+    {
+      "features": {
+        "relation": "legacy-conversion-alias",
+        "vectorizer": "hashed-lexical-schema-ngram-v2"
+      },
+      "source": "artcraft_convert_bvh_to_workflow",
+      "target": "artcraft_convert_fbx_to_gltf",
+      "weight": 0.95
+    },
+    {
+      "features": {
+        "relation": "legacy-conversion-alias",
+        "vectorizer": "hashed-lexical-schema-ngram-v2"
+      },
+      "source": "artcraft_convert_bvh_to_workflow",
+      "target": "artcraft_convert_render_engine_scene",
+      "weight": 0.95
+    },
+    {
+      "features": {
+        "relation": "async-job-followup",
+        "vectorizer": "hashed-lexical-schema-ngram-v2"
+      },
+      "source": "artcraft_convert_bvh_to_workflow",
+      "target": "artcraft_get_job_status",
+      "weight": 0.84
+    },
+    {
+      "features": {
+        "relation": "async-job-followup",
+        "vectorizer": "hashed-lexical-schema-ngram-v2"
+      },
+      "source": "artcraft_convert_bvh_to_workflow",
+      "target": "artcraft_list_jobs",
+      "weight": 0.84
+    },
+    {
+      "features": {
+        "relation": "async-job-followup",
+        "vectorizer": "hashed-lexical-schema-ngram-v2"
+      },
+      "source": "artcraft_convert_bvh_to_workflow",
+      "target": "artcraft_terminate_job",
+      "weight": 0.84
+    },
+    {
+      "features": {
+        "relation": "studio-scene-conversion",
+        "vectorizer": "hashed-lexical-schema-ngram-v2"
+      },
+      "source": "artcraft_convert_bvh_to_workflow",
+      "target": "artcraft_upload_studio_scene_snapshot",
+      "weight": 0.84
+    },
+    {
+      "features": {
+        "relation": "studio-shot-conversion",
+        "vectorizer": "hashed-lexical-schema-ngram-v2"
+      },
+      "source": "artcraft_convert_bvh_to_workflow",
+      "target": "artcraft_upload_studio_shot",
+      "weight": 0.84
+    },
+    {
+      "features": {
+        "relation": "legacy-conversion-alias",
+        "vectorizer": "hashed-lexical-schema-ngram-v2"
+      },
+      "source": "artcraft_convert_fbx_to_gltf",
+      "target": "artcraft_convert_render_engine_scene",
+      "weight": 0.95
+    },
+    {
+      "features": {
+        "relation": "async-job-followup",
+        "vectorizer": "hashed-lexical-schema-ngram-v2"
+      },
+      "source": "artcraft_convert_fbx_to_gltf",
+      "target": "artcraft_get_job_status",
+      "weight": 0.84
+    },
+    {
+      "features": {
+        "relation": "async-job-followup",
+        "vectorizer": "hashed-lexical-schema-ngram-v2"
+      },
+      "source": "artcraft_convert_fbx_to_gltf",
+      "target": "artcraft_list_jobs",
+      "weight": 0.84
+    },
+    {
+      "features": {
+        "relation": "async-job-followup",
+        "vectorizer": "hashed-lexical-schema-ngram-v2"
+      },
+      "source": "artcraft_convert_fbx_to_gltf",
+      "target": "artcraft_terminate_job",
+      "weight": 0.84
+    },
+    {
+      "features": {
+        "relation": "async-job-followup",
+        "vectorizer": "hashed-lexical-schema-ngram-v2"
+      },
+      "source": "artcraft_convert_render_engine_scene",
+      "target": "artcraft_get_job_status",
+      "weight": 0.84
+    },
+    {
+      "features": {
+        "relation": "async-job-followup",
+        "vectorizer": "hashed-lexical-schema-ngram-v2"
+      },
+      "source": "artcraft_convert_render_engine_scene",
+      "target": "artcraft_list_jobs",
+      "weight": 0.84
+    },
+    {
+      "features": {
+        "relation": "async-job-followup",
+        "vectorizer": "hashed-lexical-schema-ngram-v2"
+      },
+      "source": "artcraft_convert_render_engine_scene",
+      "target": "artcraft_terminate_job",
+      "weight": 0.84
+    },
+    {
+      "features": {
+        "relation": "studio-scene-conversion",
+        "vectorizer": "hashed-lexical-schema-ngram-v2"
+      },
+      "source": "artcraft_convert_render_engine_scene",
+      "target": "artcraft_upload_studio_scene_snapshot",
+      "weight": 0.84
+    },
+    {
+      "features": {
+        "relation": "studio-shot-conversion",
+        "vectorizer": "hashed-lexical-schema-ngram-v2"
+      },
+      "source": "artcraft_convert_render_engine_scene",
+      "target": "artcraft_upload_studio_shot",
+      "weight": 0.84
+    },
+    {
+      "features": {
+        "relation": "api-key-credential-lifecycle",
+        "vectorizer": "hashed-lexical-schema-ngram-v2"
+      },
+      "source": "artcraft_create_api_key",
+      "target": "artcraft_delete_api_key",
+      "weight": 0.92
+    },
+    {
+      "features": {
+        "relation": "api-key-credential-lifecycle",
+        "vectorizer": "hashed-lexical-schema-ngram-v2"
+      },
+      "source": "artcraft_create_api_key",
+      "target": "artcraft_get_api_key",
+      "weight": 0.92
+    },
+    {
+      "features": {
+        "relation": "api-key-credential-lifecycle",
+        "vectorizer": "hashed-lexical-schema-ngram-v2"
+      },
+      "source": "artcraft_create_api_key",
+      "target": "artcraft_list_api_keys",
+      "weight": 0.92
+    },
+    {
+      "features": {
+        "relation": "api-key-credential-lifecycle",
+        "vectorizer": "hashed-lexical-schema-ngram-v2"
+      },
+      "source": "artcraft_create_api_key",
+      "target": "artcraft_update_api_key",
+      "weight": 0.92
+    },
+    {
+      "features": {
+        "relation": "bookmark-lifecycle",
+        "vectorizer": "hashed-lexical-schema-ngram-v2"
+      },
+      "source": "artcraft_create_bookmark",
+      "target": "artcraft_delete_bookmark",
+      "weight": 0.9
+    },
+    {
+      "features": {
+        "relation": "bookmark-lifecycle",
+        "vectorizer": "hashed-lexical-schema-ngram-v2"
+      },
+      "source": "artcraft_create_bookmark",
+      "target": "artcraft_list_bookmarks",
+      "weight": 0.9
+    },
+    {
+      "features": {
+        "relation": "character-lifecycle",
+        "vectorizer": "hashed-lexical-schema-ngram-v2"
+      },
+      "source": "artcraft_create_character",
+      "target": "artcraft_delete_character",
+      "weight": 0.9
+    },
+    {
+      "features": {
+        "relation": "image-edit-family",
+        "vectorizer": "hashed-lexical-schema-ngram-v2"
+      },
+      "source": "artcraft_create_character",
+      "target": "artcraft_edit_image",
+      "weight": 0.84
+    },
+    {
+      "features": {
+        "relation": "image-edit-family",
+        "vectorizer": "hashed-lexical-schema-ngram-v2"
+      },
+      "source": "artcraft_create_character",
+      "target": "artcraft_edit_image_angle",
+      "weight": 0.84
+    },
+    {
+      "features": {
+        "relation": "image-output-to-edit",
+        "vectorizer": "hashed-lexical-schema-ngram-v2"
+      },
+      "source": "artcraft_create_character",
+      "target": "artcraft_generate_image",
+      "weight": 0.86
+    },
+    {
+      "features": {
+        "relation": "character-lifecycle",
+        "vectorizer": "hashed-lexical-schema-ngram-v2"
+      },
+      "source": "artcraft_create_character",
+      "target": "artcraft_get_character",
+      "weight": 0.9
+    },
+    {
+      "features": {
+        "relation": "async-job-followup",
+        "vectorizer": "hashed-lexical-schema-ngram-v2"
+      },
+      "source": "artcraft_create_character",
+      "target": "artcraft_get_job_status",
+      "weight": 0.84
+    },
+    {
+      "features": {
+        "relation": "image-edit-family",
+        "vectorizer": "hashed-lexical-schema-ngram-v2"
+      },
+      "source": "artcraft_create_character",
+      "target": "artcraft_inpaint_image",
+      "weight": 0.84
+    },
+    {
+      "features": {
+        "relation": "character-lifecycle",
+        "vectorizer": "hashed-lexical-schema-ngram-v2"
+      },
+      "source": "artcraft_create_character",
+      "target": "artcraft_list_characters",
+      "weight": 0.9
+    },
+    {
+      "features": {
+        "relation": "async-job-followup",
+        "vectorizer": "hashed-lexical-schema-ngram-v2"
+      },
+      "source": "artcraft_create_character",
+      "target": "artcraft_list_jobs",
+      "weight": 0.84
+    },
+    {
+      "features": {
+        "relation": "image-edit-family",
+        "vectorizer": "hashed-lexical-schema-ngram-v2"
+      },
+      "source": "artcraft_create_character",
+      "target": "artcraft_remove_background",
+      "weight": 0.84
+    },
+    {
+      "features": {
+        "relation": "async-job-followup",
+        "vectorizer": "hashed-lexical-schema-ngram-v2"
+      },
+      "source": "artcraft_create_character",
+      "target": "artcraft_terminate_job",
+      "weight": 0.84
+    },
+    {
+      "features": {
+        "relation": "image-output-to-edit",
+        "vectorizer": "hashed-lexical-schema-ngram-v2"
+      },
+      "source": "artcraft_create_character",
+      "target": "artcraft_upload_image",
+      "weight": 0.89
+    },
+    {
+      "features": {
+        "relation": "billing-subscription-lifecycle",
+        "vectorizer": "hashed-lexical-schema-ngram-v2"
+      },
+      "source": "artcraft_create_checkout_session",
+      "target": "artcraft_create_subscription_checkout",
+      "weight": 0.88
+    },
+    {
+      "features": {
+        "relation": "billing-subscription-lifecycle",
+        "vectorizer": "hashed-lexical-schema-ngram-v2"
+      },
+      "source": "artcraft_create_checkout_session",
+      "target": "artcraft_get_billing_cancel_plan_url",
+      "weight": 0.88
+    },
+    {
+      "features": {
+        "relation": "billing-subscription-lifecycle",
+        "vectorizer": "hashed-lexical-schema-ngram-v2"
+      },
+      "source": "artcraft_create_checkout_session",
+      "target": "artcraft_get_billing_portal_url",
+      "weight": 0.88
+    },
+    {
+      "features": {
+        "relation": "billing-subscription-lifecycle",
+        "vectorizer": "hashed-lexical-schema-ngram-v2"
+      },
+      "source": "artcraft_create_checkout_session",
+      "target": "artcraft_get_billing_switch_plan_url",
+      "weight": 0.88
+    },
+    {
+      "features": {
+        "relation": "billing-subscription-lifecycle",
+        "vectorizer": "hashed-lexical-schema-ngram-v2"
+      },
+      "source": "artcraft_create_checkout_session",
+      "target": "artcraft_get_billing_update_payment_method_url",
+      "weight": 0.88
+    },
+    {
+      "features": {
+        "relation": "billing-subscription-lifecycle",
+        "vectorizer": "hashed-lexical-schema-ngram-v2"
+      },
+      "source": "artcraft_create_checkout_session",
+      "target": "artcraft_get_subscription",
+      "weight": 0.88
+    },
+    {
+      "features": {
+        "relation": "billing-subscription-lifecycle",
+        "vectorizer": "hashed-lexical-schema-ngram-v2"
+      },
+      "source": "artcraft_create_checkout_session",
+      "target": "artcraft_set_unsubscribe_reason",
+      "weight": 0.88
+    },
+    {
+      "features": {
+        "relation": "comment-lifecycle",
+        "vectorizer": "hashed-lexical-schema-ngram-v2"
+      },
+      "source": "artcraft_create_comment",
+      "target": "artcraft_delete_comment",
+      "weight": 0.9
+    },
+    {
+      "features": {
+        "relation": "comment-lifecycle",
+        "vectorizer": "hashed-lexical-schema-ngram-v2"
+      },
+      "source": "artcraft_create_comment",
+      "target": "artcraft_list_comments",
+      "weight": 0.9
+    },
+    {
+      "features": {
+        "relation": "image-to-face-animation",
+        "vectorizer": "hashed-lexical-schema-ngram-v2"
+      },
+      "source": "artcraft_create_face_animation",
+      "target": "artcraft_generate_image",
+      "weight": 0.88
+    },
+    {
+      "features": {
+        "relation": "async-job-followup",
+        "vectorizer": "hashed-lexical-schema-ngram-v2"
+      },
+      "source": "artcraft_create_face_animation",
+      "target": "artcraft_get_job_status",
+      "weight": 0.84
+    },
+    {
+      "features": {
+        "relation": "async-job-followup",
+        "vectorizer": "hashed-lexical-schema-ngram-v2"
+      },
+      "source": "artcraft_create_face_animation",
+      "target": "artcraft_list_jobs",
+      "weight": 0.84
+    },
+    {
+      "features": {
+        "relation": "async-job-followup",
+        "vectorizer": "hashed-lexical-schema-ngram-v2"
+      },
+      "source": "artcraft_create_face_animation",
+      "target": "artcraft_terminate_job",
+      "weight": 0.84
+    },
+    {
+      "features": {
+        "relation": "audio-to-face-animation",
+        "vectorizer": "hashed-lexical-schema-ngram-v2"
+      },
+      "source": "artcraft_create_face_animation",
+      "target": "artcraft_upload_audio",
+      "weight": 0.9
+    },
+    {
+      "features": {
+        "relation": "image-to-face-animation",
+        "vectorizer": "hashed-lexical-schema-ngram-v2"
+      },
+      "source": "artcraft_create_face_animation",
+      "target": "artcraft_upload_image",
+      "weight": 0.88
+    },
+    {
+      "features": {
+        "relation": "folder-organization",
+        "vectorizer": "hashed-lexical-schema-ngram-v2"
+      },
+      "source": "artcraft_create_folder",
+      "target": "artcraft_delete_folder",
+      "weight": 0.86
+    },
+    {
+      "features": {
+        "relation": "folder-organization",
+        "vectorizer": "hashed-lexical-schema-ngram-v2"
+      },
+      "source": "artcraft_create_folder",
+      "target": "artcraft_get_folder",
+      "weight": 0.86
+    },
+    {
+      "features": {
+        "relation": "folder-organization",
+        "vectorizer": "hashed-lexical-schema-ngram-v2"
+      },
+      "source": "artcraft_create_folder",
+      "target": "artcraft_list_folder_media_files",
+      "weight": 0.86
+    },
+    {
+      "features": {
+        "relation": "folder-organization",
+        "vectorizer": "hashed-lexical-schema-ngram-v2"
+      },
+      "source": "artcraft_create_folder",
+      "target": "artcraft_list_folders",
+      "weight": 0.86
+    },
+    {
+      "features": {
+        "relation": "folder-organization",
+        "vectorizer": "hashed-lexical-schema-ngram-v2"
+      },
+      "source": "artcraft_create_folder",
+      "target": "artcraft_list_media_files_without_folder",
+      "weight": 0.86
+    },
+    {
+      "features": {
+        "relation": "folder-organization",
+        "vectorizer": "hashed-lexical-schema-ngram-v2"
+      },
+      "source": "artcraft_create_folder",
+      "target": "artcraft_list_subfolders",
+      "weight": 0.86
+    },
+    {
+      "features": {
+        "relation": "folder-organization",
+        "vectorizer": "hashed-lexical-schema-ngram-v2"
+      },
+      "source": "artcraft_create_folder",
+      "target": "artcraft_move_media_to_folder",
+      "weight": 0.86
+    },
+    {
+      "features": {
+        "relation": "folder-organization",
+        "vectorizer": "hashed-lexical-schema-ngram-v2"
+      },
+      "source": "artcraft_create_folder",
+      "target": "artcraft_remove_media_from_folder",
+      "weight": 0.86
+    },
+    {
+      "features": {
+        "relation": "folder-organization",
+        "vectorizer": "hashed-lexical-schema-ngram-v2"
+      },
+      "source": "artcraft_create_folder",
+      "target": "artcraft_remove_subfolders",
+      "weight": 0.86
+    },
+    {
+      "features": {
+        "relation": "folder-organization",
+        "vectorizer": "hashed-lexical-schema-ngram-v2"
+      },
+      "source": "artcraft_create_folder",
+      "target": "artcraft_rename_folder",
+      "weight": 0.86
+    },
+    {
+      "features": {
+        "relation": "folder-organization",
+        "vectorizer": "hashed-lexical-schema-ngram-v2"
+      },
+      "source": "artcraft_create_folder",
+      "target": "artcraft_set_folder_color",
+      "weight": 0.86
+    },
+    {
+      "features": {
+        "relation": "folder-organization",
+        "vectorizer": "hashed-lexical-schema-ngram-v2"
+      },
+      "source": "artcraft_create_folder",
+      "target": "artcraft_set_folder_cover_image",
+      "weight": 0.86
+    },
+    {
+      "features": {
+        "relation": "folder-organization",
+        "vectorizer": "hashed-lexical-schema-ngram-v2"
+      },
+      "source": "artcraft_create_folder",
+      "target": "artcraft_set_folder_star",
+      "weight": 0.86
+    },
+    {
+      "features": {
+        "relation": "mcp-session-credential-lifecycle",
+        "vectorizer": "hashed-lexical-schema-ngram-v2"
+      },
+      "source": "artcraft_create_mcp_session",
+      "target": "artcraft_delete_mcp_session",
+      "weight": 0.92
+    },
+    {
+      "features": {
+        "relation": "mcp-session-credential-lifecycle",
+        "vectorizer": "hashed-lexical-schema-ngram-v2"
+      },
+      "source": "artcraft_create_mcp_session",
+      "target": "artcraft_list_mcp_sessions",
+      "weight": 0.92
+    },
+    {
+      "features": {
+        "relation": "mcp-session-credential-lifecycle",
+        "vectorizer": "hashed-lexical-schema-ngram-v2"
+      },
+      "source": "artcraft_create_mcp_session",
+      "target": "artcraft_refresh_mcp_session",
+      "weight": 0.92
+    },
+    {
+      "features": {
+        "relation": "mcp-session-credential-lifecycle",
+        "vectorizer": "hashed-lexical-schema-ngram-v2"
+      },
+      "source": "artcraft_create_mcp_session",
+      "target": "artcraft_revoke_mcp_session",
+      "weight": 0.92
+    },
+    {
+      "features": {
+        "relation": "prompt-library-lifecycle",
+        "vectorizer": "hashed-lexical-schema-ngram-v2"
+      },
+      "source": "artcraft_create_prompt",
+      "target": "artcraft_get_prompt",
+      "weight": 0.9
+    },
+    {
+      "features": {
+        "relation": "referral-lifecycle",
+        "vectorizer": "hashed-lexical-schema-ngram-v2"
+      },
+      "source": "artcraft_create_referral_code",
+      "target": "artcraft_list_referral_codes",
+      "weight": 0.9
+    },
+    {
+      "features": {
+        "relation": "video-generation-family",
+        "vectorizer": "hashed-lexical-schema-ngram-v2"
+      },
+      "source": "artcraft_create_rerender_animation",
+      "target": "artcraft_edit_video",
+      "weight": 0.84
+    },
+    {
+      "features": {
+        "relation": "video-generation-family",
+        "vectorizer": "hashed-lexical-schema-ngram-v2"
+      },
+      "source": "artcraft_create_rerender_animation",
+      "target": "artcraft_generate_video",
+      "weight": 0.84
+    },
+    {
+      "features": {
+        "relation": "async-job-followup",
+        "vectorizer": "hashed-lexical-schema-ngram-v2"
+      },
+      "source": "artcraft_create_rerender_animation",
+      "target": "artcraft_get_job_status",
+      "weight": 0.84
+    },
+    {
+      "features": {
+        "relation": "weight-selection",
+        "vectorizer": "hashed-lexical-schema-ngram-v2"
+      },
+      "source": "artcraft_create_rerender_animation",
+      "target": "artcraft_get_weight",
+      "weight": 0.84
+    },
+    {
+      "features": {
+        "relation": "async-job-followup",
+        "vectorizer": "hashed-lexical-schema-ngram-v2"
+      },
+      "source": "artcraft_create_rerender_animation",
+      "target": "artcraft_list_jobs",
+      "weight": 0.84
+    },
+    {
+      "features": {
+        "relation": "weight-selection",
+        "vectorizer": "hashed-lexical-schema-ngram-v2"
+      },
+      "source": "artcraft_create_rerender_animation",
+      "target": "artcraft_list_weights",
+      "weight": 0.84
+    },
+    {
+      "features": {
+        "relation": "weight-selection",
+        "vectorizer": "hashed-lexical-schema-ngram-v2"
+      },
+      "source": "artcraft_create_rerender_animation",
+      "target": "artcraft_search_weights",
+      "weight": 0.84
+    },
+    {
+      "features": {
+        "relation": "async-job-followup",
+        "vectorizer": "hashed-lexical-schema-ngram-v2"
+      },
+      "source": "artcraft_create_rerender_animation",
+      "target": "artcraft_terminate_job",
+      "weight": 0.84
+    },
+    {
+      "features": {
+        "relation": "billing-subscription-lifecycle",
+        "vectorizer": "hashed-lexical-schema-ngram-v2"
+      },
+      "source": "artcraft_create_subscription_checkout",
+      "target": "artcraft_get_billing_cancel_plan_url",
+      "weight": 0.88
+    },
+    {
+      "features": {
+        "relation": "billing-subscription-lifecycle",
+        "vectorizer": "hashed-lexical-schema-ngram-v2"
+      },
+      "source": "artcraft_create_subscription_checkout",
+      "target": "artcraft_get_billing_portal_url",
+      "weight": 0.88
+    },
+    {
+      "features": {
+        "relation": "billing-subscription-lifecycle",
+        "vectorizer": "hashed-lexical-schema-ngram-v2"
+      },
+      "source": "artcraft_create_subscription_checkout",
+      "target": "artcraft_get_billing_switch_plan_url",
+      "weight": 0.88
+    },
+    {
+      "features": {
+        "relation": "billing-subscription-lifecycle",
+        "vectorizer": "hashed-lexical-schema-ngram-v2"
+      },
+      "source": "artcraft_create_subscription_checkout",
+      "target": "artcraft_get_billing_update_payment_method_url",
+      "weight": 0.88
+    },
+    {
+      "features": {
+        "relation": "billing-subscription-lifecycle",
+        "vectorizer": "hashed-lexical-schema-ngram-v2"
+      },
+      "source": "artcraft_create_subscription_checkout",
+      "target": "artcraft_get_subscription",
+      "weight": 0.88
+    },
+    {
+      "features": {
+        "relation": "billing-subscription-lifecycle",
+        "vectorizer": "hashed-lexical-schema-ngram-v2"
+      },
+      "source": "artcraft_create_subscription_checkout",
+      "target": "artcraft_set_unsubscribe_reason",
+      "weight": 0.88
+    },
+    {
+      "features": {
+        "relation": "api-key-credential-lifecycle",
         "vectorizer": "hashed-lexical-schema-ngram-v2"
       },
       "source": "artcraft_delete_api_key",
       "target": "artcraft_get_api_key",
-      "weight": 0.861832
+      "weight": 0.92
     },
     {
       "features": {
+        "relation": "api-key-credential-lifecycle",
+        "vectorizer": "hashed-lexical-schema-ngram-v2"
+      },
+      "source": "artcraft_delete_api_key",
+      "target": "artcraft_list_api_keys",
+      "weight": 0.92
+    },
+    {
+      "features": {
+        "relation": "api-key-credential-lifecycle",
         "vectorizer": "hashed-lexical-schema-ngram-v2"
       },
       "source": "artcraft_delete_api_key",
       "target": "artcraft_update_api_key",
-      "weight": 0.833747
+      "weight": 0.92
     },
     {
       "features": {
+        "relation": "bookmark-lifecycle",
+        "vectorizer": "hashed-lexical-schema-ngram-v2"
+      },
+      "source": "artcraft_delete_bookmark",
+      "target": "artcraft_list_bookmarks",
+      "weight": 0.9
+    },
+    {
+      "features": {
+        "relation": "character-lifecycle",
+        "vectorizer": "hashed-lexical-schema-ngram-v2"
+      },
+      "source": "artcraft_delete_character",
+      "target": "artcraft_get_character",
+      "weight": 0.9
+    },
+    {
+      "features": {
+        "relation": "character-lifecycle",
+        "vectorizer": "hashed-lexical-schema-ngram-v2"
+      },
+      "source": "artcraft_delete_character",
+      "target": "artcraft_list_characters",
+      "weight": 0.9
+    },
+    {
+      "features": {
+        "relation": "comment-lifecycle",
+        "vectorizer": "hashed-lexical-schema-ngram-v2"
+      },
+      "source": "artcraft_delete_comment",
+      "target": "artcraft_list_comments",
+      "weight": 0.9
+    },
+    {
+      "features": {
+        "relation": "folder-organization",
+        "vectorizer": "hashed-lexical-schema-ngram-v2"
+      },
+      "source": "artcraft_delete_folder",
+      "target": "artcraft_get_folder",
+      "weight": 0.86
+    },
+    {
+      "features": {
+        "relation": "folder-organization",
+        "vectorizer": "hashed-lexical-schema-ngram-v2"
+      },
+      "source": "artcraft_delete_folder",
+      "target": "artcraft_list_folder_media_files",
+      "weight": 0.86
+    },
+    {
+      "features": {
+        "relation": "folder-organization",
+        "vectorizer": "hashed-lexical-schema-ngram-v2"
+      },
+      "source": "artcraft_delete_folder",
+      "target": "artcraft_list_folders",
+      "weight": 0.86
+    },
+    {
+      "features": {
+        "relation": "folder-organization",
+        "vectorizer": "hashed-lexical-schema-ngram-v2"
+      },
+      "source": "artcraft_delete_folder",
+      "target": "artcraft_list_media_files_without_folder",
+      "weight": 0.86
+    },
+    {
+      "features": {
+        "relation": "folder-organization",
+        "vectorizer": "hashed-lexical-schema-ngram-v2"
+      },
+      "source": "artcraft_delete_folder",
+      "target": "artcraft_list_subfolders",
+      "weight": 0.86
+    },
+    {
+      "features": {
+        "relation": "folder-organization",
+        "vectorizer": "hashed-lexical-schema-ngram-v2"
+      },
+      "source": "artcraft_delete_folder",
+      "target": "artcraft_move_media_to_folder",
+      "weight": 0.86
+    },
+    {
+      "features": {
+        "relation": "folder-organization",
+        "vectorizer": "hashed-lexical-schema-ngram-v2"
+      },
+      "source": "artcraft_delete_folder",
+      "target": "artcraft_remove_media_from_folder",
+      "weight": 0.86
+    },
+    {
+      "features": {
+        "relation": "folder-organization",
+        "vectorizer": "hashed-lexical-schema-ngram-v2"
+      },
+      "source": "artcraft_delete_folder",
+      "target": "artcraft_remove_subfolders",
+      "weight": 0.86
+    },
+    {
+      "features": {
+        "relation": "folder-organization",
+        "vectorizer": "hashed-lexical-schema-ngram-v2"
+      },
+      "source": "artcraft_delete_folder",
+      "target": "artcraft_rename_folder",
+      "weight": 0.86
+    },
+    {
+      "features": {
+        "relation": "folder-organization",
+        "vectorizer": "hashed-lexical-schema-ngram-v2"
+      },
+      "source": "artcraft_delete_folder",
+      "target": "artcraft_set_folder_color",
+      "weight": 0.86
+    },
+    {
+      "features": {
+        "relation": "folder-organization",
+        "vectorizer": "hashed-lexical-schema-ngram-v2"
+      },
+      "source": "artcraft_delete_folder",
+      "target": "artcraft_set_folder_cover_image",
+      "weight": 0.86
+    },
+    {
+      "features": {
+        "relation": "folder-organization",
+        "vectorizer": "hashed-lexical-schema-ngram-v2"
+      },
+      "source": "artcraft_delete_folder",
+      "target": "artcraft_set_folder_star",
+      "weight": 0.86
+    },
+    {
+      "features": {
+        "relation": "mcp-session-credential-lifecycle",
+        "vectorizer": "hashed-lexical-schema-ngram-v2"
+      },
+      "source": "artcraft_delete_mcp_session",
+      "target": "artcraft_list_mcp_sessions",
+      "weight": 0.92
+    },
+    {
+      "features": {
+        "relation": "mcp-session-credential-lifecycle",
+        "vectorizer": "hashed-lexical-schema-ngram-v2"
+      },
+      "source": "artcraft_delete_mcp_session",
+      "target": "artcraft_refresh_mcp_session",
+      "weight": 0.92
+    },
+    {
+      "features": {
+        "relation": "mcp-session-credential-lifecycle",
+        "vectorizer": "hashed-lexical-schema-ngram-v2"
+      },
+      "source": "artcraft_delete_mcp_session",
+      "target": "artcraft_revoke_mcp_session",
+      "weight": 0.92
+    },
+    {
+      "features": {
+        "relation": "media-asset-management",
+        "vectorizer": "hashed-lexical-schema-ngram-v2"
+      },
+      "source": "artcraft_delete_media_file",
+      "target": "artcraft_download_media_file",
+      "weight": 0.84
+    },
+    {
+      "features": {
+        "relation": "media-asset-management",
+        "vectorizer": "hashed-lexical-schema-ngram-v2"
+      },
+      "source": "artcraft_delete_media_file",
+      "target": "artcraft_get_media_file",
+      "weight": 0.84
+    },
+    {
+      "features": {
+        "relation": "media-asset-management",
+        "vectorizer": "hashed-lexical-schema-ngram-v2"
+      },
+      "source": "artcraft_delete_media_file",
+      "target": "artcraft_list_featured_media",
+      "weight": 0.84
+    },
+    {
+      "features": {
+        "relation": "media-asset-management",
+        "vectorizer": "hashed-lexical-schema-ngram-v2"
+      },
+      "source": "artcraft_delete_media_file",
+      "target": "artcraft_list_folder_media_files",
+      "weight": 0.84
+    },
+    {
+      "features": {
+        "relation": "media-asset-management",
+        "vectorizer": "hashed-lexical-schema-ngram-v2"
+      },
+      "source": "artcraft_delete_media_file",
+      "target": "artcraft_list_media_files",
+      "weight": 0.84
+    },
+    {
+      "features": {
+        "relation": "media-asset-management",
+        "vectorizer": "hashed-lexical-schema-ngram-v2"
+      },
+      "source": "artcraft_delete_media_file",
+      "target": "artcraft_list_media_files_without_folder",
+      "weight": 0.84
+    },
+    {
+      "features": {
+        "relation": "media-asset-management",
+        "vectorizer": "hashed-lexical-schema-ngram-v2"
+      },
+      "source": "artcraft_delete_media_file",
+      "target": "artcraft_list_tags",
+      "weight": 0.84
+    },
+    {
+      "features": {
+        "relation": "media-asset-management",
+        "vectorizer": "hashed-lexical-schema-ngram-v2"
+      },
+      "source": "artcraft_delete_media_file",
+      "target": "artcraft_move_media_to_folder",
+      "weight": 0.84
+    },
+    {
+      "features": {
+        "relation": "media-asset-management",
+        "vectorizer": "hashed-lexical-schema-ngram-v2"
+      },
+      "source": "artcraft_delete_media_file",
+      "target": "artcraft_rate_media",
+      "weight": 0.84
+    },
+    {
+      "features": {
+        "relation": "media-asset-management",
+        "vectorizer": "hashed-lexical-schema-ngram-v2"
+      },
+      "source": "artcraft_delete_media_file",
+      "target": "artcraft_remove_media_from_folder",
+      "weight": 0.84
+    },
+    {
+      "features": {
+        "relation": "media-asset-management",
+        "vectorizer": "hashed-lexical-schema-ngram-v2"
+      },
+      "source": "artcraft_delete_media_file",
+      "target": "artcraft_rename_media_file",
+      "weight": 0.84
+    },
+    {
+      "features": {
+        "relation": "media-asset-management",
+        "vectorizer": "hashed-lexical-schema-ngram-v2"
+      },
+      "source": "artcraft_delete_media_file",
+      "target": "artcraft_search_featured_media",
+      "weight": 0.84
+    },
+    {
+      "features": {
+        "relation": "media-asset-management",
+        "vectorizer": "hashed-lexical-schema-ngram-v2"
+      },
+      "source": "artcraft_delete_media_file",
+      "target": "artcraft_search_media",
+      "weight": 0.84
+    },
+    {
+      "features": {
+        "relation": "media-asset-management",
+        "vectorizer": "hashed-lexical-schema-ngram-v2"
+      },
+      "source": "artcraft_delete_media_file",
+      "target": "artcraft_set_media_visibility",
+      "weight": 0.84
+    },
+    {
+      "features": {
+        "relation": "media-asset-management",
+        "vectorizer": "hashed-lexical-schema-ngram-v2"
+      },
+      "source": "artcraft_delete_media_file",
+      "target": "artcraft_set_tags",
+      "weight": 0.84
+    },
+    {
+      "features": {
+        "relation": "media-asset-management",
+        "vectorizer": "hashed-lexical-schema-ngram-v2"
+      },
+      "source": "artcraft_delete_media_file",
+      "target": "artcraft_upload_audio",
+      "weight": 0.84
+    },
+    {
+      "features": {
+        "relation": "media-asset-management",
+        "vectorizer": "hashed-lexical-schema-ngram-v2"
+      },
+      "source": "artcraft_delete_media_file",
+      "target": "artcraft_upload_image",
+      "weight": 0.84
+    },
+    {
+      "features": {
+        "relation": "media-asset-management",
+        "vectorizer": "hashed-lexical-schema-ngram-v2"
+      },
+      "source": "artcraft_delete_media_file",
+      "target": "artcraft_upload_video",
+      "weight": 0.84
+    },
+    {
+      "features": {
+        "relation": "weight-lifecycle",
+        "vectorizer": "hashed-lexical-schema-ngram-v2"
+      },
+      "source": "artcraft_delete_weight",
+      "target": "artcraft_get_weight",
+      "weight": 0.9
+    },
+    {
+      "features": {
+        "relation": "weight-lifecycle",
+        "vectorizer": "hashed-lexical-schema-ngram-v2"
+      },
+      "source": "artcraft_delete_weight",
+      "target": "artcraft_list_weights",
+      "weight": 0.9
+    },
+    {
+      "features": {
+        "relation": "weight-lifecycle",
+        "vectorizer": "hashed-lexical-schema-ngram-v2"
+      },
+      "source": "artcraft_delete_weight",
+      "target": "artcraft_search_weights",
+      "weight": 0.9
+    },
+    {
+      "features": {
+        "relation": "media-asset-management",
+        "vectorizer": "hashed-lexical-schema-ngram-v2"
+      },
+      "source": "artcraft_download_media_file",
+      "target": "artcraft_get_media_file",
+      "weight": 0.84
+    },
+    {
+      "features": {
+        "relation": "media-asset-management",
+        "vectorizer": "hashed-lexical-schema-ngram-v2"
+      },
+      "source": "artcraft_download_media_file",
+      "target": "artcraft_list_featured_media",
+      "weight": 0.84
+    },
+    {
+      "features": {
+        "relation": "media-asset-management",
+        "vectorizer": "hashed-lexical-schema-ngram-v2"
+      },
+      "source": "artcraft_download_media_file",
+      "target": "artcraft_list_folder_media_files",
+      "weight": 0.84
+    },
+    {
+      "features": {
+        "relation": "media-asset-management",
+        "vectorizer": "hashed-lexical-schema-ngram-v2"
+      },
+      "source": "artcraft_download_media_file",
+      "target": "artcraft_list_media_files",
+      "weight": 0.84
+    },
+    {
+      "features": {
+        "relation": "media-asset-management",
+        "vectorizer": "hashed-lexical-schema-ngram-v2"
+      },
+      "source": "artcraft_download_media_file",
+      "target": "artcraft_list_media_files_without_folder",
+      "weight": 0.84
+    },
+    {
+      "features": {
+        "relation": "media-asset-management",
+        "vectorizer": "hashed-lexical-schema-ngram-v2"
+      },
+      "source": "artcraft_download_media_file",
+      "target": "artcraft_list_tags",
+      "weight": 0.84
+    },
+    {
+      "features": {
+        "relation": "media-asset-management",
+        "vectorizer": "hashed-lexical-schema-ngram-v2"
+      },
+      "source": "artcraft_download_media_file",
+      "target": "artcraft_move_media_to_folder",
+      "weight": 0.84
+    },
+    {
+      "features": {
+        "relation": "media-asset-management",
+        "vectorizer": "hashed-lexical-schema-ngram-v2"
+      },
+      "source": "artcraft_download_media_file",
+      "target": "artcraft_rate_media",
+      "weight": 0.84
+    },
+    {
+      "features": {
+        "relation": "media-asset-management",
+        "vectorizer": "hashed-lexical-schema-ngram-v2"
+      },
+      "source": "artcraft_download_media_file",
+      "target": "artcraft_remove_media_from_folder",
+      "weight": 0.84
+    },
+    {
+      "features": {
+        "relation": "media-asset-management",
+        "vectorizer": "hashed-lexical-schema-ngram-v2"
+      },
+      "source": "artcraft_download_media_file",
+      "target": "artcraft_rename_media_file",
+      "weight": 0.84
+    },
+    {
+      "features": {
+        "relation": "media-asset-management",
+        "vectorizer": "hashed-lexical-schema-ngram-v2"
+      },
+      "source": "artcraft_download_media_file",
+      "target": "artcraft_search_featured_media",
+      "weight": 0.84
+    },
+    {
+      "features": {
+        "relation": "media-asset-management",
+        "vectorizer": "hashed-lexical-schema-ngram-v2"
+      },
+      "source": "artcraft_download_media_file",
+      "target": "artcraft_search_media",
+      "weight": 0.84
+    },
+    {
+      "features": {
+        "relation": "media-asset-management",
+        "vectorizer": "hashed-lexical-schema-ngram-v2"
+      },
+      "source": "artcraft_download_media_file",
+      "target": "artcraft_set_media_visibility",
+      "weight": 0.84
+    },
+    {
+      "features": {
+        "relation": "media-asset-management",
+        "vectorizer": "hashed-lexical-schema-ngram-v2"
+      },
+      "source": "artcraft_download_media_file",
+      "target": "artcraft_set_tags",
+      "weight": 0.84
+    },
+    {
+      "features": {
+        "relation": "media-asset-management",
+        "vectorizer": "hashed-lexical-schema-ngram-v2"
+      },
+      "source": "artcraft_download_media_file",
+      "target": "artcraft_upload_audio",
+      "weight": 0.84
+    },
+    {
+      "features": {
+        "relation": "media-asset-management",
+        "vectorizer": "hashed-lexical-schema-ngram-v2"
+      },
+      "source": "artcraft_download_media_file",
+      "target": "artcraft_upload_image",
+      "weight": 0.84
+    },
+    {
+      "features": {
+        "relation": "media-asset-management",
+        "vectorizer": "hashed-lexical-schema-ngram-v2"
+      },
+      "source": "artcraft_download_media_file",
+      "target": "artcraft_upload_video",
+      "weight": 0.84
+    },
+    {
+      "features": {
+        "relation": "image-edit-family",
+        "vectorizer": "hashed-lexical-schema-ngram-v2"
+      },
+      "source": "artcraft_edit_image",
+      "target": "artcraft_edit_image_angle",
+      "weight": 0.84
+    },
+    {
+      "features": {
+        "relation": "image-output-to-edit",
+        "vectorizer": "hashed-lexical-schema-ngram-v2"
+      },
+      "source": "artcraft_edit_image",
+      "target": "artcraft_generate_image",
+      "weight": 0.86
+    },
+    {
+      "features": {
+        "relation": "async-job-followup",
+        "vectorizer": "hashed-lexical-schema-ngram-v2"
+      },
+      "source": "artcraft_edit_image",
+      "target": "artcraft_get_job_status",
+      "weight": 0.84
+    },
+    {
+      "features": {
+        "relation": "image-edit-family",
+        "vectorizer": "hashed-lexical-schema-ngram-v2"
+      },
+      "source": "artcraft_edit_image",
+      "target": "artcraft_inpaint_image",
+      "weight": 0.84
+    },
+    {
+      "features": {
+        "relation": "model-selection",
+        "vectorizer": "hashed-lexical-schema-ngram-v2"
+      },
+      "source": "artcraft_edit_image",
+      "target": "artcraft_list_image_models",
+      "weight": 0.84
+    },
+    {
+      "features": {
+        "relation": "async-job-followup",
+        "vectorizer": "hashed-lexical-schema-ngram-v2"
+      },
+      "source": "artcraft_edit_image",
+      "target": "artcraft_list_jobs",
+      "weight": 0.84
+    },
+    {
+      "features": {
+        "relation": "image-edit-family",
+        "vectorizer": "hashed-lexical-schema-ngram-v2"
+      },
+      "source": "artcraft_edit_image",
+      "target": "artcraft_remove_background",
+      "weight": 0.84
+    },
+    {
+      "features": {
+        "relation": "async-job-followup",
+        "vectorizer": "hashed-lexical-schema-ngram-v2"
+      },
+      "source": "artcraft_edit_image",
+      "target": "artcraft_terminate_job",
+      "weight": 0.84
+    },
+    {
+      "features": {
+        "relation": "image-output-to-edit",
+        "vectorizer": "hashed-lexical-schema-ngram-v2"
+      },
+      "source": "artcraft_edit_image",
+      "target": "artcraft_upload_image",
+      "weight": 0.89
+    },
+    {
+      "features": {
+        "relation": "image-output-to-edit",
+        "vectorizer": "hashed-lexical-schema-ngram-v2"
+      },
+      "source": "artcraft_edit_image_angle",
+      "target": "artcraft_generate_image",
+      "weight": 0.86
+    },
+    {
+      "features": {
+        "relation": "async-job-followup",
+        "vectorizer": "hashed-lexical-schema-ngram-v2"
+      },
+      "source": "artcraft_edit_image_angle",
+      "target": "artcraft_get_job_status",
+      "weight": 0.84
+    },
+    {
+      "features": {
+        "relation": "image-edit-family",
+        "vectorizer": "hashed-lexical-schema-ngram-v2"
+      },
+      "source": "artcraft_edit_image_angle",
+      "target": "artcraft_inpaint_image",
+      "weight": 0.84
+    },
+    {
+      "features": {
+        "relation": "model-selection",
+        "vectorizer": "hashed-lexical-schema-ngram-v2"
+      },
+      "source": "artcraft_edit_image_angle",
+      "target": "artcraft_list_image_models",
+      "weight": 0.84
+    },
+    {
+      "features": {
+        "relation": "async-job-followup",
+        "vectorizer": "hashed-lexical-schema-ngram-v2"
+      },
+      "source": "artcraft_edit_image_angle",
+      "target": "artcraft_list_jobs",
+      "weight": 0.84
+    },
+    {
+      "features": {
+        "relation": "image-edit-family",
+        "vectorizer": "hashed-lexical-schema-ngram-v2"
+      },
+      "source": "artcraft_edit_image_angle",
+      "target": "artcraft_remove_background",
+      "weight": 0.84
+    },
+    {
+      "features": {
+        "relation": "async-job-followup",
+        "vectorizer": "hashed-lexical-schema-ngram-v2"
+      },
+      "source": "artcraft_edit_image_angle",
+      "target": "artcraft_terminate_job",
+      "weight": 0.84
+    },
+    {
+      "features": {
+        "relation": "image-output-to-edit",
+        "vectorizer": "hashed-lexical-schema-ngram-v2"
+      },
+      "source": "artcraft_edit_image_angle",
+      "target": "artcraft_upload_image",
+      "weight": 0.89
+    },
+    {
+      "features": {
+        "relation": "video-source-edit-pipeline",
+        "vectorizer": "hashed-lexical-schema-ngram-v2"
+      },
+      "source": "artcraft_edit_video",
+      "target": "artcraft_generate_video",
+      "weight": 0.88
+    },
+    {
+      "features": {
+        "relation": "async-job-followup",
+        "vectorizer": "hashed-lexical-schema-ngram-v2"
+      },
+      "source": "artcraft_edit_video",
+      "target": "artcraft_get_job_status",
+      "weight": 0.84
+    },
+    {
+      "features": {
+        "relation": "async-job-followup",
+        "vectorizer": "hashed-lexical-schema-ngram-v2"
+      },
+      "source": "artcraft_edit_video",
+      "target": "artcraft_list_jobs",
+      "weight": 0.84
+    },
+    {
+      "features": {
+        "relation": "model-selection",
+        "vectorizer": "hashed-lexical-schema-ngram-v2"
+      },
+      "source": "artcraft_edit_video",
+      "target": "artcraft_list_video_models",
+      "weight": 0.84
+    },
+    {
+      "features": {
+        "relation": "async-job-followup",
+        "vectorizer": "hashed-lexical-schema-ngram-v2"
+      },
+      "source": "artcraft_edit_video",
+      "target": "artcraft_terminate_job",
+      "weight": 0.84
+    },
+    {
+      "features": {
+        "relation": "video-source-edit-pipeline",
+        "vectorizer": "hashed-lexical-schema-ngram-v2"
+      },
+      "source": "artcraft_edit_video",
+      "target": "artcraft_upload_video",
+      "weight": 0.88
+    },
+    {
+      "features": {
+        "relation": "cost-preflight",
+        "vectorizer": "hashed-lexical-schema-ngram-v2"
+      },
+      "source": "artcraft_estimate_cost",
+      "target": "artcraft_generate_3d_object",
+      "weight": 0.9
+    },
+    {
+      "features": {
+        "relation": "cost-preflight",
+        "vectorizer": "hashed-lexical-schema-ngram-v2"
+      },
+      "source": "artcraft_estimate_cost",
+      "target": "artcraft_generate_audio",
+      "weight": 0.9
+    },
+    {
+      "features": {
+        "relation": "cost-preflight",
+        "vectorizer": "hashed-lexical-schema-ngram-v2"
+      },
+      "source": "artcraft_estimate_cost",
+      "target": "artcraft_generate_image",
+      "weight": 0.9
+    },
+    {
+      "features": {
+        "relation": "cost-preflight",
+        "vectorizer": "hashed-lexical-schema-ngram-v2"
+      },
+      "source": "artcraft_estimate_cost",
+      "target": "artcraft_generate_splat",
+      "weight": 0.9
+    },
+    {
+      "features": {
+        "relation": "cost-preflight",
+        "vectorizer": "hashed-lexical-schema-ngram-v2"
+      },
+      "source": "artcraft_estimate_cost",
+      "target": "artcraft_generate_video",
+      "weight": 0.9
+    },
+    {
+      "features": {
+        "relation": "credit-budget-preflight",
+        "vectorizer": "hashed-lexical-schema-ngram-v2"
+      },
+      "source": "artcraft_estimate_cost",
+      "target": "artcraft_get_credits",
+      "weight": 0.86
+    },
+    {
+      "features": {
+        "relation": "splat-cost-preflight",
+        "vectorizer": "hashed-lexical-schema-ngram-v2"
+      },
+      "source": "artcraft_estimate_splat_cost",
+      "target": "artcraft_generate_splat",
+      "weight": 0.95
+    },
+    {
+      "features": {
+        "relation": "credit-budget-preflight",
+        "vectorizer": "hashed-lexical-schema-ngram-v2"
+      },
+      "source": "artcraft_estimate_splat_cost",
+      "target": "artcraft_get_credits",
+      "weight": 0.84
+    },
+    {
+      "features": {
+        "relation": "async-job-followup",
+        "vectorizer": "hashed-lexical-schema-ngram-v2"
+      },
+      "source": "artcraft_generate_3d_object",
+      "target": "artcraft_get_job_status",
+      "weight": 0.84
+    },
+    {
+      "features": {
+        "relation": "async-job-followup",
+        "vectorizer": "hashed-lexical-schema-ngram-v2"
+      },
+      "source": "artcraft_generate_3d_object",
+      "target": "artcraft_list_jobs",
+      "weight": 0.84
+    },
+    {
+      "features": {
+        "relation": "async-job-followup",
+        "vectorizer": "hashed-lexical-schema-ngram-v2"
+      },
+      "source": "artcraft_generate_3d_object",
+      "target": "artcraft_terminate_job",
+      "weight": 0.84
+    },
+    {
+      "features": {
+        "relation": "async-job-followup",
+        "vectorizer": "hashed-lexical-schema-ngram-v2"
+      },
+      "source": "artcraft_generate_audio",
+      "target": "artcraft_get_job_status",
+      "weight": 0.84
+    },
+    {
+      "features": {
+        "relation": "async-job-followup",
+        "vectorizer": "hashed-lexical-schema-ngram-v2"
+      },
+      "source": "artcraft_generate_audio",
+      "target": "artcraft_list_jobs",
+      "weight": 0.84
+    },
+    {
+      "features": {
+        "relation": "async-job-followup",
+        "vectorizer": "hashed-lexical-schema-ngram-v2"
+      },
+      "source": "artcraft_generate_audio",
+      "target": "artcraft_terminate_job",
+      "weight": 0.84
+    },
+    {
+      "features": {
+        "relation": "image-to-splat-reference",
+        "vectorizer": "hashed-lexical-schema-ngram-v2"
+      },
+      "source": "artcraft_generate_image",
+      "target": "artcraft_generate_splat",
+      "weight": 0.85
+    },
+    {
+      "features": {
+        "relation": "image-to-video-start-frame",
+        "vectorizer": "hashed-lexical-schema-ngram-v2"
+      },
+      "source": "artcraft_generate_image",
+      "target": "artcraft_generate_video",
+      "weight": 0.85
+    },
+    {
+      "features": {
+        "relation": "async-job-followup",
+        "vectorizer": "hashed-lexical-schema-ngram-v2"
+      },
+      "source": "artcraft_generate_image",
+      "target": "artcraft_get_job_status",
+      "weight": 0.84
+    },
+    {
+      "features": {
+        "relation": "weight-selection",
+        "vectorizer": "hashed-lexical-schema-ngram-v2"
+      },
+      "source": "artcraft_generate_image",
+      "target": "artcraft_get_weight",
+      "weight": 0.84
+    },
+    {
+      "features": {
+        "relation": "image-output-to-edit",
+        "vectorizer": "hashed-lexical-schema-ngram-v2"
+      },
+      "source": "artcraft_generate_image",
+      "target": "artcraft_inpaint_image",
+      "weight": 0.86
+    },
+    {
+      "features": {
+        "relation": "model-selection",
+        "vectorizer": "hashed-lexical-schema-ngram-v2"
+      },
+      "source": "artcraft_generate_image",
+      "target": "artcraft_list_image_models",
+      "weight": 0.84
+    },
+    {
+      "features": {
+        "relation": "async-job-followup",
+        "vectorizer": "hashed-lexical-schema-ngram-v2"
+      },
+      "source": "artcraft_generate_image",
+      "target": "artcraft_list_jobs",
+      "weight": 0.84
+    },
+    {
+      "features": {
+        "relation": "weight-selection",
+        "vectorizer": "hashed-lexical-schema-ngram-v2"
+      },
+      "source": "artcraft_generate_image",
+      "target": "artcraft_list_weights",
+      "weight": 0.84
+    },
+    {
+      "features": {
+        "relation": "image-output-to-edit",
+        "vectorizer": "hashed-lexical-schema-ngram-v2"
+      },
+      "source": "artcraft_generate_image",
+      "target": "artcraft_remove_background",
+      "weight": 0.86
+    },
+    {
+      "features": {
+        "relation": "weight-selection",
+        "vectorizer": "hashed-lexical-schema-ngram-v2"
+      },
+      "source": "artcraft_generate_image",
+      "target": "artcraft_search_weights",
+      "weight": 0.84
+    },
+    {
+      "features": {
+        "relation": "async-job-followup",
+        "vectorizer": "hashed-lexical-schema-ngram-v2"
+      },
+      "source": "artcraft_generate_image",
+      "target": "artcraft_terminate_job",
+      "weight": 0.84
+    },
+    {
+      "features": {
+        "relation": "image-source-alternatives",
+        "vectorizer": "hashed-lexical-schema-ngram-v2"
+      },
+      "source": "artcraft_generate_image",
+      "target": "artcraft_upload_image",
+      "weight": 0.84
+    },
+    {
+      "features": {
+        "relation": "async-job-followup",
+        "vectorizer": "hashed-lexical-schema-ngram-v2"
+      },
+      "source": "artcraft_generate_splat",
+      "target": "artcraft_get_job_status",
+      "weight": 0.84
+    },
+    {
+      "features": {
+        "relation": "async-job-followup",
+        "vectorizer": "hashed-lexical-schema-ngram-v2"
+      },
+      "source": "artcraft_generate_splat",
+      "target": "artcraft_list_jobs",
+      "weight": 0.84
+    },
+    {
+      "features": {
+        "relation": "async-job-followup",
+        "vectorizer": "hashed-lexical-schema-ngram-v2"
+      },
+      "source": "artcraft_generate_splat",
+      "target": "artcraft_terminate_job",
+      "weight": 0.84
+    },
+    {
+      "features": {
+        "relation": "image-to-splat-reference",
+        "vectorizer": "hashed-lexical-schema-ngram-v2"
+      },
+      "source": "artcraft_generate_splat",
+      "target": "artcraft_upload_image",
+      "weight": 0.85
+    },
+    {
+      "features": {
+        "relation": "async-job-followup",
+        "vectorizer": "hashed-lexical-schema-ngram-v2"
+      },
+      "source": "artcraft_generate_video",
+      "target": "artcraft_get_job_status",
+      "weight": 0.84
+    },
+    {
+      "features": {
+        "relation": "async-job-followup",
+        "vectorizer": "hashed-lexical-schema-ngram-v2"
+      },
+      "source": "artcraft_generate_video",
+      "target": "artcraft_list_jobs",
+      "weight": 0.84
+    },
+    {
+      "features": {
+        "relation": "model-selection",
+        "vectorizer": "hashed-lexical-schema-ngram-v2"
+      },
+      "source": "artcraft_generate_video",
+      "target": "artcraft_list_video_models",
+      "weight": 0.84
+    },
+    {
+      "features": {
+        "relation": "async-job-followup",
+        "vectorizer": "hashed-lexical-schema-ngram-v2"
+      },
+      "source": "artcraft_generate_video",
+      "target": "artcraft_terminate_job",
+      "weight": 0.84
+    },
+    {
+      "features": {
+        "relation": "image-to-video-start-frame",
+        "vectorizer": "hashed-lexical-schema-ngram-v2"
+      },
+      "source": "artcraft_generate_video",
+      "target": "artcraft_upload_image",
+      "weight": 0.85
+    },
+    {
+      "features": {
+        "relation": "video-source-edit-pipeline",
+        "vectorizer": "hashed-lexical-schema-ngram-v2"
+      },
+      "source": "artcraft_generate_video",
+      "target": "artcraft_upload_video",
+      "weight": 0.88
+    },
+    {
+      "features": {
+        "relation": "api-key-credential-lifecycle",
+        "vectorizer": "hashed-lexical-schema-ngram-v2"
+      },
+      "source": "artcraft_get_api_key",
+      "target": "artcraft_list_api_keys",
+      "weight": 0.92
+    },
+    {
+      "features": {
+        "relation": "api-key-credential-lifecycle",
         "vectorizer": "hashed-lexical-schema-ngram-v2"
       },
       "source": "artcraft_get_api_key",
       "target": "artcraft_update_api_key",
-      "weight": 0.827031
+      "weight": 0.92
     },
     {
       "features": {
+        "relation": "billing-subscription-lifecycle",
+        "vectorizer": "hashed-lexical-schema-ngram-v2"
+      },
+      "source": "artcraft_get_billing_cancel_plan_url",
+      "target": "artcraft_get_billing_portal_url",
+      "weight": 0.88
+    },
+    {
+      "features": {
+        "relation": "billing-subscription-lifecycle",
+        "vectorizer": "hashed-lexical-schema-ngram-v2"
+      },
+      "source": "artcraft_get_billing_cancel_plan_url",
+      "target": "artcraft_get_billing_switch_plan_url",
+      "weight": 0.88
+    },
+    {
+      "features": {
+        "relation": "billing-subscription-lifecycle",
+        "vectorizer": "hashed-lexical-schema-ngram-v2"
+      },
+      "source": "artcraft_get_billing_cancel_plan_url",
+      "target": "artcraft_get_billing_update_payment_method_url",
+      "weight": 0.88
+    },
+    {
+      "features": {
+        "relation": "billing-subscription-lifecycle",
+        "vectorizer": "hashed-lexical-schema-ngram-v2"
+      },
+      "source": "artcraft_get_billing_cancel_plan_url",
+      "target": "artcraft_get_subscription",
+      "weight": 0.88
+    },
+    {
+      "features": {
+        "relation": "billing-subscription-lifecycle",
+        "vectorizer": "hashed-lexical-schema-ngram-v2"
+      },
+      "source": "artcraft_get_billing_cancel_plan_url",
+      "target": "artcraft_set_unsubscribe_reason",
+      "weight": 0.88
+    },
+    {
+      "features": {
+        "relation": "billing-subscription-lifecycle",
+        "vectorizer": "hashed-lexical-schema-ngram-v2"
+      },
+      "source": "artcraft_get_billing_portal_url",
+      "target": "artcraft_get_billing_switch_plan_url",
+      "weight": 0.88
+    },
+    {
+      "features": {
+        "relation": "billing-subscription-lifecycle",
+        "vectorizer": "hashed-lexical-schema-ngram-v2"
+      },
+      "source": "artcraft_get_billing_portal_url",
+      "target": "artcraft_get_billing_update_payment_method_url",
+      "weight": 0.88
+    },
+    {
+      "features": {
+        "relation": "billing-subscription-lifecycle",
+        "vectorizer": "hashed-lexical-schema-ngram-v2"
+      },
+      "source": "artcraft_get_billing_portal_url",
+      "target": "artcraft_get_subscription",
+      "weight": 0.88
+    },
+    {
+      "features": {
+        "relation": "billing-subscription-lifecycle",
+        "vectorizer": "hashed-lexical-schema-ngram-v2"
+      },
+      "source": "artcraft_get_billing_portal_url",
+      "target": "artcraft_set_unsubscribe_reason",
+      "weight": 0.88
+    },
+    {
+      "features": {
+        "relation": "billing-subscription-lifecycle",
+        "vectorizer": "hashed-lexical-schema-ngram-v2"
+      },
+      "source": "artcraft_get_billing_switch_plan_url",
+      "target": "artcraft_get_billing_update_payment_method_url",
+      "weight": 0.88
+    },
+    {
+      "features": {
+        "relation": "billing-subscription-lifecycle",
+        "vectorizer": "hashed-lexical-schema-ngram-v2"
+      },
+      "source": "artcraft_get_billing_switch_plan_url",
+      "target": "artcraft_get_subscription",
+      "weight": 0.88
+    },
+    {
+      "features": {
+        "relation": "billing-subscription-lifecycle",
+        "vectorizer": "hashed-lexical-schema-ngram-v2"
+      },
+      "source": "artcraft_get_billing_switch_plan_url",
+      "target": "artcraft_set_unsubscribe_reason",
+      "weight": 0.88
+    },
+    {
+      "features": {
+        "relation": "billing-subscription-lifecycle",
+        "vectorizer": "hashed-lexical-schema-ngram-v2"
+      },
+      "source": "artcraft_get_billing_update_payment_method_url",
+      "target": "artcraft_get_subscription",
+      "weight": 0.88
+    },
+    {
+      "features": {
+        "relation": "billing-subscription-lifecycle",
+        "vectorizer": "hashed-lexical-schema-ngram-v2"
+      },
+      "source": "artcraft_get_billing_update_payment_method_url",
+      "target": "artcraft_set_unsubscribe_reason",
+      "weight": 0.88
+    },
+    {
+      "features": {
+        "relation": "character-lifecycle",
+        "vectorizer": "hashed-lexical-schema-ngram-v2"
+      },
+      "source": "artcraft_get_character",
+      "target": "artcraft_list_characters",
+      "weight": 0.9
+    },
+    {
+      "features": {
+        "relation": "folder-organization",
+        "vectorizer": "hashed-lexical-schema-ngram-v2"
+      },
+      "source": "artcraft_get_folder",
+      "target": "artcraft_list_folder_media_files",
+      "weight": 0.86
+    },
+    {
+      "features": {
+        "relation": "folder-organization",
+        "vectorizer": "hashed-lexical-schema-ngram-v2"
+      },
+      "source": "artcraft_get_folder",
+      "target": "artcraft_list_folders",
+      "weight": 0.86
+    },
+    {
+      "features": {
+        "relation": "folder-organization",
+        "vectorizer": "hashed-lexical-schema-ngram-v2"
+      },
+      "source": "artcraft_get_folder",
+      "target": "artcraft_list_media_files_without_folder",
+      "weight": 0.86
+    },
+    {
+      "features": {
+        "relation": "folder-organization",
+        "vectorizer": "hashed-lexical-schema-ngram-v2"
+      },
+      "source": "artcraft_get_folder",
+      "target": "artcraft_list_subfolders",
+      "weight": 0.86
+    },
+    {
+      "features": {
+        "relation": "folder-organization",
+        "vectorizer": "hashed-lexical-schema-ngram-v2"
+      },
+      "source": "artcraft_get_folder",
+      "target": "artcraft_move_media_to_folder",
+      "weight": 0.86
+    },
+    {
+      "features": {
+        "relation": "folder-organization",
+        "vectorizer": "hashed-lexical-schema-ngram-v2"
+      },
+      "source": "artcraft_get_folder",
+      "target": "artcraft_remove_media_from_folder",
+      "weight": 0.86
+    },
+    {
+      "features": {
+        "relation": "folder-organization",
+        "vectorizer": "hashed-lexical-schema-ngram-v2"
+      },
+      "source": "artcraft_get_folder",
+      "target": "artcraft_remove_subfolders",
+      "weight": 0.86
+    },
+    {
+      "features": {
+        "relation": "folder-organization",
+        "vectorizer": "hashed-lexical-schema-ngram-v2"
+      },
+      "source": "artcraft_get_folder",
+      "target": "artcraft_rename_folder",
+      "weight": 0.86
+    },
+    {
+      "features": {
+        "relation": "folder-organization",
+        "vectorizer": "hashed-lexical-schema-ngram-v2"
+      },
+      "source": "artcraft_get_folder",
+      "target": "artcraft_set_folder_color",
+      "weight": 0.86
+    },
+    {
+      "features": {
+        "relation": "folder-organization",
+        "vectorizer": "hashed-lexical-schema-ngram-v2"
+      },
+      "source": "artcraft_get_folder",
+      "target": "artcraft_set_folder_cover_image",
+      "weight": 0.86
+    },
+    {
+      "features": {
+        "relation": "folder-organization",
+        "vectorizer": "hashed-lexical-schema-ngram-v2"
+      },
+      "source": "artcraft_get_folder",
+      "target": "artcraft_set_folder_star",
+      "weight": 0.86
+    },
+    {
+      "features": {
+        "relation": "async-job-followup",
+        "vectorizer": "hashed-lexical-schema-ngram-v2"
+      },
+      "source": "artcraft_get_job_status",
+      "target": "artcraft_inpaint_image",
+      "weight": 0.84
+    },
+    {
+      "features": {
+        "relation": "job-control-lifecycle",
+        "vectorizer": "hashed-lexical-schema-ngram-v2"
+      },
+      "source": "artcraft_get_job_status",
+      "target": "artcraft_list_jobs",
+      "weight": 0.95
+    },
+    {
+      "features": {
+        "relation": "async-job-followup",
+        "vectorizer": "hashed-lexical-schema-ngram-v2"
+      },
+      "source": "artcraft_get_job_status",
+      "target": "artcraft_remove_background",
+      "weight": 0.84
+    },
+    {
+      "features": {
+        "relation": "job-control-lifecycle",
+        "vectorizer": "hashed-lexical-schema-ngram-v2"
+      },
+      "source": "artcraft_get_job_status",
+      "target": "artcraft_terminate_job",
+      "weight": 0.95
+    },
+    {
+      "features": {
+        "relation": "media-asset-management",
+        "vectorizer": "hashed-lexical-schema-ngram-v2"
+      },
+      "source": "artcraft_get_media_file",
+      "target": "artcraft_list_featured_media",
+      "weight": 0.84
+    },
+    {
+      "features": {
+        "relation": "media-asset-management",
+        "vectorizer": "hashed-lexical-schema-ngram-v2"
+      },
+      "source": "artcraft_get_media_file",
+      "target": "artcraft_list_folder_media_files",
+      "weight": 0.84
+    },
+    {
+      "features": {
+        "relation": "media-asset-management",
+        "vectorizer": "hashed-lexical-schema-ngram-v2"
+      },
+      "source": "artcraft_get_media_file",
+      "target": "artcraft_list_media_files",
+      "weight": 0.84
+    },
+    {
+      "features": {
+        "relation": "media-asset-management",
+        "vectorizer": "hashed-lexical-schema-ngram-v2"
+      },
+      "source": "artcraft_get_media_file",
+      "target": "artcraft_list_media_files_without_folder",
+      "weight": 0.84
+    },
+    {
+      "features": {
+        "relation": "media-asset-management",
+        "vectorizer": "hashed-lexical-schema-ngram-v2"
+      },
+      "source": "artcraft_get_media_file",
+      "target": "artcraft_list_tags",
+      "weight": 0.84
+    },
+    {
+      "features": {
+        "relation": "media-asset-management",
+        "vectorizer": "hashed-lexical-schema-ngram-v2"
+      },
+      "source": "artcraft_get_media_file",
+      "target": "artcraft_move_media_to_folder",
+      "weight": 0.84
+    },
+    {
+      "features": {
+        "relation": "media-asset-management",
+        "vectorizer": "hashed-lexical-schema-ngram-v2"
+      },
+      "source": "artcraft_get_media_file",
+      "target": "artcraft_rate_media",
+      "weight": 0.84
+    },
+    {
+      "features": {
+        "relation": "media-asset-management",
+        "vectorizer": "hashed-lexical-schema-ngram-v2"
+      },
+      "source": "artcraft_get_media_file",
+      "target": "artcraft_remove_media_from_folder",
+      "weight": 0.84
+    },
+    {
+      "features": {
+        "relation": "media-asset-management",
+        "vectorizer": "hashed-lexical-schema-ngram-v2"
+      },
+      "source": "artcraft_get_media_file",
+      "target": "artcraft_rename_media_file",
+      "weight": 0.84
+    },
+    {
+      "features": {
+        "relation": "media-asset-management",
+        "vectorizer": "hashed-lexical-schema-ngram-v2"
+      },
+      "source": "artcraft_get_media_file",
+      "target": "artcraft_search_featured_media",
+      "weight": 0.84
+    },
+    {
+      "features": {
+        "relation": "media-asset-management",
+        "vectorizer": "hashed-lexical-schema-ngram-v2"
+      },
+      "source": "artcraft_get_media_file",
+      "target": "artcraft_search_media",
+      "weight": 0.84
+    },
+    {
+      "features": {
+        "relation": "media-asset-management",
+        "vectorizer": "hashed-lexical-schema-ngram-v2"
+      },
+      "source": "artcraft_get_media_file",
+      "target": "artcraft_set_media_visibility",
+      "weight": 0.84
+    },
+    {
+      "features": {
+        "relation": "media-asset-management",
+        "vectorizer": "hashed-lexical-schema-ngram-v2"
+      },
+      "source": "artcraft_get_media_file",
+      "target": "artcraft_set_tags",
+      "weight": 0.84
+    },
+    {
+      "features": {
+        "relation": "media-asset-management",
+        "vectorizer": "hashed-lexical-schema-ngram-v2"
+      },
+      "source": "artcraft_get_media_file",
+      "target": "artcraft_upload_audio",
+      "weight": 0.84
+    },
+    {
+      "features": {
+        "relation": "media-asset-management",
+        "vectorizer": "hashed-lexical-schema-ngram-v2"
+      },
+      "source": "artcraft_get_media_file",
+      "target": "artcraft_upload_image",
+      "weight": 0.84
+    },
+    {
+      "features": {
+        "relation": "media-asset-management",
+        "vectorizer": "hashed-lexical-schema-ngram-v2"
+      },
+      "source": "artcraft_get_media_file",
+      "target": "artcraft_upload_video",
+      "weight": 0.84
+    },
+    {
+      "features": {
+        "relation": "billing-subscription-lifecycle",
+        "vectorizer": "hashed-lexical-schema-ngram-v2"
+      },
+      "source": "artcraft_get_subscription",
+      "target": "artcraft_set_unsubscribe_reason",
+      "weight": 0.88
+    },
+    {
+      "features": {
+        "relation": "weight-lifecycle",
+        "vectorizer": "hashed-lexical-schema-ngram-v2"
+      },
+      "source": "artcraft_get_weight",
+      "target": "artcraft_list_weights",
+      "weight": 0.9
+    },
+    {
+      "features": {
+        "relation": "weight-lifecycle",
+        "vectorizer": "hashed-lexical-schema-ngram-v2"
+      },
+      "source": "artcraft_get_weight",
+      "target": "artcraft_search_weights",
+      "weight": 0.9
+    },
+    {
+      "features": {
+        "relation": "model-selection",
+        "vectorizer": "hashed-lexical-schema-ngram-v2"
+      },
+      "source": "artcraft_inpaint_image",
+      "target": "artcraft_list_image_models",
+      "weight": 0.84
+    },
+    {
+      "features": {
+        "relation": "async-job-followup",
+        "vectorizer": "hashed-lexical-schema-ngram-v2"
+      },
+      "source": "artcraft_inpaint_image",
+      "target": "artcraft_list_jobs",
+      "weight": 0.84
+    },
+    {
+      "features": {
+        "relation": "image-edit-family",
+        "vectorizer": "hashed-lexical-schema-ngram-v2"
+      },
+      "source": "artcraft_inpaint_image",
+      "target": "artcraft_remove_background",
+      "weight": 0.84
+    },
+    {
+      "features": {
+        "relation": "async-job-followup",
+        "vectorizer": "hashed-lexical-schema-ngram-v2"
+      },
+      "source": "artcraft_inpaint_image",
+      "target": "artcraft_terminate_job",
+      "weight": 0.84
+    },
+    {
+      "features": {
+        "relation": "image-output-to-edit",
+        "vectorizer": "hashed-lexical-schema-ngram-v2"
+      },
+      "source": "artcraft_inpaint_image",
+      "target": "artcraft_upload_image",
+      "weight": 0.89
+    },
+    {
+      "features": {
+        "relation": "featured-media-discovery",
+        "vectorizer": "hashed-lexical-schema-ngram-v2"
+      },
+      "source": "artcraft_is_featured_item",
+      "target": "artcraft_list_featured_media",
+      "weight": 0.9
+    },
+    {
+      "features": {
+        "relation": "featured-media-discovery",
+        "vectorizer": "hashed-lexical-schema-ngram-v2"
+      },
+      "source": "artcraft_is_featured_item",
+      "target": "artcraft_search_featured_media",
+      "weight": 0.9
+    },
+    {
+      "features": {
+        "relation": "api-key-credential-lifecycle",
+        "vectorizer": "hashed-lexical-schema-ngram-v2"
+      },
+      "source": "artcraft_list_api_keys",
+      "target": "artcraft_update_api_key",
+      "weight": 0.92
+    },
+    {
+      "features": {
+        "relation": "beta-key-lifecycle",
+        "vectorizer": "hashed-lexical-schema-ngram-v2"
+      },
+      "source": "artcraft_list_beta_keys",
+      "target": "artcraft_redeem_beta_key",
+      "weight": 0.9
+    },
+    {
+      "features": {
+        "relation": "media-asset-management",
+        "vectorizer": "hashed-lexical-schema-ngram-v2"
+      },
+      "source": "artcraft_list_featured_media",
+      "target": "artcraft_list_folder_media_files",
+      "weight": 0.84
+    },
+    {
+      "features": {
+        "relation": "media-asset-management",
+        "vectorizer": "hashed-lexical-schema-ngram-v2"
+      },
+      "source": "artcraft_list_featured_media",
+      "target": "artcraft_list_media_files",
+      "weight": 0.84
+    },
+    {
+      "features": {
+        "relation": "media-asset-management",
+        "vectorizer": "hashed-lexical-schema-ngram-v2"
+      },
+      "source": "artcraft_list_featured_media",
+      "target": "artcraft_list_media_files_without_folder",
+      "weight": 0.84
+    },
+    {
+      "features": {
+        "relation": "media-asset-management",
+        "vectorizer": "hashed-lexical-schema-ngram-v2"
+      },
+      "source": "artcraft_list_featured_media",
+      "target": "artcraft_list_tags",
+      "weight": 0.84
+    },
+    {
+      "features": {
+        "relation": "media-asset-management",
+        "vectorizer": "hashed-lexical-schema-ngram-v2"
+      },
+      "source": "artcraft_list_featured_media",
+      "target": "artcraft_move_media_to_folder",
+      "weight": 0.84
+    },
+    {
+      "features": {
+        "relation": "media-asset-management",
+        "vectorizer": "hashed-lexical-schema-ngram-v2"
+      },
+      "source": "artcraft_list_featured_media",
+      "target": "artcraft_rate_media",
+      "weight": 0.84
+    },
+    {
+      "features": {
+        "relation": "media-asset-management",
+        "vectorizer": "hashed-lexical-schema-ngram-v2"
+      },
+      "source": "artcraft_list_featured_media",
+      "target": "artcraft_remove_media_from_folder",
+      "weight": 0.84
+    },
+    {
+      "features": {
+        "relation": "media-asset-management",
+        "vectorizer": "hashed-lexical-schema-ngram-v2"
+      },
+      "source": "artcraft_list_featured_media",
+      "target": "artcraft_rename_media_file",
+      "weight": 0.84
+    },
+    {
+      "features": {
+        "relation": "featured-media-discovery",
+        "vectorizer": "hashed-lexical-schema-ngram-v2"
+      },
+      "source": "artcraft_list_featured_media",
+      "target": "artcraft_search_featured_media",
+      "weight": 0.9
+    },
+    {
+      "features": {
+        "relation": "media-asset-management",
+        "vectorizer": "hashed-lexical-schema-ngram-v2"
+      },
+      "source": "artcraft_list_featured_media",
+      "target": "artcraft_search_media",
+      "weight": 0.84
+    },
+    {
+      "features": {
+        "relation": "media-asset-management",
+        "vectorizer": "hashed-lexical-schema-ngram-v2"
+      },
+      "source": "artcraft_list_featured_media",
+      "target": "artcraft_set_media_visibility",
+      "weight": 0.84
+    },
+    {
+      "features": {
+        "relation": "media-asset-management",
+        "vectorizer": "hashed-lexical-schema-ngram-v2"
+      },
+      "source": "artcraft_list_featured_media",
+      "target": "artcraft_set_tags",
+      "weight": 0.84
+    },
+    {
+      "features": {
+        "relation": "media-asset-management",
+        "vectorizer": "hashed-lexical-schema-ngram-v2"
+      },
+      "source": "artcraft_list_featured_media",
+      "target": "artcraft_upload_audio",
+      "weight": 0.84
+    },
+    {
+      "features": {
+        "relation": "media-asset-management",
+        "vectorizer": "hashed-lexical-schema-ngram-v2"
+      },
+      "source": "artcraft_list_featured_media",
+      "target": "artcraft_upload_image",
+      "weight": 0.84
+    },
+    {
+      "features": {
+        "relation": "media-asset-management",
+        "vectorizer": "hashed-lexical-schema-ngram-v2"
+      },
+      "source": "artcraft_list_featured_media",
+      "target": "artcraft_upload_video",
+      "weight": 0.84
+    },
+    {
+      "features": {
+        "relation": "folder-organization",
+        "vectorizer": "hashed-lexical-schema-ngram-v2"
+      },
+      "source": "artcraft_list_folder_media_files",
+      "target": "artcraft_list_folders",
+      "weight": 0.86
+    },
+    {
+      "features": {
+        "relation": "media-asset-management",
+        "vectorizer": "hashed-lexical-schema-ngram-v2"
+      },
+      "source": "artcraft_list_folder_media_files",
+      "target": "artcraft_list_media_files",
+      "weight": 0.84
+    },
+    {
+      "features": {
+        "relation": "folder-organization",
+        "vectorizer": "hashed-lexical-schema-ngram-v2"
+      },
+      "source": "artcraft_list_folder_media_files",
+      "target": "artcraft_list_media_files_without_folder",
+      "weight": 0.86
+    },
+    {
+      "features": {
+        "relation": "folder-organization",
+        "vectorizer": "hashed-lexical-schema-ngram-v2"
+      },
+      "source": "artcraft_list_folder_media_files",
+      "target": "artcraft_list_subfolders",
+      "weight": 0.86
+    },
+    {
+      "features": {
+        "relation": "media-asset-management",
+        "vectorizer": "hashed-lexical-schema-ngram-v2"
+      },
+      "source": "artcraft_list_folder_media_files",
+      "target": "artcraft_list_tags",
+      "weight": 0.84
+    },
+    {
+      "features": {
+        "relation": "folder-organization",
+        "vectorizer": "hashed-lexical-schema-ngram-v2"
+      },
+      "source": "artcraft_list_folder_media_files",
+      "target": "artcraft_move_media_to_folder",
+      "weight": 0.86
+    },
+    {
+      "features": {
+        "relation": "media-asset-management",
+        "vectorizer": "hashed-lexical-schema-ngram-v2"
+      },
+      "source": "artcraft_list_folder_media_files",
+      "target": "artcraft_rate_media",
+      "weight": 0.84
+    },
+    {
+      "features": {
+        "relation": "folder-organization",
+        "vectorizer": "hashed-lexical-schema-ngram-v2"
+      },
+      "source": "artcraft_list_folder_media_files",
+      "target": "artcraft_remove_media_from_folder",
+      "weight": 0.86
+    },
+    {
+      "features": {
+        "relation": "folder-organization",
+        "vectorizer": "hashed-lexical-schema-ngram-v2"
+      },
+      "source": "artcraft_list_folder_media_files",
+      "target": "artcraft_remove_subfolders",
+      "weight": 0.86
+    },
+    {
+      "features": {
+        "relation": "folder-organization",
+        "vectorizer": "hashed-lexical-schema-ngram-v2"
+      },
+      "source": "artcraft_list_folder_media_files",
+      "target": "artcraft_rename_folder",
+      "weight": 0.86
+    },
+    {
+      "features": {
+        "relation": "media-asset-management",
+        "vectorizer": "hashed-lexical-schema-ngram-v2"
+      },
+      "source": "artcraft_list_folder_media_files",
+      "target": "artcraft_rename_media_file",
+      "weight": 0.84
+    },
+    {
+      "features": {
+        "relation": "media-asset-management",
+        "vectorizer": "hashed-lexical-schema-ngram-v2"
+      },
+      "source": "artcraft_list_folder_media_files",
+      "target": "artcraft_search_featured_media",
+      "weight": 0.84
+    },
+    {
+      "features": {
+        "relation": "media-asset-management",
+        "vectorizer": "hashed-lexical-schema-ngram-v2"
+      },
+      "source": "artcraft_list_folder_media_files",
+      "target": "artcraft_search_media",
+      "weight": 0.84
+    },
+    {
+      "features": {
+        "relation": "folder-organization",
+        "vectorizer": "hashed-lexical-schema-ngram-v2"
+      },
+      "source": "artcraft_list_folder_media_files",
+      "target": "artcraft_set_folder_color",
+      "weight": 0.86
+    },
+    {
+      "features": {
+        "relation": "folder-organization",
+        "vectorizer": "hashed-lexical-schema-ngram-v2"
+      },
+      "source": "artcraft_list_folder_media_files",
+      "target": "artcraft_set_folder_cover_image",
+      "weight": 0.86
+    },
+    {
+      "features": {
+        "relation": "folder-organization",
+        "vectorizer": "hashed-lexical-schema-ngram-v2"
+      },
+      "source": "artcraft_list_folder_media_files",
+      "target": "artcraft_set_folder_star",
+      "weight": 0.86
+    },
+    {
+      "features": {
+        "relation": "media-asset-management",
+        "vectorizer": "hashed-lexical-schema-ngram-v2"
+      },
+      "source": "artcraft_list_folder_media_files",
+      "target": "artcraft_set_media_visibility",
+      "weight": 0.84
+    },
+    {
+      "features": {
+        "relation": "media-asset-management",
+        "vectorizer": "hashed-lexical-schema-ngram-v2"
+      },
+      "source": "artcraft_list_folder_media_files",
+      "target": "artcraft_set_tags",
+      "weight": 0.84
+    },
+    {
+      "features": {
+        "relation": "media-asset-management",
+        "vectorizer": "hashed-lexical-schema-ngram-v2"
+      },
+      "source": "artcraft_list_folder_media_files",
+      "target": "artcraft_upload_audio",
+      "weight": 0.84
+    },
+    {
+      "features": {
+        "relation": "media-asset-management",
+        "vectorizer": "hashed-lexical-schema-ngram-v2"
+      },
+      "source": "artcraft_list_folder_media_files",
+      "target": "artcraft_upload_image",
+      "weight": 0.84
+    },
+    {
+      "features": {
+        "relation": "media-asset-management",
+        "vectorizer": "hashed-lexical-schema-ngram-v2"
+      },
+      "source": "artcraft_list_folder_media_files",
+      "target": "artcraft_upload_video",
+      "weight": 0.84
+    },
+    {
+      "features": {
+        "relation": "folder-organization",
+        "vectorizer": "hashed-lexical-schema-ngram-v2"
+      },
+      "source": "artcraft_list_folders",
+      "target": "artcraft_list_media_files_without_folder",
+      "weight": 0.86
+    },
+    {
+      "features": {
+        "relation": "folder-organization",
+        "vectorizer": "hashed-lexical-schema-ngram-v2"
+      },
+      "source": "artcraft_list_folders",
+      "target": "artcraft_list_subfolders",
+      "weight": 0.86
+    },
+    {
+      "features": {
+        "relation": "folder-organization",
+        "vectorizer": "hashed-lexical-schema-ngram-v2"
+      },
+      "source": "artcraft_list_folders",
+      "target": "artcraft_move_media_to_folder",
+      "weight": 0.86
+    },
+    {
+      "features": {
+        "relation": "folder-organization",
+        "vectorizer": "hashed-lexical-schema-ngram-v2"
+      },
+      "source": "artcraft_list_folders",
+      "target": "artcraft_remove_media_from_folder",
+      "weight": 0.86
+    },
+    {
+      "features": {
+        "relation": "folder-organization",
+        "vectorizer": "hashed-lexical-schema-ngram-v2"
+      },
+      "source": "artcraft_list_folders",
+      "target": "artcraft_remove_subfolders",
+      "weight": 0.86
+    },
+    {
+      "features": {
+        "relation": "folder-organization",
+        "vectorizer": "hashed-lexical-schema-ngram-v2"
+      },
+      "source": "artcraft_list_folders",
+      "target": "artcraft_rename_folder",
+      "weight": 0.86
+    },
+    {
+      "features": {
+        "relation": "folder-organization",
+        "vectorizer": "hashed-lexical-schema-ngram-v2"
+      },
+      "source": "artcraft_list_folders",
+      "target": "artcraft_set_folder_color",
+      "weight": 0.86
+    },
+    {
+      "features": {
+        "relation": "folder-organization",
+        "vectorizer": "hashed-lexical-schema-ngram-v2"
+      },
+      "source": "artcraft_list_folders",
+      "target": "artcraft_set_folder_cover_image",
+      "weight": 0.86
+    },
+    {
+      "features": {
+        "relation": "folder-organization",
+        "vectorizer": "hashed-lexical-schema-ngram-v2"
+      },
+      "source": "artcraft_list_folders",
+      "target": "artcraft_set_folder_star",
+      "weight": 0.86
+    },
+    {
+      "features": {
+        "relation": "async-job-followup",
+        "vectorizer": "hashed-lexical-schema-ngram-v2"
+      },
+      "source": "artcraft_list_jobs",
+      "target": "artcraft_remove_background",
+      "weight": 0.84
+    },
+    {
+      "features": {
+        "relation": "job-control-lifecycle",
+        "vectorizer": "hashed-lexical-schema-ngram-v2"
+      },
+      "source": "artcraft_list_jobs",
+      "target": "artcraft_terminate_job",
+      "weight": 0.95
+    },
+    {
+      "features": {
+        "relation": "mcp-session-credential-lifecycle",
+        "vectorizer": "hashed-lexical-schema-ngram-v2"
+      },
+      "source": "artcraft_list_mcp_sessions",
+      "target": "artcraft_refresh_mcp_session",
+      "weight": 0.92
+    },
+    {
+      "features": {
+        "relation": "mcp-session-credential-lifecycle",
+        "vectorizer": "hashed-lexical-schema-ngram-v2"
+      },
+      "source": "artcraft_list_mcp_sessions",
+      "target": "artcraft_revoke_mcp_session",
+      "weight": 0.92
+    },
+    {
+      "features": {
+        "relation": "media-asset-management",
         "vectorizer": "hashed-lexical-schema-ngram-v2"
       },
       "source": "artcraft_list_media_files",
       "target": "artcraft_list_media_files_without_folder",
-      "weight": 0.84039
+      "weight": 0.84
+    },
+    {
+      "features": {
+        "relation": "media-asset-management",
+        "vectorizer": "hashed-lexical-schema-ngram-v2"
+      },
+      "source": "artcraft_list_media_files",
+      "target": "artcraft_list_tags",
+      "weight": 0.84
+    },
+    {
+      "features": {
+        "relation": "media-asset-management",
+        "vectorizer": "hashed-lexical-schema-ngram-v2"
+      },
+      "source": "artcraft_list_media_files",
+      "target": "artcraft_move_media_to_folder",
+      "weight": 0.84
+    },
+    {
+      "features": {
+        "relation": "media-asset-management",
+        "vectorizer": "hashed-lexical-schema-ngram-v2"
+      },
+      "source": "artcraft_list_media_files",
+      "target": "artcraft_rate_media",
+      "weight": 0.84
+    },
+    {
+      "features": {
+        "relation": "media-asset-management",
+        "vectorizer": "hashed-lexical-schema-ngram-v2"
+      },
+      "source": "artcraft_list_media_files",
+      "target": "artcraft_remove_media_from_folder",
+      "weight": 0.84
+    },
+    {
+      "features": {
+        "relation": "media-asset-management",
+        "vectorizer": "hashed-lexical-schema-ngram-v2"
+      },
+      "source": "artcraft_list_media_files",
+      "target": "artcraft_rename_media_file",
+      "weight": 0.84
+    },
+    {
+      "features": {
+        "relation": "media-asset-management",
+        "vectorizer": "hashed-lexical-schema-ngram-v2"
+      },
+      "source": "artcraft_list_media_files",
+      "target": "artcraft_search_featured_media",
+      "weight": 0.84
+    },
+    {
+      "features": {
+        "relation": "media-asset-management",
+        "vectorizer": "hashed-lexical-schema-ngram-v2"
+      },
+      "source": "artcraft_list_media_files",
+      "target": "artcraft_search_media",
+      "weight": 0.84
+    },
+    {
+      "features": {
+        "relation": "media-asset-management",
+        "vectorizer": "hashed-lexical-schema-ngram-v2"
+      },
+      "source": "artcraft_list_media_files",
+      "target": "artcraft_set_media_visibility",
+      "weight": 0.84
+    },
+    {
+      "features": {
+        "relation": "media-asset-management",
+        "vectorizer": "hashed-lexical-schema-ngram-v2"
+      },
+      "source": "artcraft_list_media_files",
+      "target": "artcraft_set_tags",
+      "weight": 0.84
+    },
+    {
+      "features": {
+        "relation": "media-asset-management",
+        "vectorizer": "hashed-lexical-schema-ngram-v2"
+      },
+      "source": "artcraft_list_media_files",
+      "target": "artcraft_upload_audio",
+      "weight": 0.84
+    },
+    {
+      "features": {
+        "relation": "media-asset-management",
+        "vectorizer": "hashed-lexical-schema-ngram-v2"
+      },
+      "source": "artcraft_list_media_files",
+      "target": "artcraft_upload_image",
+      "weight": 0.84
+    },
+    {
+      "features": {
+        "relation": "media-asset-management",
+        "vectorizer": "hashed-lexical-schema-ngram-v2"
+      },
+      "source": "artcraft_list_media_files",
+      "target": "artcraft_upload_video",
+      "weight": 0.84
+    },
+    {
+      "features": {
+        "relation": "folder-organization",
+        "vectorizer": "hashed-lexical-schema-ngram-v2"
+      },
+      "source": "artcraft_list_media_files_without_folder",
+      "target": "artcraft_list_subfolders",
+      "weight": 0.86
+    },
+    {
+      "features": {
+        "relation": "media-asset-management",
+        "vectorizer": "hashed-lexical-schema-ngram-v2"
+      },
+      "source": "artcraft_list_media_files_without_folder",
+      "target": "artcraft_list_tags",
+      "weight": 0.84
+    },
+    {
+      "features": {
+        "relation": "folder-organization",
+        "vectorizer": "hashed-lexical-schema-ngram-v2"
+      },
+      "source": "artcraft_list_media_files_without_folder",
+      "target": "artcraft_move_media_to_folder",
+      "weight": 0.86
+    },
+    {
+      "features": {
+        "relation": "media-asset-management",
+        "vectorizer": "hashed-lexical-schema-ngram-v2"
+      },
+      "source": "artcraft_list_media_files_without_folder",
+      "target": "artcraft_rate_media",
+      "weight": 0.84
+    },
+    {
+      "features": {
+        "relation": "folder-organization",
+        "vectorizer": "hashed-lexical-schema-ngram-v2"
+      },
+      "source": "artcraft_list_media_files_without_folder",
+      "target": "artcraft_remove_media_from_folder",
+      "weight": 0.86
+    },
+    {
+      "features": {
+        "relation": "folder-organization",
+        "vectorizer": "hashed-lexical-schema-ngram-v2"
+      },
+      "source": "artcraft_list_media_files_without_folder",
+      "target": "artcraft_remove_subfolders",
+      "weight": 0.86
+    },
+    {
+      "features": {
+        "relation": "folder-organization",
+        "vectorizer": "hashed-lexical-schema-ngram-v2"
+      },
+      "source": "artcraft_list_media_files_without_folder",
+      "target": "artcraft_rename_folder",
+      "weight": 0.86
+    },
+    {
+      "features": {
+        "relation": "media-asset-management",
+        "vectorizer": "hashed-lexical-schema-ngram-v2"
+      },
+      "source": "artcraft_list_media_files_without_folder",
+      "target": "artcraft_rename_media_file",
+      "weight": 0.84
+    },
+    {
+      "features": {
+        "relation": "media-asset-management",
+        "vectorizer": "hashed-lexical-schema-ngram-v2"
+      },
+      "source": "artcraft_list_media_files_without_folder",
+      "target": "artcraft_search_featured_media",
+      "weight": 0.84
+    },
+    {
+      "features": {
+        "relation": "media-asset-management",
+        "vectorizer": "hashed-lexical-schema-ngram-v2"
+      },
+      "source": "artcraft_list_media_files_without_folder",
+      "target": "artcraft_search_media",
+      "weight": 0.84
+    },
+    {
+      "features": {
+        "relation": "folder-organization",
+        "vectorizer": "hashed-lexical-schema-ngram-v2"
+      },
+      "source": "artcraft_list_media_files_without_folder",
+      "target": "artcraft_set_folder_color",
+      "weight": 0.86
+    },
+    {
+      "features": {
+        "relation": "folder-organization",
+        "vectorizer": "hashed-lexical-schema-ngram-v2"
+      },
+      "source": "artcraft_list_media_files_without_folder",
+      "target": "artcraft_set_folder_cover_image",
+      "weight": 0.86
+    },
+    {
+      "features": {
+        "relation": "folder-organization",
+        "vectorizer": "hashed-lexical-schema-ngram-v2"
+      },
+      "source": "artcraft_list_media_files_without_folder",
+      "target": "artcraft_set_folder_star",
+      "weight": 0.86
+    },
+    {
+      "features": {
+        "relation": "media-asset-management",
+        "vectorizer": "hashed-lexical-schema-ngram-v2"
+      },
+      "source": "artcraft_list_media_files_without_folder",
+      "target": "artcraft_set_media_visibility",
+      "weight": 0.84
+    },
+    {
+      "features": {
+        "relation": "media-asset-management",
+        "vectorizer": "hashed-lexical-schema-ngram-v2"
+      },
+      "source": "artcraft_list_media_files_without_folder",
+      "target": "artcraft_set_tags",
+      "weight": 0.84
+    },
+    {
+      "features": {
+        "relation": "media-asset-management",
+        "vectorizer": "hashed-lexical-schema-ngram-v2"
+      },
+      "source": "artcraft_list_media_files_without_folder",
+      "target": "artcraft_upload_audio",
+      "weight": 0.84
+    },
+    {
+      "features": {
+        "relation": "media-asset-management",
+        "vectorizer": "hashed-lexical-schema-ngram-v2"
+      },
+      "source": "artcraft_list_media_files_without_folder",
+      "target": "artcraft_upload_image",
+      "weight": 0.84
+    },
+    {
+      "features": {
+        "relation": "media-asset-management",
+        "vectorizer": "hashed-lexical-schema-ngram-v2"
+      },
+      "source": "artcraft_list_media_files_without_folder",
+      "target": "artcraft_upload_video",
+      "weight": 0.84
+    },
+    {
+      "features": {
+        "relation": "folder-organization",
+        "vectorizer": "hashed-lexical-schema-ngram-v2"
+      },
+      "source": "artcraft_list_subfolders",
+      "target": "artcraft_move_media_to_folder",
+      "weight": 0.86
+    },
+    {
+      "features": {
+        "relation": "folder-organization",
+        "vectorizer": "hashed-lexical-schema-ngram-v2"
+      },
+      "source": "artcraft_list_subfolders",
+      "target": "artcraft_remove_media_from_folder",
+      "weight": 0.86
+    },
+    {
+      "features": {
+        "relation": "folder-organization",
+        "vectorizer": "hashed-lexical-schema-ngram-v2"
+      },
+      "source": "artcraft_list_subfolders",
+      "target": "artcraft_remove_subfolders",
+      "weight": 0.86
+    },
+    {
+      "features": {
+        "relation": "folder-organization",
+        "vectorizer": "hashed-lexical-schema-ngram-v2"
+      },
+      "source": "artcraft_list_subfolders",
+      "target": "artcraft_rename_folder",
+      "weight": 0.86
+    },
+    {
+      "features": {
+        "relation": "folder-organization",
+        "vectorizer": "hashed-lexical-schema-ngram-v2"
+      },
+      "source": "artcraft_list_subfolders",
+      "target": "artcraft_set_folder_color",
+      "weight": 0.86
+    },
+    {
+      "features": {
+        "relation": "folder-organization",
+        "vectorizer": "hashed-lexical-schema-ngram-v2"
+      },
+      "source": "artcraft_list_subfolders",
+      "target": "artcraft_set_folder_cover_image",
+      "weight": 0.86
+    },
+    {
+      "features": {
+        "relation": "folder-organization",
+        "vectorizer": "hashed-lexical-schema-ngram-v2"
+      },
+      "source": "artcraft_list_subfolders",
+      "target": "artcraft_set_folder_star",
+      "weight": 0.86
+    },
+    {
+      "features": {
+        "relation": "media-asset-management",
+        "vectorizer": "hashed-lexical-schema-ngram-v2"
+      },
+      "source": "artcraft_list_tags",
+      "target": "artcraft_move_media_to_folder",
+      "weight": 0.84
+    },
+    {
+      "features": {
+        "relation": "media-asset-management",
+        "vectorizer": "hashed-lexical-schema-ngram-v2"
+      },
+      "source": "artcraft_list_tags",
+      "target": "artcraft_rate_media",
+      "weight": 0.84
+    },
+    {
+      "features": {
+        "relation": "media-asset-management",
+        "vectorizer": "hashed-lexical-schema-ngram-v2"
+      },
+      "source": "artcraft_list_tags",
+      "target": "artcraft_remove_media_from_folder",
+      "weight": 0.84
+    },
+    {
+      "features": {
+        "relation": "media-asset-management",
+        "vectorizer": "hashed-lexical-schema-ngram-v2"
+      },
+      "source": "artcraft_list_tags",
+      "target": "artcraft_rename_media_file",
+      "weight": 0.84
+    },
+    {
+      "features": {
+        "relation": "media-asset-management",
+        "vectorizer": "hashed-lexical-schema-ngram-v2"
+      },
+      "source": "artcraft_list_tags",
+      "target": "artcraft_search_featured_media",
+      "weight": 0.84
+    },
+    {
+      "features": {
+        "relation": "media-asset-management",
+        "vectorizer": "hashed-lexical-schema-ngram-v2"
+      },
+      "source": "artcraft_list_tags",
+      "target": "artcraft_search_media",
+      "weight": 0.84
+    },
+    {
+      "features": {
+        "relation": "media-asset-management",
+        "vectorizer": "hashed-lexical-schema-ngram-v2"
+      },
+      "source": "artcraft_list_tags",
+      "target": "artcraft_set_media_visibility",
+      "weight": 0.84
+    },
+    {
+      "features": {
+        "relation": "media-asset-management",
+        "vectorizer": "hashed-lexical-schema-ngram-v2"
+      },
+      "source": "artcraft_list_tags",
+      "target": "artcraft_set_tags",
+      "weight": 0.84
+    },
+    {
+      "features": {
+        "relation": "media-asset-management",
+        "vectorizer": "hashed-lexical-schema-ngram-v2"
+      },
+      "source": "artcraft_list_tags",
+      "target": "artcraft_upload_audio",
+      "weight": 0.84
+    },
+    {
+      "features": {
+        "relation": "media-asset-management",
+        "vectorizer": "hashed-lexical-schema-ngram-v2"
+      },
+      "source": "artcraft_list_tags",
+      "target": "artcraft_upload_image",
+      "weight": 0.84
+    },
+    {
+      "features": {
+        "relation": "media-asset-management",
+        "vectorizer": "hashed-lexical-schema-ngram-v2"
+      },
+      "source": "artcraft_list_tags",
+      "target": "artcraft_upload_video",
+      "weight": 0.84
+    },
+    {
+      "features": {
+        "relation": "weight-lifecycle",
+        "vectorizer": "hashed-lexical-schema-ngram-v2"
+      },
+      "source": "artcraft_list_weights",
+      "target": "artcraft_search_weights",
+      "weight": 0.9
+    },
+    {
+      "features": {
+        "relation": "media-asset-management",
+        "vectorizer": "hashed-lexical-schema-ngram-v2"
+      },
+      "source": "artcraft_move_media_to_folder",
+      "target": "artcraft_rate_media",
+      "weight": 0.84
+    },
+    {
+      "features": {
+        "relation": "folder-organization",
+        "vectorizer": "hashed-lexical-schema-ngram-v2"
+      },
+      "source": "artcraft_move_media_to_folder",
+      "target": "artcraft_remove_media_from_folder",
+      "weight": 0.86
+    },
+    {
+      "features": {
+        "relation": "folder-organization",
+        "vectorizer": "hashed-lexical-schema-ngram-v2"
+      },
+      "source": "artcraft_move_media_to_folder",
+      "target": "artcraft_remove_subfolders",
+      "weight": 0.86
+    },
+    {
+      "features": {
+        "relation": "folder-organization",
+        "vectorizer": "hashed-lexical-schema-ngram-v2"
+      },
+      "source": "artcraft_move_media_to_folder",
+      "target": "artcraft_rename_folder",
+      "weight": 0.86
+    },
+    {
+      "features": {
+        "relation": "media-asset-management",
+        "vectorizer": "hashed-lexical-schema-ngram-v2"
+      },
+      "source": "artcraft_move_media_to_folder",
+      "target": "artcraft_rename_media_file",
+      "weight": 0.84
+    },
+    {
+      "features": {
+        "relation": "media-asset-management",
+        "vectorizer": "hashed-lexical-schema-ngram-v2"
+      },
+      "source": "artcraft_move_media_to_folder",
+      "target": "artcraft_search_featured_media",
+      "weight": 0.84
+    },
+    {
+      "features": {
+        "relation": "media-asset-management",
+        "vectorizer": "hashed-lexical-schema-ngram-v2"
+      },
+      "source": "artcraft_move_media_to_folder",
+      "target": "artcraft_search_media",
+      "weight": 0.84
+    },
+    {
+      "features": {
+        "relation": "folder-organization",
+        "vectorizer": "hashed-lexical-schema-ngram-v2"
+      },
+      "source": "artcraft_move_media_to_folder",
+      "target": "artcraft_set_folder_color",
+      "weight": 0.86
+    },
+    {
+      "features": {
+        "relation": "folder-organization",
+        "vectorizer": "hashed-lexical-schema-ngram-v2"
+      },
+      "source": "artcraft_move_media_to_folder",
+      "target": "artcraft_set_folder_cover_image",
+      "weight": 0.86
+    },
+    {
+      "features": {
+        "relation": "folder-organization",
+        "vectorizer": "hashed-lexical-schema-ngram-v2"
+      },
+      "source": "artcraft_move_media_to_folder",
+      "target": "artcraft_set_folder_star",
+      "weight": 0.86
+    },
+    {
+      "features": {
+        "relation": "media-asset-management",
+        "vectorizer": "hashed-lexical-schema-ngram-v2"
+      },
+      "source": "artcraft_move_media_to_folder",
+      "target": "artcraft_set_media_visibility",
+      "weight": 0.84
+    },
+    {
+      "features": {
+        "relation": "media-asset-management",
+        "vectorizer": "hashed-lexical-schema-ngram-v2"
+      },
+      "source": "artcraft_move_media_to_folder",
+      "target": "artcraft_set_tags",
+      "weight": 0.84
+    },
+    {
+      "features": {
+        "relation": "media-asset-management",
+        "vectorizer": "hashed-lexical-schema-ngram-v2"
+      },
+      "source": "artcraft_move_media_to_folder",
+      "target": "artcraft_upload_audio",
+      "weight": 0.84
+    },
+    {
+      "features": {
+        "relation": "media-asset-management",
+        "vectorizer": "hashed-lexical-schema-ngram-v2"
+      },
+      "source": "artcraft_move_media_to_folder",
+      "target": "artcraft_upload_image",
+      "weight": 0.84
+    },
+    {
+      "features": {
+        "relation": "media-asset-management",
+        "vectorizer": "hashed-lexical-schema-ngram-v2"
+      },
+      "source": "artcraft_move_media_to_folder",
+      "target": "artcraft_upload_video",
+      "weight": 0.84
+    },
+    {
+      "features": {
+        "relation": "media-asset-management",
+        "vectorizer": "hashed-lexical-schema-ngram-v2"
+      },
+      "source": "artcraft_rate_media",
+      "target": "artcraft_remove_media_from_folder",
+      "weight": 0.84
+    },
+    {
+      "features": {
+        "relation": "media-asset-management",
+        "vectorizer": "hashed-lexical-schema-ngram-v2"
+      },
+      "source": "artcraft_rate_media",
+      "target": "artcraft_rename_media_file",
+      "weight": 0.84
+    },
+    {
+      "features": {
+        "relation": "media-asset-management",
+        "vectorizer": "hashed-lexical-schema-ngram-v2"
+      },
+      "source": "artcraft_rate_media",
+      "target": "artcraft_search_featured_media",
+      "weight": 0.84
+    },
+    {
+      "features": {
+        "relation": "media-asset-management",
+        "vectorizer": "hashed-lexical-schema-ngram-v2"
+      },
+      "source": "artcraft_rate_media",
+      "target": "artcraft_search_media",
+      "weight": 0.84
+    },
+    {
+      "features": {
+        "relation": "media-asset-management",
+        "vectorizer": "hashed-lexical-schema-ngram-v2"
+      },
+      "source": "artcraft_rate_media",
+      "target": "artcraft_set_media_visibility",
+      "weight": 0.84
+    },
+    {
+      "features": {
+        "relation": "media-asset-management",
+        "vectorizer": "hashed-lexical-schema-ngram-v2"
+      },
+      "source": "artcraft_rate_media",
+      "target": "artcraft_set_tags",
+      "weight": 0.84
+    },
+    {
+      "features": {
+        "relation": "media-asset-management",
+        "vectorizer": "hashed-lexical-schema-ngram-v2"
+      },
+      "source": "artcraft_rate_media",
+      "target": "artcraft_upload_audio",
+      "weight": 0.84
+    },
+    {
+      "features": {
+        "relation": "media-asset-management",
+        "vectorizer": "hashed-lexical-schema-ngram-v2"
+      },
+      "source": "artcraft_rate_media",
+      "target": "artcraft_upload_image",
+      "weight": 0.84
+    },
+    {
+      "features": {
+        "relation": "media-asset-management",
+        "vectorizer": "hashed-lexical-schema-ngram-v2"
+      },
+      "source": "artcraft_rate_media",
+      "target": "artcraft_upload_video",
+      "weight": 0.84
+    },
+    {
+      "features": {
+        "relation": "mcp-session-credential-lifecycle",
+        "vectorizer": "hashed-lexical-schema-ngram-v2"
+      },
+      "source": "artcraft_refresh_mcp_session",
+      "target": "artcraft_revoke_mcp_session",
+      "weight": 0.92
+    },
+    {
+      "features": {
+        "relation": "async-job-followup",
+        "vectorizer": "hashed-lexical-schema-ngram-v2"
+      },
+      "source": "artcraft_remove_background",
+      "target": "artcraft_terminate_job",
+      "weight": 0.84
+    },
+    {
+      "features": {
+        "relation": "image-output-to-edit",
+        "vectorizer": "hashed-lexical-schema-ngram-v2"
+      },
+      "source": "artcraft_remove_background",
+      "target": "artcraft_upload_image",
+      "weight": 0.89
+    },
+    {
+      "features": {
+        "relation": "folder-organization",
+        "vectorizer": "hashed-lexical-schema-ngram-v2"
+      },
+      "source": "artcraft_remove_media_from_folder",
+      "target": "artcraft_remove_subfolders",
+      "weight": 0.86
+    },
+    {
+      "features": {
+        "relation": "folder-organization",
+        "vectorizer": "hashed-lexical-schema-ngram-v2"
+      },
+      "source": "artcraft_remove_media_from_folder",
+      "target": "artcraft_rename_folder",
+      "weight": 0.86
+    },
+    {
+      "features": {
+        "relation": "media-asset-management",
+        "vectorizer": "hashed-lexical-schema-ngram-v2"
+      },
+      "source": "artcraft_remove_media_from_folder",
+      "target": "artcraft_rename_media_file",
+      "weight": 0.84
+    },
+    {
+      "features": {
+        "relation": "media-asset-management",
+        "vectorizer": "hashed-lexical-schema-ngram-v2"
+      },
+      "source": "artcraft_remove_media_from_folder",
+      "target": "artcraft_search_featured_media",
+      "weight": 0.84
+    },
+    {
+      "features": {
+        "relation": "media-asset-management",
+        "vectorizer": "hashed-lexical-schema-ngram-v2"
+      },
+      "source": "artcraft_remove_media_from_folder",
+      "target": "artcraft_search_media",
+      "weight": 0.84
+    },
+    {
+      "features": {
+        "relation": "folder-organization",
+        "vectorizer": "hashed-lexical-schema-ngram-v2"
+      },
+      "source": "artcraft_remove_media_from_folder",
+      "target": "artcraft_set_folder_color",
+      "weight": 0.86
+    },
+    {
+      "features": {
+        "relation": "folder-organization",
+        "vectorizer": "hashed-lexical-schema-ngram-v2"
+      },
+      "source": "artcraft_remove_media_from_folder",
+      "target": "artcraft_set_folder_cover_image",
+      "weight": 0.86
+    },
+    {
+      "features": {
+        "relation": "folder-organization",
+        "vectorizer": "hashed-lexical-schema-ngram-v2"
+      },
+      "source": "artcraft_remove_media_from_folder",
+      "target": "artcraft_set_folder_star",
+      "weight": 0.86
+    },
+    {
+      "features": {
+        "relation": "media-asset-management",
+        "vectorizer": "hashed-lexical-schema-ngram-v2"
+      },
+      "source": "artcraft_remove_media_from_folder",
+      "target": "artcraft_set_media_visibility",
+      "weight": 0.84
+    },
+    {
+      "features": {
+        "relation": "media-asset-management",
+        "vectorizer": "hashed-lexical-schema-ngram-v2"
+      },
+      "source": "artcraft_remove_media_from_folder",
+      "target": "artcraft_set_tags",
+      "weight": 0.84
+    },
+    {
+      "features": {
+        "relation": "media-asset-management",
+        "vectorizer": "hashed-lexical-schema-ngram-v2"
+      },
+      "source": "artcraft_remove_media_from_folder",
+      "target": "artcraft_upload_audio",
+      "weight": 0.84
+    },
+    {
+      "features": {
+        "relation": "media-asset-management",
+        "vectorizer": "hashed-lexical-schema-ngram-v2"
+      },
+      "source": "artcraft_remove_media_from_folder",
+      "target": "artcraft_upload_image",
+      "weight": 0.84
+    },
+    {
+      "features": {
+        "relation": "media-asset-management",
+        "vectorizer": "hashed-lexical-schema-ngram-v2"
+      },
+      "source": "artcraft_remove_media_from_folder",
+      "target": "artcraft_upload_video",
+      "weight": 0.84
+    },
+    {
+      "features": {
+        "relation": "folder-organization",
+        "vectorizer": "hashed-lexical-schema-ngram-v2"
+      },
+      "source": "artcraft_remove_subfolders",
+      "target": "artcraft_rename_folder",
+      "weight": 0.86
+    },
+    {
+      "features": {
+        "relation": "folder-organization",
+        "vectorizer": "hashed-lexical-schema-ngram-v2"
+      },
+      "source": "artcraft_remove_subfolders",
+      "target": "artcraft_set_folder_color",
+      "weight": 0.86
+    },
+    {
+      "features": {
+        "relation": "folder-organization",
+        "vectorizer": "hashed-lexical-schema-ngram-v2"
+      },
+      "source": "artcraft_remove_subfolders",
+      "target": "artcraft_set_folder_cover_image",
+      "weight": 0.86
+    },
+    {
+      "features": {
+        "relation": "folder-organization",
+        "vectorizer": "hashed-lexical-schema-ngram-v2"
+      },
+      "source": "artcraft_remove_subfolders",
+      "target": "artcraft_set_folder_star",
+      "weight": 0.86
+    },
+    {
+      "features": {
+        "relation": "folder-organization",
+        "vectorizer": "hashed-lexical-schema-ngram-v2"
+      },
+      "source": "artcraft_rename_folder",
+      "target": "artcraft_set_folder_color",
+      "weight": 0.86
+    },
+    {
+      "features": {
+        "relation": "folder-organization",
+        "vectorizer": "hashed-lexical-schema-ngram-v2"
+      },
+      "source": "artcraft_rename_folder",
+      "target": "artcraft_set_folder_cover_image",
+      "weight": 0.86
+    },
+    {
+      "features": {
+        "relation": "folder-organization",
+        "vectorizer": "hashed-lexical-schema-ngram-v2"
+      },
+      "source": "artcraft_rename_folder",
+      "target": "artcraft_set_folder_star",
+      "weight": 0.86
+    },
+    {
+      "features": {
+        "relation": "media-asset-management",
+        "vectorizer": "hashed-lexical-schema-ngram-v2"
+      },
+      "source": "artcraft_rename_media_file",
+      "target": "artcraft_search_featured_media",
+      "weight": 0.84
+    },
+    {
+      "features": {
+        "relation": "media-asset-management",
+        "vectorizer": "hashed-lexical-schema-ngram-v2"
+      },
+      "source": "artcraft_rename_media_file",
+      "target": "artcraft_search_media",
+      "weight": 0.84
+    },
+    {
+      "features": {
+        "relation": "media-asset-management",
+        "vectorizer": "hashed-lexical-schema-ngram-v2"
+      },
+      "source": "artcraft_rename_media_file",
+      "target": "artcraft_set_media_visibility",
+      "weight": 0.84
+    },
+    {
+      "features": {
+        "relation": "media-asset-management",
+        "vectorizer": "hashed-lexical-schema-ngram-v2"
+      },
+      "source": "artcraft_rename_media_file",
+      "target": "artcraft_set_tags",
+      "weight": 0.84
+    },
+    {
+      "features": {
+        "relation": "media-asset-management",
+        "vectorizer": "hashed-lexical-schema-ngram-v2"
+      },
+      "source": "artcraft_rename_media_file",
+      "target": "artcraft_upload_audio",
+      "weight": 0.84
+    },
+    {
+      "features": {
+        "relation": "media-asset-management",
+        "vectorizer": "hashed-lexical-schema-ngram-v2"
+      },
+      "source": "artcraft_rename_media_file",
+      "target": "artcraft_upload_image",
+      "weight": 0.84
+    },
+    {
+      "features": {
+        "relation": "media-asset-management",
+        "vectorizer": "hashed-lexical-schema-ngram-v2"
+      },
+      "source": "artcraft_rename_media_file",
+      "target": "artcraft_upload_video",
+      "weight": 0.84
+    },
+    {
+      "features": {
+        "relation": "media-asset-management",
+        "vectorizer": "hashed-lexical-schema-ngram-v2"
+      },
+      "source": "artcraft_search_featured_media",
+      "target": "artcraft_search_media",
+      "weight": 0.84
+    },
+    {
+      "features": {
+        "relation": "media-asset-management",
+        "vectorizer": "hashed-lexical-schema-ngram-v2"
+      },
+      "source": "artcraft_search_featured_media",
+      "target": "artcraft_set_media_visibility",
+      "weight": 0.84
+    },
+    {
+      "features": {
+        "relation": "media-asset-management",
+        "vectorizer": "hashed-lexical-schema-ngram-v2"
+      },
+      "source": "artcraft_search_featured_media",
+      "target": "artcraft_set_tags",
+      "weight": 0.84
+    },
+    {
+      "features": {
+        "relation": "media-asset-management",
+        "vectorizer": "hashed-lexical-schema-ngram-v2"
+      },
+      "source": "artcraft_search_featured_media",
+      "target": "artcraft_upload_audio",
+      "weight": 0.84
+    },
+    {
+      "features": {
+        "relation": "media-asset-management",
+        "vectorizer": "hashed-lexical-schema-ngram-v2"
+      },
+      "source": "artcraft_search_featured_media",
+      "target": "artcraft_upload_image",
+      "weight": 0.84
+    },
+    {
+      "features": {
+        "relation": "media-asset-management",
+        "vectorizer": "hashed-lexical-schema-ngram-v2"
+      },
+      "source": "artcraft_search_featured_media",
+      "target": "artcraft_upload_video",
+      "weight": 0.84
+    },
+    {
+      "features": {
+        "relation": "media-asset-management",
+        "vectorizer": "hashed-lexical-schema-ngram-v2"
+      },
+      "source": "artcraft_search_media",
+      "target": "artcraft_set_media_visibility",
+      "weight": 0.84
+    },
+    {
+      "features": {
+        "relation": "media-asset-management",
+        "vectorizer": "hashed-lexical-schema-ngram-v2"
+      },
+      "source": "artcraft_search_media",
+      "target": "artcraft_set_tags",
+      "weight": 0.84
+    },
+    {
+      "features": {
+        "relation": "media-asset-management",
+        "vectorizer": "hashed-lexical-schema-ngram-v2"
+      },
+      "source": "artcraft_search_media",
+      "target": "artcraft_upload_audio",
+      "weight": 0.84
+    },
+    {
+      "features": {
+        "relation": "media-asset-management",
+        "vectorizer": "hashed-lexical-schema-ngram-v2"
+      },
+      "source": "artcraft_search_media",
+      "target": "artcraft_upload_image",
+      "weight": 0.84
+    },
+    {
+      "features": {
+        "relation": "media-asset-management",
+        "vectorizer": "hashed-lexical-schema-ngram-v2"
+      },
+      "source": "artcraft_search_media",
+      "target": "artcraft_upload_video",
+      "weight": 0.84
+    },
+    {
+      "features": {
+        "relation": "folder-organization",
+        "vectorizer": "hashed-lexical-schema-ngram-v2"
+      },
+      "source": "artcraft_set_folder_color",
+      "target": "artcraft_set_folder_cover_image",
+      "weight": 0.86
+    },
+    {
+      "features": {
+        "relation": "folder-organization",
+        "vectorizer": "hashed-lexical-schema-ngram-v2"
+      },
+      "source": "artcraft_set_folder_color",
+      "target": "artcraft_set_folder_star",
+      "weight": 0.86
+    },
+    {
+      "features": {
+        "relation": "folder-organization",
+        "vectorizer": "hashed-lexical-schema-ngram-v2"
+      },
+      "source": "artcraft_set_folder_cover_image",
+      "target": "artcraft_set_folder_star",
+      "weight": 0.86
+    },
+    {
+      "features": {
+        "relation": "media-asset-management",
+        "vectorizer": "hashed-lexical-schema-ngram-v2"
+      },
+      "source": "artcraft_set_media_visibility",
+      "target": "artcraft_set_tags",
+      "weight": 0.84
+    },
+    {
+      "features": {
+        "relation": "media-asset-management",
+        "vectorizer": "hashed-lexical-schema-ngram-v2"
+      },
+      "source": "artcraft_set_media_visibility",
+      "target": "artcraft_upload_audio",
+      "weight": 0.84
+    },
+    {
+      "features": {
+        "relation": "media-asset-management",
+        "vectorizer": "hashed-lexical-schema-ngram-v2"
+      },
+      "source": "artcraft_set_media_visibility",
+      "target": "artcraft_upload_image",
+      "weight": 0.84
+    },
+    {
+      "features": {
+        "relation": "media-asset-management",
+        "vectorizer": "hashed-lexical-schema-ngram-v2"
+      },
+      "source": "artcraft_set_media_visibility",
+      "target": "artcraft_upload_video",
+      "weight": 0.84
+    },
+    {
+      "features": {
+        "relation": "media-asset-management",
+        "vectorizer": "hashed-lexical-schema-ngram-v2"
+      },
+      "source": "artcraft_set_tags",
+      "target": "artcraft_upload_audio",
+      "weight": 0.84
+    },
+    {
+      "features": {
+        "relation": "media-asset-management",
+        "vectorizer": "hashed-lexical-schema-ngram-v2"
+      },
+      "source": "artcraft_set_tags",
+      "target": "artcraft_upload_image",
+      "weight": 0.84
+    },
+    {
+      "features": {
+        "relation": "media-asset-management",
+        "vectorizer": "hashed-lexical-schema-ngram-v2"
+      },
+      "source": "artcraft_set_tags",
+      "target": "artcraft_upload_video",
+      "weight": 0.84
+    },
+    {
+      "features": {
+        "relation": "tts-compatibility",
+        "vectorizer": "hashed-lexical-schema-ngram-v2"
+      },
+      "source": "artcraft_tts_generate",
+      "target": "artcraft_tts_search_models",
+      "weight": 0.88
+    },
+    {
+      "features": {
+        "relation": "media-asset-management",
+        "vectorizer": "hashed-lexical-schema-ngram-v2"
+      },
+      "source": "artcraft_upload_audio",
+      "target": "artcraft_upload_image",
+      "weight": 0.84
+    },
+    {
+      "features": {
+        "relation": "media-asset-management",
+        "vectorizer": "hashed-lexical-schema-ngram-v2"
+      },
+      "source": "artcraft_upload_audio",
+      "target": "artcraft_upload_video",
+      "weight": 0.84
+    },
+    {
+      "features": {
+        "relation": "media-asset-management",
+        "vectorizer": "hashed-lexical-schema-ngram-v2"
+      },
+      "source": "artcraft_upload_image",
+      "target": "artcraft_upload_video",
+      "weight": 0.84
+    },
+    {
+      "features": {
+        "relation": "studio-upload-workflow",
+        "vectorizer": "hashed-lexical-schema-ngram-v2"
+      },
+      "source": "artcraft_upload_studio_scene_snapshot",
+      "target": "artcraft_upload_studio_shot",
+      "weight": 0.88
     }
   ],
   "nodes": [

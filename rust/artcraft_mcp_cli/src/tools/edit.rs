@@ -87,12 +87,13 @@ pub fn tools() -> Vec<Tool> {
         },
         Tool {
             name: "artcraft_edit_video".to_string(),
-            description: "Edit a video using Beeble SwitchX.".to_string(),
+            description: "Edit a video using Beeble SwitchX, optionally guided by a reference image.".to_string(),
             input_schema: Some(json!({
                 "type": "object",
                 "properties": {
                     "video_media_token": { "type": "string" },
-                    "prompt": { "type": "string" }
+                    "prompt": { "type": "string" },
+                    "reference_image_media_token": { "type": "string", "description": "Optional reference image to guide the edit" }
                 },
                 "required": ["video_media_token", "prompt"]
             })),
@@ -328,30 +329,32 @@ pub async fn edit_video(arguments: Value, client: &ArtCraftClient) -> Result<Vec
         .ok_or_else(|| anyhow!("prompt is required"))?;
 
     let source_video_media_token = Some(MediaFileToken::new_from_str(video_token));
+    let reference_image_media_token = arguments["reference_image_media_token"]
+        .as_str()
+        .filter(|token| !token.is_empty())
+        .map(MediaFileToken::new_from_str);
     let idempotency_token = Uuid::new_v4().to_string();
 
     let request = BeebleSwitchXEditVideoRequest {
         uuid_idempotency_token: idempotency_token,
         source_video_media_token,
-        reference_image_media_token: None,
+        reference_image_media_token,
         prompt: Some(prompt.to_string()),
     };
 
     let response = match typed_json_post(artcraft_api_defs::generate::video::edit::beeble_switchx_edit_video::BEEBLE_SWITCHX_EDIT_VIDEO_PATH, request, client).await {
         Ok(response) => response,
         Err(err) => {
-            // Upstream note (verified 2026-11-26): the Beeble SwitchX route
-            // 500s for every input — fresh public uploads and
-            // server-generated videos alike. The failure is inside the
-            // Beeble API stage (create_upload_url / presigned PUT /
-            // start_generation): either the stored api key is rejected, or
-            // Beeble's newer `upload_headers` requirement (documented as
-            // mandatory in their OpenAPI) is unmet — the upstream client
-            // drops that field. Upstream outage; no input change fixes it.
+            // Upstream note: the Beeble SwitchX route repeatedly 500s for
+            // valid fresh uploads, with and without reference images. The
+            // failure is inside the upstream Beeble API stage before a job
+            // token is created. The upstream source suggests either provider
+            // credential failure or an unmet newer `upload_headers` requirement;
+            // the hosted service does not expose enough detail to prove which.
             let msg = err.to_string();
             if msg.contains("500") {
                 return Err(anyhow!(
-                    "{}. Note: upstream SwitchX video edit (Beeble) is currently broken for all inputs — every request returns HTTP 500 inside the provider call, not because of your video. Retry later.",
+                    "{}. Note: valid SwitchX video-edit probes currently return HTTP 500 inside the upstream Beeble provider path before a job token is created, including no-reference and JPEG/PNG-reference inputs; observed credit cost was 0. Retry later.",
                     msg
                 ));
             }

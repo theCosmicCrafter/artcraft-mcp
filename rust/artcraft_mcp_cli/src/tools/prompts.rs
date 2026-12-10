@@ -77,17 +77,53 @@ pub async fn get_prompt(arguments: Value, client: &ArtCraftClient) -> Result<Vec
     let url = format!("{}/v1/prompts/{}", api_hostname, prompt_token);
     let response = raw_json_get(&url, client).await?;
 
-    let text = response
-        .get("positive_prompt")
-        .and_then(|v| v.as_str())
-        .unwrap_or("?");
-    let token = response
-        .get("prompt_token")
-        .and_then(|v| v.as_str())
-        .unwrap_or("?");
-
     Ok(vec![ToolContent {
         content_type: "text".to_string(),
-        text: format!("Prompt:\n  Token: {}\n  Text: {}", token, text),
+        text: format_prompt_response(&response),
     }])
+}
+
+fn format_prompt_response(response: &Value) -> String {
+    let prompt = response.get("prompt").unwrap_or(response);
+    let text = prompt
+        .get("maybe_positive_prompt")
+        .or_else(|| prompt.get("positive_prompt"))
+        .and_then(|v| v.as_str())
+        .unwrap_or("?");
+    let token = prompt
+        .get("token")
+        .or_else(|| prompt.get("prompt_token"))
+        .and_then(|v| v.as_str())
+        .unwrap_or("?");
+    let negative = prompt
+        .get("maybe_negative_prompt")
+        .and_then(|v| v.as_str())
+        .unwrap_or("");
+
+    let mut output = format!("Prompt:\n  Token: {}\n  Text: {}", token, text);
+    if !negative.is_empty() {
+        output.push_str(&format!("\n  Negative prompt: {}", negative));
+    }
+    output
+}
+
+#[cfg(test)]
+mod tests {
+    use serde_json::json;
+
+    #[test]
+    fn prompt_response_parser_reads_live_nested_prompt_shape() {
+        let response = json!({
+            "success": true,
+            "prompt": {
+                "token": "prompt_test123",
+                "maybe_positive_prompt": "a useful positive prompt",
+                "maybe_negative_prompt": "avoid artifacts"
+            }
+        });
+        let text = super::format_prompt_response(&response);
+        assert!(text.contains("Token: prompt_test123"));
+        assert!(text.contains("Text: a useful positive prompt"));
+        assert!(text.contains("Negative prompt: avoid artifacts"));
+    }
 }

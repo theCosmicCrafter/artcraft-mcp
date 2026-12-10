@@ -1,6 +1,6 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
-  "description": "Search public featured media files by text.",
+  "description": "Search public featured media files by text. Uses upstream indexed search when available; because that index currently returns empty successes, empty upstream results fall back to a bounded scan of the public featured catalog.",
   "name": "artcraft_search_featured_media",
   "parameters": {
     "additionalProperties": false,
@@ -17,8 +17,13 @@
         "description": "Media type filter such as image, video, audio, mesh, or splat when supported.",
         "type": "string"
       },
+      "filter_products": {
+        "description": "Comma-separated product categories used to filter media results.",
+        "type": "string"
+      },
       "query": {
         "description": "Search query text used to filter matching resources.",
+        "minLength": 1,
         "type": "string"
       }
     },

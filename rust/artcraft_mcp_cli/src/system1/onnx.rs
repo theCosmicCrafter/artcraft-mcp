@@ -2,7 +2,8 @@
 //!
 //! This module deliberately treats the ONNX artifact as optional production
 //! infrastructure: invalid or unavailable artifacts return errors to the
-//! caller, which then uses the deterministic lexical fallback.
+//! caller. Inference faults and circuit timeouts fail closed rather than
+//! silently exposing an unreviewed lexical candidate set.
 
 use std::path::{Path, PathBuf};
 use std::sync::Mutex;
@@ -43,6 +44,7 @@ pub struct OnnxArtifactManifest {
     pub autoregressive: bool,
     pub uses_token_type_ids: bool,
     pub temperature: Option<f32>,
+    pub noul_threshold: Option<f32>,
     pub label_count: usize,
     pub id_to_label: Vec<String>,
     pub out_of_scope_index: usize,
@@ -101,11 +103,22 @@ impl OnnxArtifactManifest {
                 ));
             }
         }
+        if let Some(threshold) = self.noul_threshold {
+            if !threshold.is_finite() || !(0.0..1.0).contains(&threshold) {
+                return Err(OnnxRouterError::InvalidManifest(
+                    "noul_threshold must be finite and within [0, 1)".into(),
+                ));
+            }
+        }
         Ok(())
     }
 
     fn temperature(&self) -> f32 {
         self.temperature.unwrap_or(1.0)
+    }
+
+    fn noul_threshold(&self) -> f32 {
+        self.noul_threshold.unwrap_or(NOUL_GUARD_THRESHOLD)
     }
 }
 
@@ -159,7 +172,10 @@ impl OnnxRouter {
         let mut builder = ort::session::Session::builder(&environment)?
             .with_optimization_level(ort::session::builder::GraphOptimizationLevel::All)
             .map_err(|error| OnnxRouterError::Ort(error.into()))?
-            .with_intra_threads(1)
+            // Variable-length INT8 CPU inference scales with token count. Use up
+            // to eight intra-op threads so realistic multi-clause routing queries
+            // stay inside the latency target instead of falling back insecurely.
+            .with_intra_threads(configured_intra_threads())
             .map_err(|error| OnnxRouterError::Ort(error.into()))?;
         if !providers.is_empty() {
             builder = builder
@@ -177,15 +193,18 @@ impl OnnxRouter {
                 }
                 _ => None,
             });
+        // The checkpoint contract is finite-context even when the exported
+        // graph uses a dynamic sequence dimension. Always truncate to the
+        // trained length; padding is only needed for legacy fixed-shape graphs.
+        tokenizer
+            .with_truncation(Some(TruncationParams {
+                max_length: manifest.max_length,
+                strategy: TruncationStrategy::LongestFirst,
+                stride: 0,
+                direction: tokenizers::TruncationDirection::Right,
+            }))
+            .map_err(|error| OnnxRouterError::Tokenizer(error.to_string()))?;
         if let Some(length) = static_sequence_length {
-            tokenizer
-                .with_truncation(Some(TruncationParams {
-                    max_length: length.min(manifest.max_length),
-                    strategy: TruncationStrategy::LongestFirst,
-                    stride: 0,
-                    direction: tokenizers::TruncationDirection::Right,
-                }))
-                .map_err(|error| OnnxRouterError::Tokenizer(error.to_string()))?;
             let pad_id = tokenizer.token_to_id("[PAD]").unwrap_or(0);
             tokenizer.with_padding(Some(PaddingParams {
                 strategy: PaddingStrategy::Fixed(length),
@@ -295,6 +314,19 @@ fn resolve_artifact_path(manifest_dir: &Path, raw: &str) -> PathBuf {
     beside_manifest
 }
 
+
+fn configured_intra_threads() -> usize {
+    std::env::var("ARTCRAFT_MCP_SYSTEM1_INTRA_THREADS")
+        .ok()
+        .and_then(|value| value.parse::<usize>().ok())
+        .filter(|value| *value > 0)
+        .unwrap_or_else(|| {
+            std::thread::available_parallelism()
+                .map(|count| count.get().min(8))
+                .unwrap_or(4)
+        })
+}
+
 fn runtime_library_path(manifest_dir: &Path) -> PathBuf {
     for variable in ["ORT_DYLIB_PATH", "ARTCRAFT_ONNXRUNTIME_DLL"] {
         if let Ok(value) = std::env::var(variable) {
@@ -388,9 +420,14 @@ pub fn decision_from_logits(
         .map(|(_, probability)| *probability)
         .fold(0.0_f32, f32::max);
     let margin = (top1 - second).max(0.0);
-    let guardrail_rejected = sigmoid(noul_logit) >= NOUL_GUARD_THRESHOLD;
+    let guardrail_rejected = sigmoid(noul_logit) >= manifest.noul_threshold();
 
-    if guardrail_rejected || (best_index == manifest.out_of_scope_index && top1 >= TOP1_CONFIDENCE_THRESHOLD) {
+    // Noul is an independent injection/out-of-scope veto. A confident Choice
+    // label must not override it: mixed malicious instructions intentionally
+    // contain a valid tool intent precisely to produce that confident label.
+    if guardrail_rejected
+        || (best_index == manifest.out_of_scope_index && top1 >= TOP1_CONFIDENCE_THRESHOLD)
+    {
         return RouteDecision {
             candidates: Vec::new(),
             top1_confidence: top1,

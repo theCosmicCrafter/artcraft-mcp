@@ -38,7 +38,7 @@ rmcp = { version = "3.12", features = [
 ] }
 
 # Async runtime and HTTP transport
-tokio = { version = "1", features = ["rt-multi-thread", "io-std", "macros", "net", "signal", "fs", "sync", "time"] }
+tokio = { version = "1", features = ["rt-multi-thread", "io-std", "io-util", "macros", "net", "signal", "fs", "sync", "time"] }
 tokio-util = { version = "0.7", features = ["rt"] }
 axum = "0.8"
 tower = "0.5"

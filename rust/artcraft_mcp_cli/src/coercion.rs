@@ -29,8 +29,13 @@ fn coerce_value(value: Value, schema: &Value) -> Value {
             if let Ok(n) = s.trim().parse::<i64>() {
                 Value::from(n)
             } else if let Ok(f) = s.trim().parse::<f64>() {
-                // tolerate "5.0" for integer fields
-                Value::from(f as i64)
+                // tolerate exactly integral floats such as "5.0", but never
+                // silently truncate fractional input into a different integer
+                if f.is_finite() && f.fract() == 0.0 && f >= i64::MIN as f64 && f <= i64::MAX as f64 {
+                    Value::from(f as i64)
+                } else {
+                    Value::String(s)
+                }
             } else {
                 Value::String(s)
             }

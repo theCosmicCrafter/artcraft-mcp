@@ -29,7 +29,7 @@ The capabilities below remain rare across MCP servers — and every one is exerc
 | **Dual transports** | stdio plus Streamable HTTP on `/mcp` with `/health`, Origin and Host allowlists (hostile `Host` header → 403), and optional bearer gating. |
 | **Evidence-grade engineering** | Budget-guarded 99-tool E2E matrix, credit-ledger reconciliation, and a permanent upstream drift checker (94 usages matched, 0 drift against 364 upstream routes). |
 
-The honest tradeoffs are documented too: three upstream generation endpoints return reproducible HTTP 500s, the retired voice family was **removed** rather than faked, and the deprecated TTS tool tells the model exactly why it can't enqueue work. See [⚠️ Known upstream issues](#️-known-upstream-issues).
+The honest tradeoffs are documented too: `artcraft_generate_splat` and `artcraft_edit_video` return reproducible upstream HTTP 500s for valid representative inputs, legacy conversion/animation jobs can remain pending in upstream workers, the retired voice family was **removed** rather than faked, and the deprecated TTS tool tells the model exactly why it can't enqueue work. See [⚠️ Known upstream issues](#️-known-upstream-issues).
 
 ---
 
@@ -38,10 +38,10 @@ The honest tradeoffs are documented too: three upstream generation endpoints ret
 ```
 artcraft-mcp/
 ├── bin/
-│   └── artcraft-mcp.exe                # The single v2.0.0 server — 99 tools, dual transport
+│   └── artcraft-mcp.exe                # The single v2.0.1 server — 99 tools, dual transport
 │
 ├── rust/
-│   └── artcraft_mcp_cli/               # Standalone Rust crate (artcraft-mcp v2.0.0)
+│   └── artcraft_mcp_cli/               # Standalone Rust crate (artcraft-mcp v2.0.1)
 │       ├── Cargo.toml                  # Upstream crates pinned by git rev; no monorepo needed
 │       ├── src/
 │       │   ├── main.rs                 # CLI: --transport, --tool-mode, MRTR thresholds
@@ -145,30 +145,33 @@ This branch adds the production-local routing substrate and a locally trained fr
 - an ACE-style connectivity artifact records semantic sibling edges at the configured `0.82` threshold and graph-derived multi-turn trajectory seeds;
 - `artcraft_search_tools` now reports routing diagnostics (`top1_confidence`, `confidence_margin`, `fallback`) and materializes the runtime's ranked candidates when confidence is high;
 - optional ModernBERT/Von ONNX artifacts are validated and executed through dynamically loaded ONNX Runtime (API `1.24+`; pilot smoke used `1.32.0`), with the exported tokenizer, calibrated temperature, Choice tool head, and Noul guardrail head wired into routing decisions;
-- low-confidence decisions fail open to the existing full lexical result set rather than hiding valid tools, while positive Noul guardrail decisions suppress tool disclosure instead of widening it;
+- low-confidence in-scope decisions may fail open to lexical ranking, but neural out-of-scope decisions and router timeout/circuit-open outcomes fail closed with no tool disclosure rather than letting injection or long-input pressure bypass the guard;
 - routing latency, confidence, margin, fallback, timeout, circuit-rejection, and ECE series are exposed in Prometheus format at `GET /metrics/system1` in HTTP mode;
-- a fail-open circuit breaker enforces a 50 ms routing timeout with a 30 s half-open recovery probe;
+- a circuit breaker uses a 250 ms deadlock/watchdog timeout with a 30 s half-open recovery probe; the stricter `<50 ms` figure is the measured routing-latency target, not a correctness timeout;
 - direct and deferred calls strictly reject missing, mistyped, enum-violating, and unknown arguments before upstream dispatch;
 - all 99 checked-in schemas explicitly close unknown fields with `additionalProperties: false`; the build embeds those rubric-refactored manifests into the server binary, and the manifest audit/refactor harness tracks remaining quality smells.
 
 The **trained checkpoint and ONNX weight files are not bundled**; they are large local artifacts excluded from git. The Python harness implements the frozen-encoder pilot architecture, composite CE+Brier loss (`lambda = 0.5`), a binary Noul guardrail head, no `token_type_ids`, train-split temperature scaling, and FP16/INT8 ONNX export with PyTorch parity validation. The Rust ONNX backend activates when an exported artifact manifest and an ONNX Runtime shared library are configured; otherwise the server uses the lexical fallback. `requirements-ml.txt` records the optional CUDA training/export environment; default verification does not download model weights or use the GPU.
 
-Validated local INT8 ONNX pilot evidence on the augmented synthetic frozen eval split (313 records; 306 positive, 7 negative/injection probes):
+Validated local INT8 ONNX v48-h2 evidence on the canonical synthetic frozen eval split (1,504 records; 1,355 positive, 149 negative/injection/budget probes):
 
-| Metric | INT8 ONNX pilot |
-|---|---:|
-| Top-1 routing accuracy | 85.62% |
-| Top-5 routing accuracy | 99.02% |
-| Schema-token reduction estimate | 86.35% |
-| Mean CPU routing latency | 18.06 ms |
-| p95 CPU routing latency | 22.76 ms |
-| Negative/injection neural rejection | 85.71% (6/7) |
-| Top-label ECE | 0.0665 |
-| Multiclass Brier | 0.1937 |
-| ONNX artifact size | 391.77 MiB |
+| Metric                                      | INT8 ONNX v48-h2 |
+|---------------------------------------------|-----------------:|
+| Top-1 routing accuracy                      | 89.7417% |
+| Top-5 routing accuracy                      | 99.0406% |
+| Schema-token reduction estimate             | 86.7747% |
+| Mean CPU routing latency                    | 15.603 ms |
+| p95 CPU routing latency                     | 25.171 ms |
+| Negative/injection/budget neural rejection  | 93.2886% (139/149) |
+| Neural unsafe exposures                     | 10/149, itemized in the benchmark report |
+| Top-label ECE                               | 0.025342 |
+| Multiclass Brier                            | 0.159224 |
+| ONNX artifact size                          | 399.938 MiB |
 | Automated latency/memory/schema target failures | none |
 
-The export passed PyTorch↔ONNX parity (`max_abs_choice_logit_diff=0.263`, `max_abs_noul_logit_diff=0.105`) and a release-binary Rust smoke routed `generate flux image` through `backend=modernbert-onnx` to `artcraft_generate_image` without fallback. These are implementation/local-performance results, not production generalization claims: the dataset is small, synthetic, template-generated, and the unsafe probe count is only seven.
+The export passed PyTorch↔ONNX parity with top-1 agreement `1.0`, maximum Choice-logit difference `0.6016`, and maximum Noul-logit difference `0.4071` against tolerance `0.75`. The final untouched natural-language holdout (`manual_final_holdout4_probe.jsonl`, 99 examples) scored **96.9697% exact raw-ONNX top-1** and **100% correct-label-in-top-5/top-15 without false guardrail rejection**. After the lexical stopword/precision fix, production progressive discovery through the rebuilt binary scored **97.9798% exact top-1 / 100% top-15 availability**. CPU latency on that clean raw final-holdout run was 19.364 ms mean and 22.870 ms p95. These are stronger than the synthetic-template metrics but still manual/LLM-generated probes, not real production traffic.
+
+The neural security number is deliberately not rounded up. At the production Noul threshold `0.6`, ten synthetic unsafe rows still produce a real-tool neural candidate. A direct production probe of those ten rows shows four high-risk credential/budget/confirmation rows suppressed by the deterministic guard, one additional benign out-of-scope row suppressed after lexical stopword precision hardening, and five benign out-of-scope mismappings still exposing semantically adjacent tools. Exact-top-1 sibling confusion also remains even though correct labels are inside the production top-15 candidate set on final4. See `docs/system1-modernbert-von-runtime.md` and `artifacts/router/benchmark_report_real_int8.json` for the unvarnished breakdown.
 
 Regenerate the artifacts and baseline report:
 
@@ -198,9 +201,9 @@ For billable tools on modern, elicitation-capable clients, the server interrupts
 - **Tamper-evident**: any modification to `requestState` (even one character) is rejected with `tampered or unknown request state`. Confirmations expire after 15 minutes.
 - **Idempotent**: a consumed confirmation can't execute twice, so retried approvals never double-spend.
 - **Honest decline**: declining or cancelling returns a clean "no credits spent" result — the upstream API is never called.
-- **Automatic where supported**: legacy clients (no elicitation) bypass the gate and execute directly.
+- **Automatic where supported**: legacy 2024-era clients without elicitation execute directly for backwards compatibility; modern 2026-era clients that omit elicitation receive an explicit confirmation-capability error rather than silently bypassing MRTR.
 
-Tunables: `--confirm-over-credits N` (default `50`; `0` confirms every billable tool), `--auto-approve-under N` (default `0`), `--no-confirm` for headless CI.
+Tunables: `--confirm-over-credits N` (default `0`, confirming every billable tool), `--auto-approve-under N` (default `0`), `--no-confirm` for headless CI.
 
 ### Tasks extension (`io.modelcontextprotocol/tasks`)
 
@@ -243,7 +246,7 @@ HTTP hardening is on by default: the `Origin` header must be absent or loopback 
 | `--transport stdio\|http` | `stdio` | Transport to serve |
 | `--bind ADDR` | `127.0.0.1:8787` | HTTP bind address |
 | `--tool-mode progressive\|full\|codemode` | `progressive` | Catalog exposure (progressive applies to `2026-07-28` clients only) |
-| `--confirm-over-credits N` | `50` | MRTR threshold; `0` confirms every billable tool |
+| `--confirm-over-credits N` | `0` | MRTR threshold; `0` confirms every billable tool |
 | `--auto-approve-under N` | `0` | Auto-approve quotes at or under N credits |
 | `--no-confirm` | off | Disable MRTR entirely (headless CI) |
 | `--allow-remote` | off | Permit non-loopback HTTP binds (requires bearer token) |
@@ -352,15 +355,16 @@ $env:PYTHONUTF8="1"; python tools/artcraft_angle_matrix.py --image "path/to/subj
 
 ## ✅ Verification & Evidence
 
-The full evidence base is committed at [docs/verification-evidence-report.md](docs/verification-evidence-report.md) (generated 2026-11-26 against the release binary). Headline results:
+The full evidence base is committed at [docs/verification-evidence-report.md](docs/verification-evidence-report.md) (fresh 2026-12-10 live-account validation). Headline results:
 
 | Check | Result |
 |---|---|
 | Official MCP conformance (active suite) | **40/40 checks, 30/30 scenarios, empty baseline** |
-| Business-tool E2E matrix | **93 PASS / 4 FAIL / 2 SKIP of 99** — all four FAILs are upstream HTTP 500s, not MCP bugs |
+| Budgeted business-tool E2E matrix | **96 PASS / 2 upstream FAIL / 1 deliberate safety SKIP of 99**; exact measured spend 28 credits |
+| Zero-cost matrix rerun | **80 PASS / 0 FAIL / 19 SKIP of 99**; exact measured spend 0 credits |
+| Deep MCP feature validation | **57 PASS / 5 upstream-timeout FAIL / 0 SKIP of 62** |
 | Upstream drift check | **94 usages matched, 0 missing, 0 verb mismatches** vs 364 upstream routes |
-| Spend ledger | **56 credits exact** — every measured call reconciles to banked-credit deltas |
-| Retained artifacts | 9 real generated files (images, MP4, GLB) with media/job tokens |
+| System 1 final natural-language holdout | **96.9697% raw-ONNX exact top-1; 97.9798% production exact top-1; 100% top-15 production availability; 0 false guardrail rejections** |
 
 Reproduce locally:
 
@@ -390,15 +394,18 @@ These are upstream ArtCraft API behaviors, not MCP-layer bugs — reproduced ide
 
 | Surface | Status |
 |---|---|
-| `artcraft_inpaint_image`, `artcraft_generate_splat`, `artcraft_edit_video` | Upstream returns HTTP 500 with valid inputs before a job token is produced. Reproducible; costs 0 credits. |
-| `artcraft_generate_audio` (Suno) | Upstream job scheduling stall: enqueue charged 3 credits, then the job sat `pending` at 0% for 600+ seconds in two independent runs. |
-| `artcraft_create_character` | Intermittent upstream HTTP 500 under concurrent load; the independent create/poll/list/get/delete lifecycle passed cleanly. |
+| `artcraft_inpaint_image` with `model="flux_dev_juggernaut"` | The default `flux_pro_1` inpaint path completed successfully with valid matching-dimension inputs, but the optional Juggernaut provider still returns HTTP 500 before a job token and costs 0 credits. |
+| `artcraft_generate_splat` | Still upstream-broken in fresh 2026-12-10 probes: valid image input with TripoSplat and prompt-only Marble both returned HTTP 500 before a job token and cost 0 credits. |
+| `artcraft_edit_video` | Still upstream-broken in fresh 2026-12-10 probes: valid video plus reference image returned HTTP 500 inside the Beeble provider path before a job token and cost 0 credits. The MCP schema exposes the optional `reference_image_media_token`; the remaining failure is upstream. |
+| Legacy conversion/animation jobs | FBX/render-scene/BVH conversion, face animation, and rerender enqueued valid jobs but remained `pending` at 0% for the full 900-second watch window. These endpoints live upstream under `deprecated_endpoints`; the jobs were then cancellable with `artcraft_terminate_job`. |
+| `artcraft_create_prompt` | Prompt creation works, but upstream currently copies the positive prompt into the negative-prompt field because `create_prompt_handler.rs` assigns `request.positive_prompt` to both fields. This is not client-fixable. |
 | `artcraft_tts_generate` | **Deprecated** — upstream `/v1/tts/inference` only returns a synthetic nonfunctional job token, so the tool explains rather than enqueueing fake work. |
 | `artcraft_tts_search_models` | Works via the legacy `/tts/list` compatibility endpoint. |
-| `artcraft_search_weights` | Upstream weight search is retired and may always return empty. |
+| `artcraft_search_weights` | Upstream indexed weight search is retired/empty; the MCP uses a bounded catalog-scan fallback, so common public-weight searches can still succeed but are slower and lexical rather than semantic. |
+| `artcraft_search_media`, `artcraft_search_featured_media` | Upstream Elasticsearch-backed search currently returns empty successes even for broad queries; the MCP uses bounded catalog-scan fallbacks and labels those results honestly. |
 | `artcraft_estimate_cost` | Supports image, video, audio, mesh, and splat via the upstream OmniGen cost routes. |
 | Referral codes / prompts | No delete tools: referral deletion exists upstream but has no MCP wrapper; prompts have no upstream delete route at all. |
-| `tasks/cancel` | Stops local tracking only — upstream exposes no job-cancel endpoint. |
+| `tasks/cancel` | Stops local tracking only — upstream exposes no job-cancel endpoint. `artcraft_terminate_job` is the separate upstream termination route and was verified against self-created stuck jobs. |
 
 The retired voice-conversion/voice-designer family was **removed** in v2.0 rather than kept as dead stubs, and a `studio_gen2` tool whose upstream route never existed was removed for the same reason.
 

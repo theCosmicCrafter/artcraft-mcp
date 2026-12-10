@@ -95,6 +95,24 @@ nul
 *.whl
 .eggs/
 
-# E2E matrix reports contain live Stripe checkout session URLs — never commit
+# E2E matrix reports contain live account object identifiers and can contain
+# Stripe checkout session URLs — never commit them.
+tools/e2e_matrix_report.json
+tools/e2e_matrix_report_full.json
 tools/e2e_matrix_report_final.json
 tools/e2e_matrix_evidence.json
+tools/*_log.json
+
+# Raw live-validation evidence can contain account object identifiers, machine
+# paths, checkout URLs, or recovery state. Keep it local; commit only the
+# scrubbed human-readable report in docs/.
+artifacts/live-validation/
+
+# Large or regenerable router training/export diagnostics. Canonical datasets,
+# benchmark JSON, probe fixtures, and curated final evidence are tracked
+# explicitly; the remaining local experiment iterations are ignored rather than
+# deleted. Once a curated evidence file is tracked, these ignore rules do not
+# affect it.
+artifacts/router/*
+artifacts/create_holdout_probe.py
+artifacts/status-current.txt

@@ -55,7 +55,7 @@ pub struct Cli {
     pub tool_mode: ToolMode,
 
     /// Confirm before jobs estimated above this many credits (0 = confirm everything billable).
-    #[arg(long, default_value_t = 50)]
+    #[arg(long, default_value_t = 0)]
     pub confirm_over_credits: u64,
 
     /// Auto-approve jobs estimated at or under this many credits.
@@ -93,5 +93,17 @@ async fn main() -> anyhow::Result<()> {
     match cli.transport {
         Transport::Stdio => server::serve_stdio(cli).await,
         Transport::Http => server::serve_http(cli).await,
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use clap::Parser;
+
+    #[test]
+    fn cost_confirmation_defaults_to_every_billable_generation() {
+        let cli = Cli::try_parse_from(["artcraft-mcp"]).expect("default CLI parses");
+        assert_eq!(cli.confirm_over_credits, 0);
     }
 }

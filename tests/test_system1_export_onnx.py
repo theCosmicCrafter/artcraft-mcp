@@ -6,6 +6,7 @@ import pytest
 
 from tools.system1_export_onnx import (
     build_export_manifest,
+    compress_fp32_initializers_to_fp16_storage,
     export_onnx,
     int8_intermediate_path,
     logits_parity,
@@ -122,11 +123,12 @@ def test_embedding_rows_int8_rewrites_gather_weight_through_standard_dequantize(
     initializers = {item.name: item for item in quantized.graph.initializer}
     assert "emb" not in initializers
     assert initializers["emb.int8"].data_type == TensorProto.INT8
-    assert initializers["emb.int8_scale"].dims == [2]
-    assert [node.op_type for node in quantized.graph.node] == ["Gather", "DequantizeLinear"]
+    assert initializers["emb.int8_scale"].dims == [2, 1]
+    assert [node.op_type for node in quantized.graph.node] == ["Gather", "Gather", "DequantizeLinear", "Mul"]
     assert quantized.graph.node[0].input[0] == "emb.int8"
     assert quantized.graph.node[0].output == ["emb.int8_gathered"]
-    assert quantized.graph.node[1].output == ["embedded"]
+    assert quantized.graph.node[1].input == ["emb.int8_scale", "indices"]
+    assert quantized.graph.node[3].output == ["embedded"]
 
 
 def test_int8_export_uses_fast_weight_only_transformer_quantization():
@@ -136,3 +138,31 @@ def test_int8_export_uses_fast_weight_only_transformer_quantization():
     assert "accuracy_level=4" in source
     assert "quantize_embedding_int8" in source
     assert "quantize_dynamic" not in source
+
+
+def test_fp16_storage_compression_inserts_cast_and_halves_initializer_bytes():
+    onnx = pytest.importorskip("onnx")
+    np = pytest.importorskip("numpy")
+    from onnx import TensorProto, helper, numpy_helper
+
+    weight = numpy_helper.from_array(np.array([[1.0, 2.0], [3.0, 4.0]], dtype=np.float32), "head.weight")
+    matmul = helper.make_node("MatMul", ["input", "head.weight"], ["output"], name="head_matmul")
+    graph = helper.make_graph(
+        [matmul],
+        "fp16-storage-test",
+        [helper.make_tensor_value_info("input", TensorProto.FLOAT, [1, 2])],
+        [helper.make_tensor_value_info("output", TensorProto.FLOAT, [1, 2])],
+        [weight],
+    )
+    model = helper.make_model(graph, opset_imports=[helper.make_opsetid("", 18)])
+
+    compressed = compress_fp32_initializers_to_fp16_storage(model, ["head.weight"])
+    assert compressed == ["head.weight"]
+    initializers = {item.name: item for item in model.graph.initializer}
+    assert "head.weight" not in initializers
+    assert initializers["head.weight.fp16"].data_type == TensorProto.FLOAT16
+    assert len(initializers["head.weight.fp16"].raw_data) * 2 == len(weight.raw_data)
+    assert [node.op_type for node in model.graph.node] == ["Cast", "MatMul"]
+    assert model.graph.node[0].input == ["head.weight.fp16"]
+    assert model.graph.node[0].output == ["head.weight"]
+    onnx.checker.check_model(model)

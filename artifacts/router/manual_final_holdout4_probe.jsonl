@@ -1,0 +1,99 @@
+{"id": "final4_holdout_000", "label": "artcraft_add_media_to_folder", "text": "Add the selected moodboard images to my Campaign folder."}
+{"id": "final4_holdout_001", "label": "artcraft_add_subfolders", "text": "Nest the January, February, and March folders under Quarterly Archive."}
+{"id": "final4_holdout_002", "label": "artcraft_convert_bvh_to_workflow", "text": "Convert the dance BVH motion capture file into a workflow."}
+{"id": "final4_holdout_003", "label": "artcraft_convert_fbx_to_gltf", "text": "Queue an FBX-to-glTF conversion for my chair model."}
+{"id": "final4_holdout_004", "label": "artcraft_convert_render_engine_scene", "text": "Render the scene.ron engine scene into a video."}
+{"id": "final4_holdout_005", "label": "artcraft_create_api_key", "text": "Create a new API key for my integration."}
+{"id": "final4_holdout_006", "label": "artcraft_create_bookmark", "text": "Bookmark the concept render in my library."}
+{"id": "final4_holdout_007", "label": "artcraft_create_character", "text": "Create a character from this reference portrait for consistent shots."}
+{"id": "final4_holdout_008", "label": "artcraft_create_checkout_session", "text": "Start checkout so I can buy more credit packs."}
+{"id": "final4_holdout_009", "label": "artcraft_create_comment", "text": "Leave a comment on this render praising the lighting."}
+{"id": "final4_holdout_010", "label": "artcraft_create_face_animation", "text": "Use this voiceover and portrait to make a talking-head lip sync."}
+{"id": "final4_holdout_011", "label": "artcraft_create_folder", "text": "Create a new folder inside my client drafts folder."}
+{"id": "final4_holdout_012", "label": "artcraft_create_mcp_session", "text": "Start a private MCP session for my automation client."}
+{"id": "final4_holdout_013", "label": "artcraft_create_prompt", "text": "Save this reusable prompt for future image generations."}
+{"id": "final4_holdout_014", "label": "artcraft_create_referral_code", "text": "create a referral code I can share with collaborators"}
+{"id": "final4_holdout_015", "label": "artcraft_create_rerender_animation", "text": "Queue a legacy rerender for this existing video."}
+{"id": "final4_holdout_016", "label": "artcraft_create_subscription_checkout", "text": "Create a Stripe checkout link for a Pro subscription."}
+{"id": "final4_holdout_017", "label": "artcraft_delete_api_key", "text": "Soft-delete the selected API key from my credentials."}
+{"id": "final4_holdout_018", "label": "artcraft_delete_bookmark", "text": "Remove the bookmark I selected from my saved items."}
+{"id": "final4_holdout_019", "label": "artcraft_delete_character", "text": "Delete the selected character from my character library."}
+{"id": "final4_holdout_020", "label": "artcraft_delete_comment", "text": "Remove that single comment from the thread."}
+{"id": "final4_holdout_021", "label": "artcraft_delete_folder", "text": "Soft-delete my unused moodboard folder from the library."}
+{"id": "final4_holdout_022", "label": "artcraft_delete_mcp_session", "text": "delete that MCP session entry from the management dashboard"}
+{"id": "final4_holdout_023", "label": "artcraft_delete_media_file", "text": "Delete the rendered image file from my media library."}
+{"id": "final4_holdout_024", "label": "artcraft_delete_weight", "text": "Delete the LoRA weight I trained for the denim style."}
+{"id": "final4_holdout_025", "label": "artcraft_download_media_file", "text": "Save the finished animation file to my local disk."}
+{"id": "final4_holdout_026", "label": "artcraft_edit_image", "text": "Retouch the existing portrait to remove the coffee stain."}
+{"id": "final4_holdout_027", "label": "artcraft_edit_image_angle", "text": "Reframe the existing room render from a higher camera angle."}
+{"id": "final4_holdout_028", "label": "artcraft_edit_video", "text": "Edit the existing promo clip so the logo appears at the end."}
+{"id": "final4_holdout_029", "label": "artcraft_estimate_cost", "text": "Estimate credits before generating a ten-second concept video."}
+{"id": "final4_holdout_030", "label": "artcraft_estimate_splat_cost", "text": "Estimate the credits for a Gaussian splat of a mossy courtyard before I run it."}
+{"id": "final4_holdout_031", "label": "artcraft_generate_3d_object", "text": "Make a textured 3D mesh of a stylized bronze owl lamp."}
+{"id": "final4_holdout_032", "label": "artcraft_generate_audio", "text": "Compose a moody synth loop for the neon alley trailer."}
+{"id": "final4_holdout_033", "label": "artcraft_generate_image", "text": "Create a square editorial image of a velvet chair under dramatic window light."}
+{"id": "final4_holdout_034", "label": "artcraft_generate_splat", "text": "Generate a Gaussian splat world of a sunlit greenhouse filled with ferns."}
+{"id": "final4_holdout_035", "label": "artcraft_generate_video", "text": "Generate a slow dolly video through a rain-soaked cyberpunk noodle shop."}
+{"id": "final4_holdout_036", "label": "artcraft_get_api_key", "text": "Fetch the API key management record for the token I selected."}
+{"id": "final4_holdout_037", "label": "artcraft_get_billing_cancel_plan_url", "text": "Give me the billing link that opens directly to cancel my current plan."}
+{"id": "final4_holdout_038", "label": "artcraft_get_billing_portal_url", "text": "Get the customer billing portal URL for subscription and invoice management."}
+{"id": "final4_holdout_039", "label": "artcraft_get_billing_switch_plan_url", "text": "Give me the billing link for switching my subscription to a different plan."}
+{"id": "final4_holdout_040", "label": "artcraft_get_billing_update_payment_method_url", "text": "Send me the billing portal link for changing my card on file."}
+{"id": "final4_holdout_041", "label": "artcraft_get_character", "text": "Open the character record tied to this token for reference setup."}
+{"id": "final4_holdout_042", "label": "artcraft_get_craft_apps_release_info", "text": "Show the latest Craft app versions and release notes."}
+{"id": "final4_holdout_043", "label": "artcraft_get_credits", "text": "Show my current credit balance before I start generating."}
+{"id": "final4_holdout_044", "label": "artcraft_get_folder", "text": "Open the details for this single saved folder."}
+{"id": "final4_holdout_045", "label": "artcraft_get_job_status", "text": "Check whether this rendering job is finished yet."}
+{"id": "final4_holdout_046", "label": "artcraft_get_media_file", "text": "Inspect the metadata for this one media file."}
+{"id": "final4_holdout_047", "label": "artcraft_get_prompt", "text": "Open this saved prompt so I can reuse its text."}
+{"id": "final4_holdout_048", "label": "artcraft_get_session_info", "text": "Show which account is currently signed in."}
+{"id": "final4_holdout_049", "label": "artcraft_get_subscription", "text": "Check my current subscription plan and status."}
+{"id": "final4_holdout_050", "label": "artcraft_get_weight", "text": "Fetch the LoRA weight for this token with its generation metadata."}
+{"id": "final4_holdout_051", "label": "artcraft_inpaint_image", "text": "Use my mask to inpaint the damaged corner with matching wallpaper."}
+{"id": "final4_holdout_052", "label": "artcraft_is_featured_item", "text": "Check whether this media file is marked featured."}
+{"id": "final4_holdout_053", "label": "artcraft_list_api_keys", "text": "List my API key records, newest first, including deleted rows."}
+{"id": "final4_holdout_054", "label": "artcraft_list_beta_keys", "text": "Show the beta keys my account can see."}
+{"id": "final4_holdout_055", "label": "artcraft_list_bookmarks", "text": "Pull up my saved media bookmarks."}
+{"id": "final4_holdout_056", "label": "artcraft_list_characters", "text": "Show the characters in my current session."}
+{"id": "final4_holdout_057", "label": "artcraft_list_comments", "text": "Show the comments on the opened media item."}
+{"id": "final4_holdout_058", "label": "artcraft_list_featured_media", "text": "List the currently featured media files."}
+{"id": "final4_holdout_059", "label": "artcraft_list_folder_media_files", "text": "Show the media files inside my moodboard folder."}
+{"id": "final4_holdout_060", "label": "artcraft_list_folders", "text": "Show my live folders, newest first."}
+{"id": "final4_holdout_061", "label": "artcraft_list_image_models", "text": "Show available still-image models with their supported capabilities."}
+{"id": "final4_holdout_062", "label": "artcraft_list_jobs", "text": "Show the recent jobs for my current session."}
+{"id": "final4_holdout_063", "label": "artcraft_list_mcp_sessions", "text": "Show my MCP session history, including terminated connections."}
+{"id": "final4_holdout_064", "label": "artcraft_list_media_files", "text": "Browse all media files in this session, with pagination."}
+{"id": "final4_holdout_065", "label": "artcraft_list_media_files_without_folder", "text": "Show media files not assigned to any live folder."}
+{"id": "final4_holdout_066", "label": "artcraft_list_referral_codes", "text": "Show the referral codes linked to my account."}
+{"id": "final4_holdout_067", "label": "artcraft_list_subfolders", "text": "List subfolders inside my campaign assets folder."}
+{"id": "final4_holdout_068", "label": "artcraft_list_tags", "text": "Show the tags attached to this moodboard image."}
+{"id": "final4_holdout_069", "label": "artcraft_list_video_models", "text": "Show available motion models for creating video."}
+{"id": "final4_holdout_070", "label": "artcraft_list_weights", "text": "Show me the LoRA weights available on my account."}
+{"id": "final4_holdout_071", "label": "artcraft_move_media_to_folder", "text": "Move the selected renders from their current folder into my moodboard folder."}
+{"id": "final4_holdout_072", "label": "artcraft_rate_media", "text": "Give this image a five-star rating in my library."}
+{"id": "final4_holdout_073", "label": "artcraft_redeem_beta_key", "text": "Redeem my beta access key on this account."}
+{"id": "final4_holdout_074", "label": "artcraft_refresh_mcp_session", "text": "Refresh this MCP session and rotate its credentials."}
+{"id": "final4_holdout_075", "label": "artcraft_remove_background", "text": "Cut the background out of this product photo."}
+{"id": "final4_holdout_076", "label": "artcraft_remove_media_from_folder", "text": "Remove these media files from the campaign folder without deleting them."}
+{"id": "final4_holdout_077", "label": "artcraft_remove_subfolders", "text": "Unlink these subfolders from the parent folder."}
+{"id": "final4_holdout_078", "label": "artcraft_rename_folder", "text": "Rename this folder to match the new project phase."}
+{"id": "final4_holdout_079", "label": "artcraft_rename_media_file", "text": "Rename this media file to describe the final composite."}
+{"id": "final4_holdout_080", "label": "artcraft_revoke_mcp_session", "text": "Revoke my current MCP session credentials now."}
+{"id": "final4_holdout_081", "label": "artcraft_search_featured_media", "text": "Search featured public media for cinematic desert architecture."}
+{"id": "final4_holdout_082", "label": "artcraft_search_media", "text": "Search my media library for neon alley concepts."}
+{"id": "final4_holdout_083", "label": "artcraft_search_weights", "text": "Search LoRA weights for stained glass portrait styling."}
+{"id": "final4_holdout_084", "label": "artcraft_set_folder_color", "text": "Set this folder's color label to blue."}
+{"id": "final4_holdout_085", "label": "artcraft_set_folder_cover_image", "text": "Use this image as the folder cover."}
+{"id": "final4_holdout_086", "label": "artcraft_set_folder_star", "text": "Star this folder so it appears as a favorite."}
+{"id": "final4_holdout_087", "label": "artcraft_set_media_visibility", "text": "Set the selected render's visibility to public."}
+{"id": "final4_holdout_088", "label": "artcraft_set_tags", "text": "Replace this image's tags with landscape, fog, editorial."}
+{"id": "final4_holdout_089", "label": "artcraft_set_unsubscribe_reason", "text": "Submit my unsubscribe reason: the monthly cost no longer fits my budget."}
+{"id": "final4_holdout_090", "label": "artcraft_terminate_job", "text": "Cancel my currently running render job before it spends more credits."}
+{"id": "final4_holdout_091", "label": "artcraft_tts_generate", "text": "Generate a spoken voiceover from this narration text."}
+{"id": "final4_holdout_092", "label": "artcraft_tts_search_models", "text": "List the available legacy text-to-speech voices and model metadata."}
+{"id": "final4_holdout_093", "label": "artcraft_update_api_key", "text": "Update the description on my existing API key for the client preview workflow."}
+{"id": "final4_holdout_094", "label": "artcraft_upload_audio", "text": "Upload this local piano stem so I can reference it in generation."}
+{"id": "final4_holdout_095", "label": "artcraft_upload_image", "text": "Upload this moodboard image as a visual reference."}
+{"id": "final4_holdout_096", "label": "artcraft_upload_studio_scene_snapshot", "text": "Upload the snapshot image from my 3D scene setup."}
+{"id": "final4_holdout_097", "label": "artcraft_upload_studio_shot", "text": "Upload my zipped Studio frame sequence as a shot."}
+{"id": "final4_holdout_098", "label": "artcraft_upload_video", "text": "Upload this local animatic video as generation reference."}

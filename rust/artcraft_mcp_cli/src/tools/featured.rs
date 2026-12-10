@@ -18,11 +18,12 @@ pub fn tools() -> Vec<Tool> {
             "filter_engine_categories":{"type":"string","description":"Comma-separated engine categories"},
             "filter_products":{"type":"string","description":"Comma-separated product categories"}
         }), &[])) },
-        Tool { name: "artcraft_search_featured_media".into(), description: "Search public featured media files by text.".into(), input_schema: Some(schema(json!({
-            "query":{"type":"string"},
+        Tool { name: "artcraft_search_featured_media".into(), description: "Search public featured media files by text. Uses upstream indexed search when available; empty indexed results fall back to a bounded scan of the public featured catalog.".into(), input_schema: Some(schema(json!({
+            "query":{"type":"string","minLength":1},
             "filter_media_classes":{"type":"string"},
             "filter_media_type":{"type":"string"},
-            "filter_engine_categories":{"type":"string"}
+            "filter_engine_categories":{"type":"string"},
+            "filter_products":{"type":"string","description":"Comma-separated product categories"}
         }), &["query"])) },
         Tool { name: "artcraft_is_featured_item".into(), description: "Check whether a user, media file, or model weight is featured.".into(), input_schema: Some(schema(json!({
             "entity_type":{"type":"string","enum":["user","media_file","model_weight"]},
@@ -144,6 +145,71 @@ pub async fn list_featured_media(
     Ok(content(text))
 }
 
+const FEATURED_SEARCH_FALLBACK_MAX_PAGES: u64 = 50;
+const FEATURED_SEARCH_FALLBACK_MAX_RESULTS: usize = 50;
+
+async fn scan_featured_media_fallback(
+    arguments: &Value,
+    client: &ArtCraftClient,
+    query: &str,
+) -> Result<(Vec<Value>, usize, bool)> {
+    let mut matches = Vec::new();
+    let mut scanned = 0usize;
+    let mut cursor: Option<String> = None;
+    for _ in 0..FEATURED_SEARCH_FALLBACK_MAX_PAGES {
+        let mut url = client.absolute_url("/v1/media_files/list_featured");
+        let mut parts = vec![
+            ("page_size", "100".to_string()),
+            (
+                "filter_media_classes",
+                opt_str(arguments, "filter_media_classes"),
+            ),
+            (
+                "filter_media_type",
+                opt_str(arguments, "filter_media_type"),
+            ),
+            (
+                "filter_engine_categories",
+                opt_str(arguments, "filter_engine_categories"),
+            ),
+            ("filter_products", opt_str(arguments, "filter_products")),
+        ];
+        if let Some(cursor_value) = cursor.clone() {
+            parts.push(("cursor", cursor_value));
+        }
+        append_query(&mut url, parts);
+        let response = raw_json_get(&url, client).await?;
+        let rows = response
+            .get("results")
+            .and_then(|v| v.as_array())
+            .cloned()
+            .unwrap_or_default();
+        scanned += rows.len();
+        for item in rows {
+            if crate::tools::media::media_item_matches_query(&item, query) {
+                matches.push(item);
+                if matches.len() >= FEATURED_SEARCH_FALLBACK_MAX_RESULTS {
+                    return Ok((matches, scanned, false));
+                }
+            }
+        }
+        let next = response
+            .pointer("/pagination/maybe_next")
+            .and_then(|v| v.as_str())
+            .map(|v| v.to_string());
+        if next.is_none() {
+            return Ok((matches, scanned, true));
+        }
+        if next == cursor {
+            // A repeated cursor means the upstream pagination contract is broken;
+            // report the scan honestly as incomplete rather than full coverage.
+            return Ok((matches, scanned, false));
+        }
+        cursor = next;
+    }
+    Ok((matches, scanned, false))
+}
+
 pub async fn search_featured_media(
     arguments: Value,
     client: &ArtCraftClient,
@@ -151,6 +217,9 @@ pub async fn search_featured_media(
     let query = arguments["query"]
         .as_str()
         .ok_or_else(|| anyhow!("query is required"))?;
+    if query.trim().is_empty() {
+        return Err(anyhow!("query must not be empty"));
+    }
     let mut url = client.absolute_url("/v1/media_files/search_featured");
     append_query(
         &mut url,
@@ -168,16 +237,43 @@ pub async fn search_featured_media(
                 "filter_engine_categories",
                 opt_str(&arguments, "filter_engine_categories"),
             ),
+            ("filter_products", opt_str(&arguments, "filter_products")),
         ],
     );
     let response = raw_json_get(&url, client).await?;
-    let rows = response
+    let mut items = response
         .get("results")
         .and_then(|v| v.as_array())
-        .map(|a| a.iter().map(media_line).collect::<Vec<_>>())
+        .cloned()
         .unwrap_or_default();
+    let mut fallback_scan = None;
+    if items.is_empty() {
+        // Hosted featured-media search also depends on the retired/empty
+        // Elasticsearch index. Fall back to the public paginated catalog.
+        let (fallback_items, scanned, complete) = scan_featured_media_fallback(&arguments, client, query).await?;
+        fallback_scan = Some((scanned, complete));
+        if !fallback_items.is_empty() {
+            items = fallback_items;
+        }
+    }
+    let rows = items.iter().map(media_line).collect::<Vec<_>>();
     Ok(content(if rows.is_empty() {
-        "No featured media matched.".into()
+        if let Some((scanned, false)) = fallback_scan {
+            format!(
+                "No featured media matched in the first {} scanned catalog entries. The upstream indexed search returned none and the bounded fallback scan did not cover the whole catalog.",
+                scanned
+            )
+        } else {
+            "No featured media matched.".into()
+        }
+    } else if let Some((scanned, complete)) = fallback_scan {
+        format!(
+            "Found {} featured media files by scanning {} catalog entries{} (upstream indexed media search returned none):\n{}",
+            rows.len(),
+            scanned,
+            if complete { "" } else { " before the bounded fallback scan completed" },
+            rows.join("\n")
+        )
     } else {
         format!(
             "Found {} featured media files:\n{}",

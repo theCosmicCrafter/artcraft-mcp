@@ -1,0 +1,799 @@
+{
+  "audit": {
+    "model": "openai/gpt-5.5",
+    "removed_examples": 7,
+    "report": "artifacts/router/llm_terse_utterances_v1_audited.audit-report.json",
+    "source_cache": "artifacts/router/llm_terse_utterances_v1_gpt55.json"
+  },
+  "failures": [],
+  "generated_at": "2026-12-10T19:32:16Z",
+  "model": "openai/gpt-5.5",
+  "utterances": {
+    "artcraft_add_media_to_folder": [
+      "add these media files to this folder",
+      "put selected media in this folder",
+      "attach these media files to folder",
+      "place my renders in this folder",
+      "add that media batch to folder",
+      "file these images in this folder"
+    ],
+    "artcraft_add_subfolders": [
+      "add these subfolders under parent folder",
+      "nest my folders inside this folder",
+      "put these folders under that folder",
+      "make these folders subfolders here",
+      "reparent my folders to this folder",
+      "add child folders to this folder"
+    ],
+    "artcraft_convert_bvh_to_workflow": [
+      "convert this BVH to workflow",
+      "make workflow from this BVH",
+      "queue BVH workflow conversion",
+      "turn that BVH into workflow",
+      "create workflow from BVH file",
+      "convert my BVH animation workflow"
+    ],
+    "artcraft_convert_fbx_to_gltf": [
+      "convert this FBX to glTF",
+      "make glTF from this FBX",
+      "queue FBX to glTF conversion",
+      "turn that FBX into glTF",
+      "convert my FBX model",
+      "create glTF from FBX file"
+    ],
+    "artcraft_convert_render_engine_scene": [
+      "render this engine scene to video",
+      "convert this scene to video",
+      "queue scene video conversion",
+      "make video from this scene",
+      "render that scene file as video",
+      "convert my GLB scene to video"
+    ],
+    "artcraft_create_api_key": [
+      "create an API key",
+      "make new API credentials",
+      "generate my API key",
+      "new ArtCraft API key",
+      "create a new API token",
+      "issue a developer key"
+    ],
+    "artcraft_create_bookmark": [
+      "bookmark this image",
+      "bookmark that render",
+      "add this media bookmark",
+      "favorite this video",
+      "bookmark this media file",
+      "add this clip to bookmarks"
+    ],
+    "artcraft_create_character": [
+      "create character from this image",
+      "make a character from reference",
+      "build character using this portrait",
+      "new character from reference photo",
+      "turn this image into character",
+      "make ArtCraft character from photo"
+    ],
+    "artcraft_create_checkout_session": [
+      "buy more credits",
+      "purchase a credit pack",
+      "open credit checkout",
+      "start checkout for credits",
+      "get more generation credits",
+      "create credits purchase session"
+    ],
+    "artcraft_create_comment": [
+      "comment on this image",
+      "add comment to that render",
+      "post comment on this video",
+      "write comment for this media",
+      "leave comment on this clip",
+      "add my comment here"
+    ],
+    "artcraft_create_face_animation": [
+      "lip sync this image to audio",
+      "animate this photo with wav",
+      "make this portrait talk to audio",
+      "create talking face from image audio",
+      "lipsync this face with audio",
+      "queue face animation from photo wav"
+    ],
+    "artcraft_create_folder": [
+      "create a new folder",
+      "make a folder here",
+      "create folder in my folders",
+      "make new project folder",
+      "create child folder here",
+      "save a new folder"
+    ],
+    "artcraft_create_mcp_session": [
+      "create private MCP session",
+      "make a new MCP session",
+      "generate MCP session tokens",
+      "open a private MCP session",
+      "start new MCP client session",
+      "create MCP private login"
+    ],
+    "artcraft_create_prompt": [
+      "create this prompt",
+      "save this prompt",
+      "make a reusable prompt",
+      "store this prompt text",
+      "create prompt for generations",
+      "save a future prompt"
+    ],
+    "artcraft_create_referral_code": [
+      "create my referral code",
+      "make a referral code",
+      "generate new referral code",
+      "set up referral code",
+      "issue referral code",
+      "create account referral code"
+    ],
+    "artcraft_create_rerender_animation": [
+      "rerender this video animation",
+      "queue this animation rerender",
+      "start legacy video rerender",
+      "rerender that animation video",
+      "queue rerender for this video",
+      "create rerender from this clip"
+    ],
+    "artcraft_create_subscription_checkout": [
+      "create subscription checkout link",
+      "upgrade to Pro checkout",
+      "subscribe to Basic plan",
+      "start Max subscription checkout",
+      "make plan upgrade link",
+      "open subscription checkout"
+    ],
+    "artcraft_delete_api_key": [
+      "delete this API key",
+      "revoke that API key",
+      "remove this API credential",
+      "disable that API key",
+      "delete my old key",
+      "revoke this access key"
+    ],
+    "artcraft_delete_bookmark": [
+      "delete this bookmark",
+      "remove that bookmark",
+      "unbookmark this item",
+      "clear this saved bookmark",
+      "delete my saved bookmark",
+      "remove this community bookmark"
+    ],
+    "artcraft_delete_character": [
+      "delete this character",
+      "remove that character",
+      "erase my character",
+      "destroy this character",
+      "remove my avatar character",
+      "delete that ArtCraft character"
+    ],
+    "artcraft_delete_comment": [
+      "remove this comment",
+      "erase that comment",
+      "delete my comment",
+      "trash this reply",
+      "remove the flagged comment",
+      "wipe that posted comment"
+    ],
+    "artcraft_delete_folder": [
+      "remove this folder",
+      "trash that folder",
+      "delete my folder",
+      "erase this folder",
+      "soft delete that folder",
+      "remove the empty folder"
+    ],
+    "artcraft_delete_mcp_session": [
+      "terminate this MCP session",
+      "end that MCP session",
+      "revoke this MCP session",
+      "cancel the MCP session",
+      "stop my MCP session",
+      "kill that MCP session"
+    ],
+    "artcraft_delete_media_file": [
+      "remove this media file",
+      "delete that render",
+      "erase this image",
+      "trash my video file",
+      "wipe that audio file",
+      "remove this wav file"
+    ],
+    "artcraft_delete_weight": [
+      "remove this LoRA",
+      "delete that weight",
+      "erase my LoRA weight",
+      "trash this checkpoint weight",
+      "wipe that trained weight",
+      "remove this model weight"
+    ],
+    "artcraft_download_media_file": [
+      "download this image locally",
+      "save that render to disk",
+      "download this wav file",
+      "export this video locally",
+      "save this mesh locally",
+      "download that splat file"
+    ],
+    "artcraft_edit_image": [
+      "edit this image",
+      "retouch that picture",
+      "change this render background",
+      "make this image brighter",
+      "remove object from image",
+      "replace this image background"
+    ],
+    "artcraft_edit_image_angle": [
+      "change this image angle",
+      "rotate camera around this image",
+      "tilt this render view",
+      "zoom this image viewpoint",
+      "adjust camera on picture",
+      "shift perspective of this image"
+    ],
+    "artcraft_edit_video": [
+      "edit this video",
+      "modify that clip",
+      "change this video scene",
+      "revise that video cut",
+      "apply edits to this video",
+      "alter this footage"
+    ],
+    "artcraft_estimate_cost": [
+      "estimate the cost",
+      "price this job",
+      "quote this generation",
+      "cost this render first",
+      "estimate credits needed",
+      "preflight this job cost"
+    ],
+    "artcraft_estimate_splat_cost": [
+      "estimate the splat cost",
+      "price a panoramic splat",
+      "quote this splat world",
+      "calculate credits for this splat",
+      "preflight cost for splat world",
+      "estimate Gaussian scene credits"
+    ],
+    "artcraft_generate_3d_object": [
+      "create a 3D mesh",
+      "generate a textured 3D object",
+      "make a mesh from this image",
+      "build a game-ready model",
+      "turn this sketch into mesh",
+      "generate a low-poly object"
+    ],
+    "artcraft_generate_audio": [
+      "generate a music loop",
+      "make sound effects",
+      "remix this wav file",
+      "create instrumental background music",
+      "synthesize a thunder sound",
+      "make audio from this image"
+    ],
+    "artcraft_generate_image": [
+      "generate an image",
+      "create a widescreen picture",
+      "make four concept images",
+      "render this character image",
+      "create artwork from this image",
+      "generate a high quality portrait"
+    ],
+    "artcraft_generate_splat": [
+      "create a Gaussian splat world",
+      "generate a panoramic splat",
+      "make a 3D splat scene",
+      "turn this video into splat",
+      "build a navigable splat world",
+      "generate splat from reference images"
+    ],
+    "artcraft_generate_video": [
+      "generate a short video",
+      "make this scene video",
+      "create video with audio",
+      "animate this reference image",
+      "render this video clip",
+      "turn this image into video"
+    ],
+    "artcraft_get_api_key": [
+      "show this api key record",
+      "get this api key entry",
+      "inspect this api key record",
+      "open this api credential record",
+      "retrieve this api key details",
+      "show this key management record"
+    ],
+    "artcraft_get_billing_cancel_plan_url": [
+      "get plan cancellation link",
+      "open cancel plan portal",
+      "show cancellation portal link",
+      "create plan cancel link",
+      "get subscription cancel portal",
+      "make plan cancellation url"
+    ],
+    "artcraft_get_billing_portal_url": [
+      "open my billing portal",
+      "get billing portal link",
+      "show account billing portal",
+      "create billing management link",
+      "open subscription billing portal",
+      "get invoices portal url"
+    ],
+    "artcraft_get_billing_switch_plan_url": [
+      "get plan switch link",
+      "open switch plan portal",
+      "show subscription switch link",
+      "create plan change portal",
+      "get cadence change link",
+      "make plan switching url"
+    ],
+    "artcraft_get_billing_update_payment_method_url": [
+      "update my payment method",
+      "change the billing card",
+      "open payment method update",
+      "get payment method link",
+      "fix my saved card",
+      "update billing payment details"
+    ],
+    "artcraft_get_character": [
+      "show this character",
+      "get that character details",
+      "inspect this character metadata",
+      "fetch my character info",
+      "show the selected character",
+      "get this character reference"
+    ],
+    "artcraft_get_craft_apps_release_info": [
+      "latest Craft app release info",
+      "show Craft app versions",
+      "get launcher release notes",
+      "check Craft app updates",
+      "show latest app assets",
+      "get Craft launcher notices"
+    ],
+    "artcraft_get_credits": [
+      "check my credit balance",
+      "show my credits",
+      "get current wallet balance",
+      "how many credits remain",
+      "show account usage balance",
+      "check ArtCraft credits"
+    ],
+    "artcraft_get_folder": [
+      "show this folder",
+      "get that folder",
+      "inspect my folder",
+      "open this folder details",
+      "show the selected folder",
+      "fetch this folder info"
+    ],
+    "artcraft_get_job_status": [
+      "check this job status",
+      "show this job progress",
+      "is that job done",
+      "poll this job now",
+      "get this job status",
+      "inspect that job state"
+    ],
+    "artcraft_get_media_file": [
+      "show this media file",
+      "inspect that render",
+      "get this wav file",
+      "show this image details",
+      "inspect this video file",
+      "get that media info"
+    ],
+    "artcraft_get_prompt": [
+      "show this saved prompt",
+      "fetch that prompt text",
+      "get this prompt details",
+      "inspect this prompt metadata",
+      "show that prompt",
+      "retrieve this prompt"
+    ],
+    "artcraft_get_session_info": [
+      "show my account info",
+      "get my session details",
+      "who am I logged in as",
+      "show current user info",
+      "check my login session",
+      "get authenticated user details"
+    ],
+    "artcraft_get_subscription": [
+      "show my subscription status",
+      "get my plan details",
+      "check my current plan",
+      "show billing plan metadata",
+      "inspect my subscription",
+      "get my subscription info"
+    ],
+    "artcraft_get_weight": [
+      "get this weight",
+      "show that LoRA",
+      "inspect this LoRA",
+      "fetch this weight",
+      "open that weight",
+      "show weight metadata"
+    ],
+    "artcraft_inpaint_image": [
+      "inpaint this image with mask",
+      "fill masked area here",
+      "edit this masked image",
+      "inpaint that render",
+      "repair masked image region",
+      "fill this image mask"
+    ],
+    "artcraft_is_featured_item": [
+      "is this item featured",
+      "check featured status",
+      "show featured status",
+      "is this profile featured",
+      "check this item spotlight",
+      "verify featured listing"
+    ],
+    "artcraft_list_api_keys": [
+      "list my API keys",
+      "show my API keys",
+      "view account API keys",
+      "list all API keys",
+      "show deleted API keys",
+      "browse my API credentials"
+    ],
+    "artcraft_list_beta_keys": [
+      "list my beta keys",
+      "show visible beta keys",
+      "view account beta keys",
+      "list referred beta keys",
+      "browse beta key list",
+      "show available beta keys"
+    ],
+    "artcraft_list_bookmarks": [
+      "list my media bookmarks",
+      "show all saved media bookmarks",
+      "browse my bookmarked media",
+      "list my saved media",
+      "view my media bookmarks",
+      "list bookmarked media files"
+    ],
+    "artcraft_list_characters": [
+      "list my characters",
+      "show my character collection",
+      "browse my saved characters",
+      "list current session characters",
+      "view all my characters",
+      "show available user characters"
+    ],
+    "artcraft_list_comments": [
+      "list comments on this media",
+      "show comments for that render",
+      "view this image comments",
+      "list remarks on this video",
+      "browse comments for this job",
+      "show feedback on this media"
+    ],
+    "artcraft_list_featured_media": [
+      "list featured media",
+      "browse public featured renders",
+      "show featured media files",
+      "view featured community videos",
+      "browse showcased media files"
+    ],
+    "artcraft_list_folder_media_files": [
+      "list media in this folder",
+      "show files in my folder",
+      "browse this folder media",
+      "list this folder's renders",
+      "view media files inside",
+      "show my folder contents"
+    ],
+    "artcraft_list_folders": [
+      "list my folders",
+      "show all folders",
+      "browse my folders",
+      "list live folders",
+      "show folder collection",
+      "list folders newest first"
+    ],
+    "artcraft_list_image_models": [
+      "list image models",
+      "show available image models",
+      "browse image generation models",
+      "list model capabilities",
+      "show supported image models",
+      "list ArtCraft image models"
+    ],
+    "artcraft_list_jobs": [
+      "list recent jobs",
+      "show my jobs",
+      "browse current jobs",
+      "list session jobs",
+      "show job history"
+    ],
+    "artcraft_list_mcp_sessions": [
+      "list MCP sessions",
+      "show my MCP sessions",
+      "list terminated sessions",
+      "show MCP session history",
+      "list all sessions"
+    ],
+    "artcraft_list_media_files": [
+      "list media files",
+      "show my media files",
+      "browse session media",
+      "list gallery files",
+      "show all media",
+      "list uploaded media files"
+    ],
+    "artcraft_list_media_files_without_folder": [
+      "list unfoldered media files",
+      "show loose media files",
+      "browse media outside folders",
+      "list unfiled media files",
+      "show files not in folders",
+      "list media lacking folders"
+    ],
+    "artcraft_list_referral_codes": [
+      "list my referral codes",
+      "show referral codes",
+      "list available referral codes",
+      "view my invite codes",
+      "show all referral codes",
+      "browse account referral codes"
+    ],
+    "artcraft_list_subfolders": [
+      "list subfolders in this folder",
+      "show this folder's subfolders",
+      "browse child folders here",
+      "list folders inside this folder",
+      "show nested folders",
+      "list subfolders under that folder"
+    ],
+    "artcraft_list_tags": [
+      "list my media tags",
+      "show available media tags",
+      "browse library media tags",
+      "list media tags in library",
+      "browse all media tags"
+    ],
+    "artcraft_list_video_models": [
+      "list video generation models",
+      "show available video models",
+      "browse video models",
+      "list models for video",
+      "show all video models",
+      "list video model capabilities"
+    ],
+    "artcraft_list_weights": [
+      "list my LoRA weights",
+      "show available model weights",
+      "browse my weight library",
+      "list all saved weights",
+      "show my LoRA library",
+      "list account model weights"
+    ],
+    "artcraft_move_media_to_folder": [
+      "move these media files to folder",
+      "move this media into that folder",
+      "relocate selected files between folders",
+      "move folder media elsewhere",
+      "transfer these renders between folders",
+      "move chosen media to folder"
+    ],
+    "artcraft_rate_media": [
+      "rate this media item",
+      "give this image five stars",
+      "set rating on that render",
+      "rate this video",
+      "score that media file",
+      "mark this render five stars"
+    ],
+    "artcraft_redeem_beta_key": [
+      "redeem my beta key",
+      "apply this beta key",
+      "activate this beta invite",
+      "redeem beta access key",
+      "use my beta code",
+      "claim this beta key"
+    ],
+    "artcraft_refresh_mcp_session": [
+      "refresh my MCP session",
+      "rotate this private session token",
+      "renew the MCP private session",
+      "refresh this session token",
+      "rotate my MCP refresh token"
+    ],
+    "artcraft_remove_background": [
+      "remove background from this image",
+      "cut out this photo background",
+      "make this image a cutout",
+      "erase the background here",
+      "isolate subject from this picture",
+      "background removal for this image"
+    ],
+    "artcraft_remove_media_from_folder": [
+      "remove selected media from this folder",
+      "take these files out of folder",
+      "unfile these media files from folder",
+      "remove these images from that folder",
+      "detach media files from this folder",
+      "clear selected media from the folder"
+    ],
+    "artcraft_remove_subfolders": [
+      "remove these subfolders from parent folder",
+      "unparent selected folders from this folder",
+      "detach child folders from that folder",
+      "take subfolders out of this folder",
+      "remove nested folders from the folder",
+      "clear these subfolders from parent"
+    ],
+    "artcraft_rename_folder": [
+      "rename this folder",
+      "change this folder name",
+      "retitle that folder",
+      "give this folder a new name",
+      "update my folder name",
+      "rename the selected folder"
+    ],
+    "artcraft_rename_media_file": [
+      "rename this media file",
+      "change this file title",
+      "retitle that render file",
+      "rename this wav file",
+      "update this image name",
+      "change that media name"
+    ],
+    "artcraft_revoke_mcp_session": [
+      "revoke my MCP session",
+      "end this private session",
+      "disconnect this MCP token",
+      "cancel my private session",
+      "expire this session now"
+    ],
+    "artcraft_search_featured_media": [
+      "search featured media landscapes",
+      "find public featured renders",
+      "search featured images dragons",
+      "find featured videos neon",
+      "search public media portraits",
+      "find featured media castles"
+    ],
+    "artcraft_search_media": [
+      "search my media library",
+      "find my portrait renders",
+      "search my uploaded images",
+      "search my video files",
+      "find my landscape media"
+    ],
+    "artcraft_search_weights": [
+      "search LoRA weights anime",
+      "find character LoRAs",
+      "search model weights portrait",
+      "find style weights",
+      "search this weight category",
+      "find realistic LoRA weights"
+    ],
+    "artcraft_set_folder_color": [
+      "color this folder blue",
+      "set my folder red",
+      "clear this folder color",
+      "make that folder green",
+      "remove my folder color",
+      "set folder color purple"
+    ],
+    "artcraft_set_folder_cover_image": [
+      "set this folder cover image",
+      "clear this folder cover image",
+      "change this folder cover image",
+      "assign this folder cover image",
+      "remove that folder cover image",
+      "pick this folder cover image"
+    ],
+    "artcraft_set_folder_star": [
+      "star this folder",
+      "unstar this folder",
+      "favorite this folder",
+      "remove this folder star",
+      "mark that folder starred",
+      "clear that folder favorite"
+    ],
+    "artcraft_set_media_visibility": [
+      "make this image public",
+      "make this video private",
+      "set that render public",
+      "hide this media file",
+      "publish this media file",
+      "set this wav file private"
+    ],
+    "artcraft_set_tags": [
+      "set tags on this image",
+      "replace tags on that render",
+      "clear tags from this video",
+      "retag this media file",
+      "update this wav file tags",
+      "overwrite this media file tags"
+    ],
+    "artcraft_set_unsubscribe_reason": [
+      "submit my unsubscribe reason",
+      "save why I unsubscribed",
+      "record my cancellation feedback",
+      "send my unsubscribe feedback",
+      "update my unsubscribe reason",
+      "set my unsubscribe reason"
+    ],
+    "artcraft_terminate_job": [
+      "cancel this job",
+      "stop that running job",
+      "terminate this pending job",
+      "cancel the current job",
+      "halt this job now",
+      "abort that job"
+    ],
+    "artcraft_tts_generate": [
+      "generate speech from this text",
+      "convert this text to speech",
+      "make voice from this line",
+      "create narration from this text",
+      "speak this text aloud",
+      "run legacy speech generation"
+    ],
+    "artcraft_tts_search_models": [
+      "list TTS voice models",
+      "search legacy voice models",
+      "find text to speech voices",
+      "show available speech models",
+      "list legacy TTS voices",
+      "browse voice model options"
+    ],
+    "artcraft_update_api_key": [
+      "rename this API key",
+      "update this key description",
+      "clear this API key description",
+      "change that key label",
+      "edit the key description",
+      "save this API key note"
+    ],
+    "artcraft_upload_audio": [
+      "upload this wav file",
+      "upload my audio file",
+      "send this audio to ArtCraft",
+      "add this local recording",
+      "upload that sound file",
+      "import this voice clip"
+    ],
+    "artcraft_upload_image": [
+      "upload this image",
+      "import this picture",
+      "add this reference image",
+      "upload my local photo",
+      "send this image to ArtCraft",
+      "upload this keyframe image"
+    ],
+    "artcraft_upload_studio_scene_snapshot": [
+      "upload this scene snapshot",
+      "import this studio scene image",
+      "send this 3D scene snapshot",
+      "upload my scene preview image",
+      "add this studio snapshot",
+      "upload this ArtCraft scene snapshot"
+    ],
+    "artcraft_upload_studio_shot": [
+      "upload this studio shot",
+      "import these render frames",
+      "upload this frames zip",
+      "send my studio render",
+      "upload this shot frame sequence",
+      "upload this ArtCraft studio render"
+    ],
+    "artcraft_upload_video": [
+      "upload this video",
+      "import this reference clip",
+      "add this local video",
+      "send this movie file",
+      "upload my video reference",
+      "upload this ArtCraft video"
+    ]
+  },
+  "version": 1
+}

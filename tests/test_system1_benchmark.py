@@ -5,7 +5,11 @@ from pathlib import Path
 
 import pytest
 
-from tools.system1_benchmark import evaluate, evaluate_onnx, main, route_lexical
+from tools.system1_benchmark import evaluate, evaluate_onnx, main, route_lexical, terms
+
+
+def test_lexical_terms_drop_function_words_but_keep_domain_terms():
+    assert terms("Use this image with my video, please") == ["image", "video"]
 
 
 def test_lexical_router_ranks_relevant_tool():

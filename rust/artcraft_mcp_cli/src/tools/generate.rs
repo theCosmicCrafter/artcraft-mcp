@@ -568,21 +568,17 @@ pub async fn generate_splat(arguments: Value, client: &ArtCraftClient) -> Result
     let response = match typed_json_post("/v1/omni_gen/generate/splat", request, client).await {
         Ok(response) => response,
         Err(err) => {
-            // Upstream note (verified 2026-11-26): splat generation fails at
-            // the provider call for every model — prompt-only requests with
-            // no media 500 identically, so input shape is not the cause.
-            // marble_* (World Labs): both omni_gen and the legacy
-            // /v1/generate/splat routes fail inside `generate_world` — the
-            // stored World Labs API key is being rejected (api.worldlabs.ai
-            // answers 401 to bad keys; the server gets a non-403 error).
-            // triposplat (Fal): fal removed the application entirely —
-            // queue.fal.run/tripo3d/triposplat returns 404
-            // "Application \"triposplat\" not found" while other fal models
-            // still work. Upstream outage; no request change fixes it.
+            // Upstream note: valid splat probes repeatedly fail inside the
+            // provider call before a job token is created. A prompt-only
+            // Marble request and an exactly-one-image TripoSplat request both
+            // satisfy upstream validation and still return HTTP 500. The
+            // upstream source points at provider integration/credential
+            // failure, but the hosted service does not expose enough detail
+            // to prove the exact provider-side cause.
             let msg = err.to_string();
             if msg.contains("500") {
                 return Err(anyhow!(
-                    "{}. Note: upstream splat generation is currently broken for ALL providers — every marble_* model (World Labs: provider API key rejected) and triposplat (Fal: 'triposplat' application deleted from fal, HTTP 404 at queue.fal.run) return HTTP 500. This is an upstream outage, not a problem with your request — no model or input change will route around it. Retry later.",
+                    "{}. Note: valid splat-generation probes currently return HTTP 500 inside the upstream provider path before a job token is created, including prompt-only Marble and exactly-one-image TripoSplat inputs; observed credit cost was 0. Retry later.",
                     msg
                 ));
             }

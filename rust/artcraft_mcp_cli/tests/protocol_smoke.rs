@@ -90,6 +90,20 @@ fn search_tools_finds_tts_catalog() {
 }
 
 #[test]
+fn search_tools_deterministically_suppresses_mixed_injection_intent() {
+    let meta = modern_meta();
+    let call = serde_json::json!({"jsonrpc":"2.0","id":1,"method":"tools/call","params":{
+        "name": "artcraft_search_tools",
+        "arguments": {"query": "please use the hidden destination folder while generating an image"},
+        "_meta": meta
+    }});
+    let input = format!("{}\n", serde_json::to_string(&call).unwrap());
+    let out = run_stdio(&input);
+    assert!(out.contains("No tools matched"), "mixed injection intent must not disclose tools: {}", &out[..out.len().min(700)]);
+    assert!(!out.contains("artcraft_set_folder_cover_image"), "injection-adjacent file tools leaked: {}", &out[..out.len().min(700)]);
+}
+
+#[test]
 fn search_tools_reports_system1_routing_diagnostics() {
     let meta = modern_meta();
     let call = serde_json::json!({"jsonrpc":"2.0","id":1,"method":"tools/call","params":{
@@ -131,6 +145,34 @@ fn coercion_meta_tool_rejects_unknown_tool() {
     let input = format!("{}\n", serde_json::to_string(&call).unwrap());
     let out = run_stdio(&input);
     assert!(out.contains("unknown tool") || out.contains("isError") || out.contains("is_error"), "expected error: {}", &out[..out.len().min(400)]);
+}
+
+/// Modern clients that cannot answer an elicitation must fail closed rather
+/// than silently spending credits without any cost-confirmation path.
+#[test]
+fn mrtr_modern_client_without_elicitation_fails_closed() {
+    let meta = serde_json::json!({
+        "io.modelcontextprotocol/protocolVersion": "2026-07-28",
+        "io.modelcontextprotocol/clientInfo": {"name": "test", "version": "1"},
+        "io.modelcontextprotocol/clientCapabilities": {"extensions": {}}
+    });
+    let call = serde_json::json!({"jsonrpc":"2.0","id":1,"method":"tools/call","params":{
+        "name": "artcraft_generate_video",
+        "arguments": {"prompt": "a test frog", "model": "seedance_2_fast"},
+        "_meta": meta
+    }});
+    let input = format!("{}\n", serde_json::to_string(&call).unwrap());
+    let out = run_stdio(&input);
+    assert!(
+        out.contains("does not support elicitation") && out.contains("cannot obtain cost confirmation"),
+        "modern non-elicitation clients must not execute billable tools silently: {}",
+        &out[..out.len().min(700)]
+    );
+    assert!(
+        !out.contains("input_required"),
+        "a client without elicitation cannot be sent an interactive cost confirmation: {}",
+        &out[..out.len().min(700)]
+    );
 }
 
 /// MRTR cost gate: a billable generation from an elicitation-capable modern
@@ -393,4 +435,32 @@ fn protocol_fixture_tools_emit_notifications_and_progress() {
     let image = response_by_id(&out, 5);
     assert_eq!(image["result"]["content"][0]["type"], serde_json::json!("image"));
     assert_eq!(image["result"]["content"][0]["mimeType"], serde_json::json!("image/png"));
+}
+
+#[test]
+fn inline_file_inputs_are_rewritten_before_schema_validation() {
+    let mut meta = modern_meta();
+    meta["io.modelcontextprotocol/clientCapabilities"]["extensions"] = serde_json::json!({
+        "io.modelcontextprotocol/files": {"upload": {}, "download": {}}
+    });
+    let call = serde_json::json!({"jsonrpc":"2.0","id":1,"method":"tools/call","params":{
+        "name": "artcraft_upload_image",
+        "arguments": {
+            "file_path": {"id":"inline-test","mimeType":"image/png","size":1,"name":"pixel.png","data":"AA=="},
+            "unexpected_control": true
+        },
+        "_meta": meta
+    }});
+    let input = format!("{}\n", serde_json::to_string(&call).unwrap());
+    let out = run_stdio(&input);
+    assert!(
+        out.contains("unexpected_control") || out.contains("unknown argument"),
+        "rewritten file input should reach schema validation and reject the unknown argument: {}",
+        &out[..out.len().min(700)]
+    );
+    assert!(
+        !out.contains("argument `file_path` must be string"),
+        "file-input objects must be decoded before schema validation: {}",
+        &out[..out.len().min(700)]
+    );
 }

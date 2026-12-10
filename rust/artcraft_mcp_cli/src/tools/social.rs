@@ -45,7 +45,7 @@ pub fn tools() -> Vec<Tool> {
         },
         Tool {
             name: "artcraft_list_tags".to_string(),
-            description: "List tags on a media file.".to_string(),
+            description: "List tags on a media file. Read-only and free.".to_string(),
             input_schema: Some(json!({"type":"object","properties":{"media_token":{"type":"string"}},"required":["media_token"]})),
         },
         Tool {

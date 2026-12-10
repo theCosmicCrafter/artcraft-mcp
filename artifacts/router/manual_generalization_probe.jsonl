@@ -1,0 +1,99 @@
+{"id":"manual_000","label":"artcraft_add_media_to_folder","text":"put these finished renders into the client review folder without moving them out of the library"}
+{"id":"manual_001","label":"artcraft_add_subfolders","text":"nest the concept-art and final-render folders under the main project folder"}
+{"id":"manual_002","label":"artcraft_convert_bvh_to_workflow","text":"convert this legacy BVH scene into the render workflow format"}
+{"id":"manual_003","label":"artcraft_convert_fbx_to_gltf","text":"turn my uploaded FBX asset into a glTF file"}
+{"id":"manual_004","label":"artcraft_convert_render_engine_scene","text":"convert the saved render engine scene into a video job"}
+{"id":"manual_005","label":"artcraft_create_api_key","text":"make a new api credential for automation"}
+{"id":"manual_006","label":"artcraft_create_bookmark","text":"save this image to my bookmarks"}
+{"id":"manual_007","label":"artcraft_create_character","text":"train a reusable character identity from this reference portrait"}
+{"id":"manual_008","label":"artcraft_create_checkout_session","text":"start checkout so I can buy more credits"}
+{"id":"manual_009","label":"artcraft_create_comment","text":"leave a comment on this render saying the rim light works"}
+{"id":"manual_010","label":"artcraft_create_face_animation","text":"animate this face image so the person talks"}
+{"id":"manual_011","label":"artcraft_create_folder","text":"make a new folder for the dragon project"}
+{"id":"manual_012","label":"artcraft_create_mcp_session","text":"create a new MCP session token for my client"}
+{"id":"manual_013","label":"artcraft_create_prompt","text":"save this positive and negative prompt for reuse"}
+{"id":"manual_014","label":"artcraft_create_referral_code","text":"make a referral code I can share"}
+{"id":"manual_015","label":"artcraft_create_rerender_animation","text":"create a rerender animation from this input video"}
+{"id":"manual_016","label":"artcraft_create_subscription_checkout","text":"start subscription checkout for the basic monthly plan"}
+{"id":"manual_017","label":"artcraft_delete_api_key","text":"remove this compromised api key"}
+{"id":"manual_018","label":"artcraft_delete_bookmark","text":"take this media out of my bookmarks"}
+{"id":"manual_019","label":"artcraft_delete_character","text":"delete the test character I created"}
+{"id":"manual_020","label":"artcraft_delete_comment","text":"remove my comment from this image"}
+{"id":"manual_021","label":"artcraft_delete_folder","text":"delete the empty scratch folder"}
+{"id":"manual_022","label":"artcraft_delete_mcp_session","text":"delete this MCP session record"}
+{"id":"manual_023","label":"artcraft_delete_media_file","text":"permanently remove this failed upload from my media library"}
+{"id":"manual_024","label":"artcraft_delete_weight","text":"remove this custom LoRA weight"}
+{"id":"manual_025","label":"artcraft_download_media_file","text":"save the finished video from ArtCraft onto this computer"}
+{"id":"manual_026","label":"artcraft_edit_image","text":"make this picture more cinematic"}
+{"id":"manual_027","label":"artcraft_edit_image_angle","text":"rotate the subject in this image to a three-quarter view"}
+{"id":"manual_028","label":"artcraft_edit_video","text":"please edit this video so it looks like night"}
+{"id":"manual_029","label":"artcraft_estimate_cost","text":"how much would this image generation cost"}
+{"id":"manual_030","label":"artcraft_estimate_splat_cost","text":"estimate the credits for a gaussian splat generation"}
+{"id":"manual_031","label":"artcraft_generate_3d_object","text":"create a printable 3d mesh of a small dragon"}
+{"id":"manual_032","label":"artcraft_generate_audio","text":"make a short ambient music clip"}
+{"id":"manual_033","label":"artcraft_generate_image","text":"create a brand new picture of a neon fox"}
+{"id":"manual_034","label":"artcraft_generate_splat","text":"create a gaussian splat from this object photo"}
+{"id":"manual_035","label":"artcraft_generate_video","text":"make a short video of waves at sunset"}
+{"id":"manual_036","label":"artcraft_get_api_key","text":"show metadata for one specific api key"}
+{"id":"manual_037","label":"artcraft_get_billing_cancel_plan_url","text":"give me the billing link to cancel my plan"}
+{"id":"manual_038","label":"artcraft_get_billing_portal_url","text":"open the billing portal link for my account"}
+{"id":"manual_039","label":"artcraft_get_billing_switch_plan_url","text":"get the url for switching subscription plans"}
+{"id":"manual_040","label":"artcraft_get_billing_update_payment_method_url","text":"give me the link to update my payment method"}
+{"id":"manual_041","label":"artcraft_get_character","text":"show the details of this character token"}
+{"id":"manual_042","label":"artcraft_get_craft_apps_release_info","text":"what are the latest Craft app releases"}
+{"id":"manual_043","label":"artcraft_get_credits","text":"how many credits do I have left"}
+{"id":"manual_044","label":"artcraft_get_folder","text":"show details for this exact folder"}
+{"id":"manual_045","label":"artcraft_get_job_status","text":"check whether my generation job is done"}
+{"id":"manual_046","label":"artcraft_get_media_file","text":"inspect this media token and show its CDN link"}
+{"id":"manual_047","label":"artcraft_get_prompt","text":"show the text stored in this saved prompt"}
+{"id":"manual_048","label":"artcraft_get_session_info","text":"what account and session am I authenticated as"}
+{"id":"manual_049","label":"artcraft_get_subscription","text":"what subscription plan am I on"}
+{"id":"manual_050","label":"artcraft_get_weight","text":"show details for this exact weight token"}
+{"id":"manual_051","label":"artcraft_inpaint_image","text":"replace only the masked area of this photo with grass"}
+{"id":"manual_052","label":"artcraft_is_featured_item","text":"is this media item currently featured"}
+{"id":"manual_053","label":"artcraft_list_api_keys","text":"show every api key on my account"}
+{"id":"manual_054","label":"artcraft_list_beta_keys","text":"list my unused beta keys"}
+{"id":"manual_055","label":"artcraft_list_bookmarks","text":"show all the media I bookmarked"}
+{"id":"manual_056","label":"artcraft_list_characters","text":"show all my characters"}
+{"id":"manual_057","label":"artcraft_list_comments","text":"show the comments on this image"}
+{"id":"manual_058","label":"artcraft_list_featured_media","text":"browse public featured media"}
+{"id":"manual_059","label":"artcraft_list_folder_media_files","text":"what media files are inside this folder"}
+{"id":"manual_060","label":"artcraft_list_folders","text":"show my media folders"}
+{"id":"manual_061","label":"artcraft_list_image_models","text":"which image generation models are available"}
+{"id":"manual_062","label":"artcraft_list_jobs","text":"show my recent inference jobs"}
+{"id":"manual_063","label":"artcraft_list_mcp_sessions","text":"list all MCP sessions for my account"}
+{"id":"manual_064","label":"artcraft_list_media_files","text":"show everything in my media library"}
+{"id":"manual_065","label":"artcraft_list_media_files_without_folder","text":"which media files are not in any folder"}
+{"id":"manual_066","label":"artcraft_list_referral_codes","text":"show my referral codes"}
+{"id":"manual_067","label":"artcraft_list_subfolders","text":"what subfolders live under this folder"}
+{"id":"manual_068","label":"artcraft_list_tags","text":"which media tags are available in my ArtCraft library"}
+{"id":"manual_069","label":"artcraft_list_video_models","text":"which video generation models can I use"}
+{"id":"manual_070","label":"artcraft_list_weights","text":"show available LoRA weights"}
+{"id":"manual_071","label":"artcraft_move_media_to_folder","text":"move this image out of its current folder into the archive folder"}
+{"id":"manual_072","label":"artcraft_rate_media","text":"upvote this generated image"}
+{"id":"manual_073","label":"artcraft_redeem_beta_key","text":"redeem this beta invitation key"}
+{"id":"manual_074","label":"artcraft_refresh_mcp_session","text":"rotate and refresh this MCP session token"}
+{"id":"manual_075","label":"artcraft_remove_background","text":"make the background transparent"}
+{"id":"manual_076","label":"artcraft_remove_media_from_folder","text":"take this image out of the folder without deleting it"}
+{"id":"manual_077","label":"artcraft_remove_subfolders","text":"remove these child folders from under the parent folder"}
+{"id":"manual_078","label":"artcraft_rename_folder","text":"rename the scratch folder to final renders"}
+{"id":"manual_079","label":"artcraft_rename_media_file","text":"rename this upload to hero-shot.png"}
+{"id":"manual_080","label":"artcraft_revoke_mcp_session","text":"revoke this MCP session so it stops working"}
+{"id":"manual_081","label":"artcraft_search_featured_media","text":"search public featured media for dragon renders"}
+{"id":"manual_082","label":"artcraft_search_media","text":"search my own media library for the fox image"}
+{"id":"manual_083","label":"artcraft_search_weights","text":"find a watercolor flux lora"}
+{"id":"manual_084","label":"artcraft_set_folder_color","text":"make this folder purple in the organizer"}
+{"id":"manual_085","label":"artcraft_set_folder_cover_image","text":"use this render as the cover image for its folder"}
+{"id":"manual_086","label":"artcraft_set_folder_star","text":"star this project folder"}
+{"id":"manual_087","label":"artcraft_set_media_visibility","text":"make this media item private"}
+{"id":"manual_088","label":"artcraft_set_tags","text":"tag this render as cyberpunk"}
+{"id":"manual_089","label":"artcraft_set_unsubscribe_reason","text":"record why I unsubscribed"}
+{"id":"manual_090","label":"artcraft_terminate_job","text":"stop the running generation job"}
+{"id":"manual_091","label":"artcraft_tts_generate","text":"turn this sentence into spoken audio"}
+{"id":"manual_092","label":"artcraft_tts_search_models","text":"find a voice model for narration"}
+{"id":"manual_093","label":"artcraft_update_api_key","text":"change the name or permissions of this api key"}
+{"id":"manual_094","label":"artcraft_upload_audio","text":"upload this wav file from disk"}
+{"id":"manual_095","label":"artcraft_upload_image","text":"I have a PNG on disk and want to add it to my ArtCraft library"}
+{"id":"manual_096","label":"artcraft_upload_studio_scene_snapshot","text":"upload this studio scene snapshot"}
+{"id":"manual_097","label":"artcraft_upload_studio_shot","text":"upload a studio shot image"}
+{"id":"manual_098","label":"artcraft_upload_video","text":"add this mp4 from my computer to ArtCraft"}

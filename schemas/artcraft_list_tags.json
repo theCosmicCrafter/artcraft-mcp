@@ -1,6 +1,6 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
-  "description": "List media tags available in the authenticated account's ArtCraft library. Read-only and free.",
+  "description": "List tags on a media file. Read-only and free.",
   "name": "artcraft_list_tags",
   "parameters": {
     "additionalProperties": false,

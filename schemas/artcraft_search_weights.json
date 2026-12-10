@@ -1,12 +1,24 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
-  "description": "Search model weights by keyword. Note: upstream search is retired and currently returns an empty successful result set.",
+  "description": "Search model weights by keyword. Uses upstream indexed search when available and otherwise scans bounded public catalog pages; an optional category narrows and speeds that scan.",
   "name": "artcraft_search_weights",
   "parameters": {
     "additionalProperties": false,
     "properties": {
       "query": {
         "description": "Search query text used to filter matching resources.",
+        "minLength": 1,
+        "type": "string"
+      },
+      "weight_category": {
+        "description": "Optional weight category that narrows the fallback catalog scan.",
+        "enum": [
+          "image_generation",
+          "workflow_config",
+          "voice_conversion",
+          "text_to_speech",
+          "vocoder"
+        ],
         "type": "string"
       }
     },

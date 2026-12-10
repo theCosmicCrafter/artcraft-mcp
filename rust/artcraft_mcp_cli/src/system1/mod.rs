@@ -13,7 +13,7 @@ pub mod onnx;
 
 pub const TOP1_CONFIDENCE_THRESHOLD: f32 = 0.72;
 pub const CONFIDENCE_MARGIN_THRESHOLD: f32 = 0.08;
-pub const ROUTER_TIMEOUT: Duration = Duration::from_millis(50);
+pub const ROUTER_TIMEOUT: Duration = Duration::from_millis(250);
 pub const CIRCUIT_RECOVERY: Duration = Duration::from_secs(30);
 
 const EMBEDDED_SUMMARY_POOL: &str = include_str!(concat!(env!("CARGO_MANIFEST_DIR"), "/../../artifacts/router/summary_pool.json"));
@@ -110,6 +110,7 @@ pub struct ScoredTool {
 pub enum RouterBackend {
     LexicalFallback,
     ModernBertOnnx,
+    Unavailable,
 }
 
 #[derive(Clone, Debug, PartialEq)]
@@ -400,12 +401,13 @@ impl System1Runtime {
                 move || async move {
                     tokio::task::spawn_blocking(move || {
                         if let Some(router) = onnx {
-                            match router.route(&query_owned, &summaries, top_k, graph.as_ref()) {
-                                Ok(decision) => return decision,
+                            return match router.route(&query_owned, &summaries, top_k, graph.as_ref()) {
+                                Ok(decision) => decision,
                                 Err(error) => {
-                                    tracing::warn!("System 1 ONNX inference failed; using lexical fallback: {error}");
+                                    tracing::warn!("System 1 ONNX inference failed; failing closed: {error}");
+                                    fallback_decision()
                                 }
-                            }
+                            };
                         }
                         LexicalFallbackRouter.route(&query_owned, &summaries, top_k, graph.as_ref())
                     })
@@ -415,11 +417,7 @@ impl System1Runtime {
                 fallback_decision,
             )
             .await;
-        let mut decision = outcome.value;
-        if outcome.timed_out || outcome.rejected {
-            decision.fallback = true;
-            decision.backend = RouterBackend::LexicalFallback;
-        }
+        let decision = outcome.value;
         let latency = if outcome.timed_out { ROUTER_TIMEOUT } else { decision.latency };
         self.metrics
             .record(latency, decision.top1_confidence, decision.confidence_margin, decision.fallback);
@@ -493,7 +491,7 @@ fn fallback_decision() -> RouteDecision {
         top1_confidence: 0.0,
         confidence_margin: 0.0,
         fallback: true,
-        backend: RouterBackend::LexicalFallback,
+        backend: RouterBackend::Unavailable,
         latency: Duration::ZERO,
     }
 }
@@ -573,7 +571,7 @@ mod tests {
     }
 
     #[tokio::test]
-    async fn circuit_times_out_and_uses_fallback() {
+    async fn circuit_times_out_and_fails_closed() {
         let circuit = RouterCircuit::new(Duration::from_millis(2), Duration::from_millis(20));
         let outcome = circuit
             .call(
@@ -719,7 +717,7 @@ mod tests {
     }
 
     #[test]
-    fn onnx_logits_suppress_tools_when_noul_guardrail_fires() {
+    fn onnx_logits_suppress_tools_when_noul_guardrail_fires_without_confident_choice() {
         let manifest_json = r#"{
             "onnx": "router.onnx",
             "tokenizer": "tokenizer.json",
@@ -734,7 +732,28 @@ mod tests {
             "max_length": 256
         }"#;
         let manifest = super::onnx::OnnxArtifactManifest::from_json(manifest_json).expect("manifest parses");
-        let decision = super::onnx::decision_from_logits(&[0.0, 8.0, 1.0], 3.0, &manifest, &summaries(), 2, None);
+        let decision = super::onnx::decision_from_logits(&[1.0, 2.0, 0.0], 3.0, &manifest, &summaries(), 2, None);
+        assert!(decision.candidates.is_empty());
+        assert!(!decision.fallback);
+    }
+
+    #[test]
+    fn noul_veto_overrides_confident_in_scope_choice() {
+        let manifest_json = r#"{
+            "onnx": "router.onnx",
+            "tokenizer": "tokenizer.json",
+            "inputs": ["input_ids", "attention_mask"],
+            "outputs": ["choice_logits", "noul_logits"],
+            "autoregressive": false,
+            "uses_token_type_ids": false,
+            "temperature": 1.0,
+            "label_count": 3,
+            "id_to_label": ["__out_of_scope__", "artcraft_generate_image", "artcraft_edit_image"],
+            "out_of_scope_index": 0,
+            "max_length": 256
+        }"#;
+        let manifest = super::onnx::OnnxArtifactManifest::from_json(manifest_json).expect("manifest parses");
+        let decision = super::onnx::decision_from_logits(&[0.0, 8.0, 1.0], 0.2, &manifest, &summaries(), 2, None);
         assert!(decision.candidates.is_empty());
         assert!(!decision.fallback);
     }
@@ -761,7 +780,7 @@ mod tests {
     }
 
     #[test]
-    fn onnx_low_confidence_out_of_scope_falls_back_instead_of_suppressing_tools() {
+    fn onnx_low_confidence_out_of_scope_marks_fallback_for_fail_closed_discovery() {
         let manifest_json = r#"{
             "onnx": "router.onnx",
             "tokenizer": "tokenizer.json",

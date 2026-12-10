@@ -10,7 +10,7 @@
         "type": "string"
       },
       "filename": {
-        "description": "Optional custom filename with extension (e.g., 'render.png')",
+        "description": "Optional plain local filename with extension (e.g., 'render.png'); paths are rejected and existing files are not overwritten",
         "type": "string"
       },
       "media_token": {

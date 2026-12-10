@@ -3,7 +3,7 @@
 Standalone project bundling the ArtCraft Model Context Protocol (MCP) server, its precompiled binary, automation CLI tools, agent skills, JSON schemas, verification harnesses, and companion bridge routes.
 
 ## Quick Facts
-- **Binary**: `.\bin\artcraft-mcp.exe` — the single v2.0.0 server. There is no `artcraft-mcp-server.exe` anymore; the two-binary layout was consolidated in v2.0.
+- **Binary**: `.\bin\artcraft-mcp.exe` — the single v2.0.1 server. There is no `artcraft-mcp-server.exe` anymore; the two-binary layout was consolidated in v2.0.
   - 99 business tools (legacy `2024-11-05` clients see the full list; `2026-07-28` clients see a progressive catalog — hot tools plus search/describe/call-deferred meta-tools, 10 total when the client declares tasks support)
   - Dual transport: stdio (default) and Streamable HTTP (`--transport http --bind 127.0.0.1:8787`, serves `/mcp` + `/health`)
   - MRTR cost-confirmation gate, tasks/files/apps extensions — see `README.md` and `docs/verification-evidence-report.md`
@@ -68,8 +68,9 @@ npx -y @modelcontextprotocol/conformance server --url http://127.0.0.1:8787/mcp 
 - Current watermark: 94 usages matched, 0 missing, 0 verb mismatches against 364 upstream routes.
 
 ## Known upstream limitations — do not "fix" locally
-- `artcraft_inpaint_image`, `artcraft_generate_splat`, `artcraft_edit_video`: reproducible upstream HTTP 500s with valid inputs; zero credits lost. Evidence: `docs/verification-evidence-report.md`.
+- `artcraft_generate_splat`, `artcraft_edit_video`, and `artcraft_inpaint_image` with `model="flux_dev_juggernaut"`: reproducible upstream HTTP 500s with valid inputs; zero credits lost. The default `flux_pro_1` inpaint path works with valid matching-dimension inputs. Evidence: `docs/verification-evidence-report.md` and fresh 2026-12-10 provider probes.
+- Legacy conversion/animation jobs (FBX/render-scene/BVH conversion, face animation, rerender): valid jobs can remain `pending` at 0% because those endpoints are deprecated upstream; verify with bounded polls and use `artcraft_terminate_job` only for self-created test jobs.
 - Voice conversion/designer family: **removed** — upstream retired the endpoints. `artcraft_tts_generate` is deprecated (upstream returns only a synthetic nonfunctional job token).
-- `artcraft_generate_audio` (Suno): observed upstream job stall — enqueue charged 3 credits, job stayed `pending` 0% for 600+ s.
+- `artcraft_create_prompt`: upstream currently copies the positive prompt into the negative-prompt field; this is an upstream handler defect, not an MCP serialization defect.
 - `artcraft_estimate_cost` prices all five generation media types (image, video, audio, mesh, splat) via the OmniGen cost routes.
-- `tasks/cancel` stops local tracking only; the upstream API has no job-cancel endpoint.
+- `tasks/cancel` stops local tracking only; the upstream API has no job-cancel endpoint. `artcraft_terminate_job` is the separate upstream termination route.

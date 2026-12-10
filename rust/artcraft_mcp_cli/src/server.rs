@@ -482,33 +482,21 @@ impl ServerHandler for ArtCraftMcp {
             };
         }
 
-        // --- Schema-guided coercion for direct calls too -------------------
-        let arguments = if let Some(def) = tools::get_all_tools().into_iter().find(|t| t.name == name) {
-            match def.input_schema {
-                Some(schema) => {
-                    let coerced = match arguments {
-                        Value::Object(map) => Value::Object(crate::coercion::coerce_object(map, &schema)),
-                        other => other,
-                    };
-                    if let Err(error) = validation::validate_tool_arguments(&schema, &coerced) {
-                        return Ok(CallToolResult::error(vec![ContentBlock::text(format!(
-                            "invalid tool arguments: {}",
-                            error
-                        ))])
-                        .into());
-                    }
-                    coerced
-                }
-                None => arguments,
-            }
-        } else {
-            arguments
-        };
-
         // --- Host path restriction for remote serving ----------------------
         if self.shared.remote_exposed
             && std::env::var("ARTCRAFT_MCP_ALLOW_HOST_PATHS").is_err()
         {
+            let remote_client_files_download = context
+                .client_capabilities()
+                .and_then(|c| c.extensions.as_ref().and_then(|e| e.get(files_ext::EXT_KEY).cloned()))
+                .as_ref()
+                .is_some_and(|v| v.get("download").is_some());
+            if name == "artcraft_download_media_file" && !remote_client_files_download {
+                return Ok(CallToolResult::error(vec![ContentBlock::text(
+                    "host media downloads are disabled while serving remote clients; use a client supporting io.modelcontextprotocol/files download transfer or set ARTCRAFT_MCP_ALLOW_HOST_PATHS=1",
+                )])
+                .into());
+            }
             if let Some(fp) = arguments.get("file_path").and_then(|v| v.as_str()) {
                 return Ok(CallToolResult::error(vec![ContentBlock::text(format!(
                     "host file paths are disabled while serving remote clients ({}); use io.modelcontextprotocol/files transfers or set ARTCRAFT_MCP_ALLOW_HOST_PATHS=1",
@@ -527,9 +515,22 @@ impl ServerHandler for ArtCraftMcp {
 
         match files_ext::detect_file_inputs(&arguments) {
             Ok(inputs) if !inputs.is_empty() => {
+                if registry::meta_for(&name).is_some_and(|meta| meta.cost != CostTier::Free) {
+                    return Ok(CallToolResult::error(vec![ContentBlock::text(
+                        "file-input transfer for billable tools is not supported; cost confirmation cannot be bypassed",
+                    )])
+                    .into());
+                }
+                if inputs.len() > 1 {
+                    return Ok(CallToolResult::error(vec![ContentBlock::text(
+                        "multiple file inputs in one call are not supported by the current ArtCraft tool schemas; upload files separately",
+                    )])
+                    .into());
+                }
                 // Inline base64 data: decode small files straight to disk.
                 let mut all_inline = true;
                 let mut rewritten = arguments.clone();
+                let mut decoded_paths: Vec<String> = Vec::new();
                 for (key, meta) in &inputs {
                     if meta.data.is_some() {
                         if meta.size > files_ext::MAX_INLINE_BYTES {
@@ -538,14 +539,23 @@ impl ServerHandler for ArtCraftMcp {
                         }
                         match decode_inline_file(meta) {
                             Ok(path) => {
+                                decoded_paths.push(path.clone());
                                 rewritten[key] = json!({ "inline_saved": path });
                             }
                             Err(e) => {
+                                for path in &decoded_paths {
+                                    let _ = tokio::fs::remove_file(path).await;
+                                }
                                 return Ok(tool_outcome(Err(e)));
                             }
                         }
                     } else {
                         all_inline = false;
+                    }
+                }
+                if !all_inline {
+                    for path in &decoded_paths {
+                        let _ = tokio::fs::remove_file(path).await;
                     }
                 }
                 if all_inline {
@@ -565,6 +575,15 @@ impl ServerHandler for ArtCraftMcp {
                             }
                         }
                     }
+                    let rewritten = match coerce_and_validate_tool_arguments(&name, rewritten) {
+                        Ok(arguments) => arguments,
+                        Err(error) => {
+                            for path in &decoded_paths {
+                                let _ = tokio::fs::remove_file(path).await;
+                            }
+                            return Ok(CallToolResult::error(vec![ContentBlock::text(error)]).into());
+                        }
+                    };
                     let mut cleanup_paths: Vec<String> = Vec::new();
                     if let Some(fp) = rewritten.get("file_path").and_then(|v| v.as_str()) {
                         if is_spooled_temp_file(fp) {
@@ -591,6 +610,24 @@ impl ServerHandler for ArtCraftMcp {
             _ => {}
         }
 
+        let arguments = match coerce_and_validate_tool_arguments(&name, arguments) {
+            Ok(arguments) => arguments,
+            Err(error) => {
+                return Ok(CallToolResult::error(vec![ContentBlock::text(error)]).into());
+            }
+        };
+
+        // Files-extension downloads transfer the anonymous CDN URL directly to
+        // the client. Do not write a copy onto the server's host disk first.
+        if name == "artcraft_download_media_file" && client_files_download {
+            return Ok(
+                match crate::tools::media::resolve_media_download_target(&arguments, &client).await {
+                    Ok(target) => download_target_response(&target.cdn_url),
+                    Err(error) => tool_outcome(Err(error)),
+                },
+            );
+        }
+
         // --- Cost confirmation gate (MRTR) ---------------------------------
         let meta = registry::meta_for(&name);
         let billable = meta.is_some_and(|m| m.cost != CostTier::Free);
@@ -601,7 +638,7 @@ impl ServerHandler for ArtCraftMcp {
             .protocol_version()
             .is_some_and(|v| v >= ProtocolVersion::V_2026_07_28);
 
-        if billable && modern && supports_elicitation && !self.shared.no_confirm {
+        if billable && modern && !self.shared.no_confirm {
             if let Some(m) = meta {
                 // Prefer the exact upstream price for this model+arguments
                 // (e.g. flux_1_schnell is free despite the tool's Medium
@@ -624,6 +661,13 @@ impl ServerHandler for ArtCraftMcp {
                 let auto_approved = self.shared.auto_approve_under > 0
                     && quote.credits <= self.shared.auto_approve_under;
                 if over_threshold && !auto_approved {
+                    if !supports_elicitation {
+                        return Ok(CallToolResult::error(vec![ContentBlock::text(format!(
+                            "{} is billable (estimated at {} credits), but this modern MCP client does not support elicitation, so the server cannot obtain cost confirmation. Re-issue with an elicitation-capable client or explicitly launch with --no-confirm/--auto-approve-under if unattended spend is intended.",
+                            name, quote.credits
+                        ))])
+                        .into());
+                    }
                     return self.issue_cost_confirmation(&name, arguments, quote);
                 }
             }
@@ -857,7 +901,7 @@ struct JobPoll {
 /// itself rather than text scraping.
 async fn poll_job_status(token: &str, client: &ArtCraftClient) -> anyhow::Result<JobPoll> {
     let url = client.absolute_url(&format!("/v1/jobs/job/{}", token));
-    let request = reqwest::Client::new().get(&url).header("Accept", "application/json");
+    let request = crate::tools::http::json_http_client()?.get(&url).header("Accept", "application/json");
     let response = client.apply_auth(request).send().await?;
     if !response.status().is_success() {
         return Err(anyhow::anyhow!("job status request failed with HTTP {}", response.status()));
@@ -943,7 +987,20 @@ async fn run_and_track_job(
                     let terminal_failure = poll.terminal_failure;
                     let terminal_success = poll.terminal_success;
                     let _ = status_text;
-                    if terminal_failure || terminal_success {
+                    if terminal_failure {
+                        contents.extend(status_contents);
+                        let detail = contents
+                            .iter()
+                            .map(|content| content.text.as_str())
+                            .collect::<Vec<_>>()
+                            .join("\n");
+                        return Err(anyhow::anyhow!(
+                            "upstream job {} reached a terminal failure state\n{}",
+                            token,
+                            detail
+                        ));
+                    }
+                    if terminal_success {
                         contents.extend(status_contents);
                         return Ok(contents);
                     }
@@ -1013,6 +1070,22 @@ fn tool_outcome(result: anyhow::Result<Vec<ToolContent>>) -> CallToolResponse {
             CallToolResult::error(vec![ContentBlock::text(format!("Error: {}", e))]).into()
         }
     }
+}
+
+fn coerce_and_validate_tool_arguments(name: &str, arguments: Value) -> Result<Value, String> {
+    let Some(def) = tools::get_all_tools().into_iter().find(|tool| tool.name == name) else {
+        return Ok(arguments);
+    };
+    let Some(schema) = def.input_schema else {
+        return Ok(arguments);
+    };
+    let coerced = match arguments {
+        Value::Object(map) => Value::Object(crate::coercion::coerce_object(map, &schema)),
+        other => other,
+    };
+    validation::validate_tool_arguments(&schema, &coerced)
+        .map_err(|error| format!("invalid tool arguments: {}", error))?;
+    Ok(coerced)
 }
 
 fn convert_tool(def: crate::types::Tool) -> Tool {
@@ -1157,8 +1230,12 @@ impl ArtCraftMcp {
         }
 
         let mut args = state.args.clone();
+        let mut prepared_paths = Vec::new();
         for upload in &state.uploads {
             let Some(spooled) = self.shared.spool.take(&upload.token).await else {
+                for path in &prepared_paths {
+                    let _ = tokio::fs::remove_file(path).await;
+                }
                 return Ok(CallToolResult::error(vec![ContentBlock::text(format!(
                     "no bytes received for file '{}' — upload to the target first",
                     upload.file_id
@@ -1172,6 +1249,9 @@ impl ArtCraftMcp {
                 .unwrap_or(0);
             if size == 0 {
                 let _ = tokio::fs::remove_file(&spooled).await;
+                for path in &prepared_paths {
+                    let _ = tokio::fs::remove_file(path).await;
+                }
                 return Ok(CallToolResult::error(vec![ContentBlock::text(format!(
                     "file '{}' uploaded zero bytes",
                     upload.file_id
@@ -1180,6 +1260,9 @@ impl ArtCraftMcp {
             }
             if size != upload.declared_size {
                 let _ = tokio::fs::remove_file(&spooled).await;
+                for path in &prepared_paths {
+                    let _ = tokio::fs::remove_file(path).await;
+                }
                 return Ok(CallToolResult::error(vec![ContentBlock::text(format!(
                     "file '{}' size mismatch: declared {} bytes, received {}",
                     upload.file_id, upload.declared_size, size
@@ -1187,13 +1270,20 @@ impl ArtCraftMcp {
                 .into());
             }
             // Give the spool file a useful extension for downstream MIME sniffing.
-            let ext = upload
-                .name
-                .as_deref()
-                .and_then(|n| n.rsplit('.').next().map(|e| e.to_string()))
-                .unwrap_or_else(|| "bin".to_string());
+            let ext = safe_file_extension(upload.name.as_deref());
             let final_path = spooled.with_extension(ext);
-            let _ = tokio::fs::rename(&spooled, &final_path).await;
+            if let Err(error) = tokio::fs::rename(&spooled, &final_path).await {
+                let _ = tokio::fs::remove_file(&spooled).await;
+                for path in &prepared_paths {
+                    let _ = tokio::fs::remove_file(path).await;
+                }
+                return Ok(CallToolResult::error(vec![ContentBlock::text(format!(
+                    "failed to prepare uploaded file '{}': {}",
+                    upload.file_id, error
+                ))])
+                .into());
+            }
+            prepared_paths.push(final_path.clone());
             // Replace the file-input object with a plain file_path argument.
             if let Some(map) = args.as_object_mut() {
                 map.remove(&upload.arg_key);
@@ -1201,6 +1291,15 @@ impl ArtCraftMcp {
             }
         }
 
+        let args = match coerce_and_validate_tool_arguments(&state.tool, args) {
+            Ok(arguments) => arguments,
+            Err(error) => {
+                for path in &prepared_paths {
+                    let _ = tokio::fs::remove_file(path).await;
+                }
+                return Ok(CallToolResult::error(vec![ContentBlock::text(error)]).into());
+            }
+        };
         let mut cleanup_paths: Vec<String> = Vec::new();
         if let Some(fp) = args.get("file_path").and_then(|v| v.as_str()) {
             if is_spooled_temp_file(fp) {
@@ -1213,6 +1312,21 @@ impl ArtCraftMcp {
         }
         Ok(outcome)
     }
+}
+
+/// Client filenames are metadata, not paths. Keep only a short alphanumeric
+/// extension so a malicious or malformed name cannot influence the temp path.
+fn safe_file_extension(name: Option<&str>) -> String {
+    name.and_then(|value| value.rsplit_once('.'))
+        .map(|(_, extension)| {
+            extension
+                .chars()
+                .filter(|character| character.is_ascii_alphanumeric())
+                .take(16)
+                .collect::<String>()
+        })
+        .filter(|extension| !extension.is_empty())
+        .unwrap_or_else(|| "bin".to_string())
 }
 
 /// Decode an inline base64 file input to a temp file, returning its path.
@@ -1229,11 +1343,7 @@ fn decode_inline_file(meta: &files_ext::FileInputMeta) -> anyhow::Result<String>
             bytes.len()
         ));
     }
-    let ext = meta
-        .name
-        .as_deref()
-        .and_then(|n| n.rsplit('.').next().map(|e| e.to_string()))
-        .unwrap_or_else(|| "bin".to_string());
+    let ext = safe_file_extension(meta.name.as_deref());
     let path = std::env::temp_dir().join(format!(
         "artcraft-mcp-inline-{}.{}",
         uuid::Uuid::new_v4().simple(),
@@ -1241,6 +1351,21 @@ fn decode_inline_file(meta: &files_ext::FileInputMeta) -> anyhow::Result<String>
     ));
     std::fs::write(&path, &bytes)?;
     Ok(path.to_string_lossy().to_string())
+}
+
+/// Build a files-extension download result without exposing the CDN URL in
+/// model-visible content.
+fn download_target_response(url: &str) -> CallToolResponse {
+    let mut result = CallToolResult::success(vec![ContentBlock::text(
+        "Media file ready — download target attached in result metadata.",
+    )]);
+    let mut meta = result.meta.clone().unwrap_or_default();
+    let files_meta = files_ext::download_meta(vec![("file-1".to_string(), url.to_string(), None)]);
+    if let Some(inner) = files_meta.get(files_ext::EXT_KEY) {
+        meta.insert(files_ext::EXT_KEY.to_string(), inner.clone());
+    }
+    result.meta = Some(meta);
+    CallToolResponse::Complete(result)
 }
 
 /// When the client accepts download targets, strip media URLs from
@@ -1402,4 +1527,22 @@ async fn origin_and_auth_middleware(
     }
 
     Ok(next.run(request).await)
+}
+
+#[cfg(test)]
+mod tests {
+    use super::safe_file_extension;
+
+    #[test]
+    fn file_extension_sanitizer_blocks_path_separators_and_non_ascii() {
+        assert_eq!(safe_file_extension(Some("image.png")), "png");
+        assert_eq!(safe_file_extension(Some("archive.tar.gz")), "gz");
+        assert_eq!(safe_file_extension(Some("bad.../shell.exe")), "exe");
+        assert_eq!(safe_file_extension(Some(r"bad..\shell.exe")), "exe");
+        assert_eq!(safe_file_extension(Some("image.p/ng")), "png");
+        assert_eq!(safe_file_extension(Some("image.../png")), "png");
+        assert_eq!(safe_file_extension(Some("image.🙂")), "bin");
+        assert_eq!(safe_file_extension(Some("noextension")), "bin");
+        assert_eq!(safe_file_extension(None), "bin");
+    }
 }

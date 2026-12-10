@@ -1,0 +1,50 @@
+{"id":"concise-001","label":"artcraft_upload_image","text":"upload an image"}
+{"id":"concise-002","label":"artcraft_upload_video","text":"upload a video file"}
+{"id":"concise-003","label":"artcraft_upload_audio","text":"upload this wav file"}
+{"id":"concise-004","label":"artcraft_download_media_file","text":"download this media file"}
+{"id":"concise-005","label":"artcraft_generate_image","text":"generate an image"}
+{"id":"concise-006","label":"artcraft_generate_video","text":"generate a video"}
+{"id":"concise-007","label":"artcraft_generate_audio","text":"make music from this prompt"}
+{"id":"concise-008","label":"artcraft_generate_3d_object","text":"create a 3d model"}
+{"id":"concise-009","label":"artcraft_generate_splat","text":"create a splat"}
+{"id":"concise-010","label":"artcraft_edit_image","text":"edit this image"}
+{"id":"concise-011","label":"artcraft_inpaint_image","text":"fill this masked area"}
+{"id":"concise-012","label":"artcraft_remove_background","text":"remove the background"}
+{"id":"concise-013","label":"artcraft_edit_image_angle","text":"change the camera angle"}
+{"id":"concise-014","label":"artcraft_edit_video","text":"edit this video"}
+{"id":"concise-015","label":"artcraft_get_job_status","text":"check this job"}
+{"id":"concise-016","label":"artcraft_list_jobs","text":"list my jobs"}
+{"id":"concise-017","label":"artcraft_terminate_job","text":"stop this job"}
+{"id":"concise-018","label":"artcraft_get_credits","text":"how many credits do I have"}
+{"id":"concise-019","label":"artcraft_estimate_cost","text":"estimate the cost"}
+{"id":"concise-020","label":"artcraft_list_media_files","text":"list my media"}
+{"id":"concise-021","label":"artcraft_search_media","text":"find my sunset images"}
+{"id":"concise-022","label":"artcraft_get_media_file","text":"show this media file"}
+{"id":"concise-023","label":"artcraft_delete_media_file","text":"delete this media file"}
+{"id":"concise-024","label":"artcraft_rename_media_file","text":"rename this media file"}
+{"id":"concise-025","label":"artcraft_rate_media","text":"rate this image five stars"}
+{"id":"concise-026","label":"artcraft_set_tags","text":"tag this image as fantasy"}
+{"id":"concise-027","label":"artcraft_list_folders","text":"list my folders"}
+{"id":"concise-028","label":"artcraft_create_folder","text":"create a folder"}
+{"id":"concise-029","label":"artcraft_list_folder_media_files","text":"show files in this folder"}
+{"id":"concise-030","label":"artcraft_list_media_files_without_folder","text":"show unfiled media"}
+{"id":"concise-031","label":"artcraft_add_media_to_folder","text":"add this image to that folder"}
+{"id":"concise-032","label":"artcraft_move_media_to_folder","text":"move this image to another folder"}
+{"id":"concise-033","label":"artcraft_remove_media_from_folder","text":"remove this image from that folder"}
+{"id":"concise-034","label":"artcraft_list_weights","text":"list my weights"}
+{"id":"concise-035","label":"artcraft_search_weights","text":"find a LoRA weight"}
+{"id":"concise-036","label":"artcraft_get_weight","text":"show this weight"}
+{"id":"concise-037","label":"artcraft_delete_weight","text":"delete this LoRA weight"}
+{"id":"concise-038","label":"artcraft_create_prompt","text":"save this prompt"}
+{"id":"concise-039","label":"artcraft_get_prompt","text":"show this saved prompt"}
+{"id":"concise-040","label":"artcraft_tts_generate","text":"turn this text into speech"}
+{"id":"concise-041","label":"artcraft_tts_search_models","text":"find a voice model"}
+{"id":"concise-042","label":"artcraft_list_image_models","text":"list image models"}
+{"id":"concise-043","label":"artcraft_list_video_models","text":"list video models"}
+{"id":"concise-044","label":"artcraft_list_beta_keys","text":"list beta keys"}
+{"id":"concise-045","label":"artcraft_get_billing_portal_url","text":"open billing portal"}
+{"id":"concise-046","label":"artcraft_list_mcp_sessions","text":"list MCP sessions"}
+{"id":"concise-047","label":"artcraft_create_mcp_session","text":"create an MCP session"}
+{"id":"concise-048","label":"artcraft_delete_mcp_session","text":"delete this MCP session"}
+{"id":"concise-049","label":"artcraft_convert_fbx_to_gltf","text":"convert this FBX to GLTF"}
+{"id":"concise-050","label":"artcraft_convert_bvh_to_workflow","text":"convert this BVH animation"}

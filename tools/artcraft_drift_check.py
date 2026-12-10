@@ -29,7 +29,6 @@ from dataclasses import dataclass, field
 from pathlib import Path
 from typing import Iterable, Optional
 
-DEFAULT_UPSTREAM = r"C:\Users\richk\CascadeProjects\upstream\artcraft-services"
 REPO_ROOT = Path(__file__).resolve().parents[1]
 DEFAULT_ROUTE_TABLE = REPO_ROOT / "tools" / "upstream_route_table.json"
 MCP_TOOLS_DIR = REPO_ROOT / "rust" / "artcraft_mcp_cli" / "src" / "tools"
@@ -1310,11 +1309,12 @@ def extract_mcp_usage(
                 for helper_name in route_helpers
             )
             constructor_involved = bool(re.search(r"(?:format!|absolute_url)\s*\([^;]*$", constructor_prefix, re.DOTALL))
+            json_pointer_involved = bool(re.search(r"\.pointer\s*\([^;]*$", constructor_prefix, re.DOTALL))
             raw_call_involved = any(
                 re.search(r"\b" + re.escape(helper) + r"\s*\([^;]*$", constructor_prefix, re.DOTALL)
                 for helper in RAW_HELPER_METHODS
             )
-            if not constructor_involved and not helper_involved and not raw_call_involved:
+            if json_pointer_involved or (not constructor_involved and not helper_involved and not raw_call_involved):
                 continue
 
             function = enclosing_function(functions, start)
@@ -1664,14 +1664,29 @@ def jsonify_report(
 # -----------------------------------------------------------------------------
 
 
+def default_upstream_checkout() -> Optional[Path]:
+    env_path = os.environ.get("ARTCRAFT_SERVICES_CHECKOUT")
+    candidates = [
+        Path(env_path).expanduser() if env_path else None,
+        REPO_ROOT.parent / "artcraft-services",
+        REPO_ROOT.parent / "upstream" / "artcraft-services",
+        Path.home() / "CascadeProjects" / "upstream" / "artcraft-services",
+    ]
+    for candidate in candidates:
+        if candidate and (candidate / "crates").is_dir():
+            return candidate
+    return None
+
+
 def parse_args(argv: Optional[list[str]] = None) -> argparse.Namespace:
     parser = argparse.ArgumentParser(
         description="Statically compare ArtCraft MCP endpoint usage with upstream artcraft-services routes."
     )
+    default_upstream = default_upstream_checkout()
     parser.add_argument(
         "--upstream",
-        default=DEFAULT_UPSTREAM,
-        help="Path to a local artcraft-services checkout (default: %(default)s)",
+        default=str(default_upstream) if default_upstream else None,
+        help="Path to a local artcraft-services checkout (default: ARTCRAFT_SERVICES_CHECKOUT or a discovered sibling checkout)",
     )
     parser.add_argument(
         "--json",
@@ -1703,6 +1718,12 @@ def write_json(path: Path, data: dict) -> None:
 
 def main(argv: Optional[list[str]] = None) -> int:
     args = parse_args(argv)
+    if not args.upstream:
+        print(
+            "error: no artcraft-services checkout found; pass --upstream or set ARTCRAFT_SERVICES_CHECKOUT",
+            file=sys.stderr,
+        )
+        return 2
     upstream_root = Path(args.upstream).expanduser().resolve()
     route_table_path = Path(args.route_table).expanduser()
 

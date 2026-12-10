@@ -48,6 +48,63 @@ _COST_BY_PREFIX = {
 }
 
 
+
+_REGISTRY_CATEGORY_NAMES = {
+    "Account": "account",
+    "Audio": "audio",
+    "Character": "character",
+    "Community": "community",
+    "Files": "files",
+    "Image": "image",
+    "Jobs": "jobs",
+    "Lora": "lora",
+    "Mesh3d": "3d",
+    "Splat": "splat",
+    "Video": "video",
+}
+
+_REGISTRY_COST_NAMES = {
+    "Free": "free",
+    "Low": "low",
+    "Medium": "medium",
+    "High": "high",
+}
+
+
+def load_registry_metadata(registry_path: Path) -> dict[str, dict]:
+    """Extract canonical tool metadata from the Rust registry source.
+
+    The Rust registry is the production source of truth for category, cost
+    tier, async-job behavior, and hand-curated routing tags. Duplicating those
+    decisions in this generator caused stale artifact metadata, so fail closed
+    if the production registry shape cannot be parsed.
+    """
+    text = registry_path.read_text(encoding="utf-8")
+    metadata = {}
+    for match in re.finditer(r"(?m)^\s{4}ToolMeta\s*\{(?P<body>.*?)\n\s*\}", text, flags=re.DOTALL):
+        body = match.group("body")
+        name_match = re.search(r'name:\s*"([^"]+)"', body)
+        category_match = re.search(r"category:\s*Category::([A-Za-z0-9]+)", body)
+        cost_match = re.search(r"cost:\s*CostTier::([A-Za-z0-9]+)", body)
+        async_match = re.search(r"async_job:\s*(true|false)", body)
+        tags_match = re.search(r"tags:\s*&\[(.*?)\]", body, flags=re.DOTALL)
+        if not (name_match and category_match and cost_match and async_match and tags_match):
+            raise ValueError("could not parse complete ToolMeta entry in Rust registry")
+        category = _REGISTRY_CATEGORY_NAMES.get(category_match.group(1))
+        cost_tier = _REGISTRY_COST_NAMES.get(cost_match.group(1))
+        if category is None or cost_tier is None:
+            raise ValueError("unknown category or cost tier in Rust registry")
+        metadata[name_match.group(1)] = {
+            "category": category,
+            "cost_tier": cost_tier,
+            "async_job": async_match.group(1) == "true",
+            "tags": re.findall(r'"([^"]+)"', tags_match.group(1)),
+        }
+    if not metadata:
+        raise ValueError(f"no ToolMeta entries found in {registry_path}")
+    return metadata
+
+
 def estimate_tokens(text: str) -> int:
     """Estimate compact English/schema tokens using normalized whitespace."""
     normalized = re.sub(r"\s+", " ", text).strip()
@@ -120,7 +177,7 @@ def compact_summary(name: str, description: str, category: str, cost_tier: str, 
     return " ".join(words[:SUMMARY_TOKEN_TARGET])
 
 
-def build_summary_pool(schemas: Iterable[dict]) -> list[dict]:
+def build_summary_pool(schemas: Iterable[dict], registry_metadata: dict[str, dict] | None = None) -> list[dict]:
     """Build sorted versioned summary records from tool schema dictionaries.
 
     Args:
@@ -145,9 +202,10 @@ def build_summary_pool(schemas: Iterable[dict]) -> list[dict]:
         if not isinstance(parameters, dict):
             raise ValueError(f"schema {name} has malformed parameters")
 
-        category = item.get("category") or infer_category(name)
-        cost_tier = item.get("cost_tier") or infer_cost_tier(name)
-        tags = list(item.get("tags") or infer_tags(name, category))
+        registry_entry = (registry_metadata or {}).get(name, {})
+        category = item.get("category") or registry_entry.get("category") or infer_category(name)
+        cost_tier = item.get("cost_tier") or registry_entry.get("cost_tier") or infer_cost_tier(name)
+        tags = list(item.get("tags") or registry_entry.get("tags") or infer_tags(name, category))
         schema_text = json.dumps(parameters, sort_keys=True, separators=(",", ":"))
         summary = compact_summary(name, description, category, cost_tier, tags)
         rows.append(
@@ -155,7 +213,7 @@ def build_summary_pool(schemas: Iterable[dict]) -> list[dict]:
                 "name": name,
                 "category": category,
                 "cost_tier": cost_tier,
-                "async_job": bool(item.get("async_job", infer_async_job(name))),
+                "async_job": bool(item.get("async_job", registry_entry.get("async_job", infer_async_job(name)))),
                 "tags": tags,
                 "summary": summary,
                 "summary_token_estimate": estimate_tokens(summary),
@@ -188,8 +246,17 @@ def main() -> int:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--schemas", type=Path, default=Path("schemas"))
     parser.add_argument("--out", type=Path, default=Path("artifacts/router/summary_pool.json"))
+    parser.add_argument("--registry", type=Path, default=Path("rust/artcraft_mcp_cli/src/registry.rs"))
     args = parser.parse_args()
-    rows = build_summary_pool(load_schemas(args.schemas))
+    schemas = load_schemas(args.schemas)
+    metadata = load_registry_metadata(args.registry)
+    schema_names = {item["name"] for item in schemas}
+    registry_names = set(metadata)
+    if schema_names != registry_names:
+        missing = sorted(schema_names - registry_names)
+        extra = sorted(registry_names - schema_names)
+        raise ValueError(f"schema/registry mismatch; schemas missing registry entries {missing}, registry entries without schemas {extra}")
+    rows = build_summary_pool(schemas, metadata)
     write_summary_pool(rows, args.out)
     print(f"wrote {len(rows)} summaries to {args.out}")
     return 0

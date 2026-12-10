@@ -12,6 +12,10 @@
       "video_media_token": {
         "description": "Opaque ArtCraft media-file token for the input video.",
         "type": "string"
+      },
+      "reference_image_media_token": {
+        "description": "Optional opaque ArtCraft media-file token for a reference image that guides the edit.",
+        "type": "string"
       }
     },
     "required": [

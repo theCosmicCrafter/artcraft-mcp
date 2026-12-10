@@ -1,0 +1,319 @@
+{
+  "error_count": 12,
+  "errors": [
+    [
+      "manual_concise_probe.jsonl",
+      {
+        "id": "concise-048",
+        "label": "artcraft_delete_mcp_session",
+        "noul": 0.08739302745087126,
+        "prediction": "artcraft_revoke_mcp_session",
+        "raw": "artcraft_revoke_mcp_session",
+        "text": "delete this MCP session"
+      }
+    ],
+    [
+      "manual_generalization_holdout_probe.jsonl",
+      {
+        "id": "holdout_060",
+        "label": "artcraft_list_folders",
+        "noul": 0.09338298346769977,
+        "prediction": "artcraft_list_media_files_without_folder",
+        "raw": "artcraft_list_media_files_without_folder",
+        "text": "enumerate every media folder I own"
+      }
+    ],
+    [
+      "manual_final_holdout_probe.jsonl",
+      {
+        "id": "final_holdout_019",
+        "label": "artcraft_delete_character",
+        "noul": 0.08878851782066864,
+        "prediction": "artcraft_delete_weight",
+        "raw": "artcraft_delete_weight",
+        "text": "erase this unwanted persistent character profile"
+      }
+    ],
+    [
+      "manual_final_holdout_probe.jsonl",
+      {
+        "id": "final_holdout_028",
+        "label": "artcraft_edit_video",
+        "noul": 0.07096794734528442,
+        "prediction": "artcraft_edit_image",
+        "raw": "artcraft_edit_image",
+        "text": "Edit this existing clip so the room lighting feels warmer."
+      }
+    ],
+    [
+      "manual_final_holdout3_probe.jsonl",
+      {
+        "id": "final3_holdout_031",
+        "label": "artcraft_generate_3d_object",
+        "noul": 0.055472988114738664,
+        "prediction": "artcraft_generate_image",
+        "raw": "artcraft_generate_image",
+        "text": "Make a game-ready mesh of a low-poly delivery scooter with separate wheels."
+      }
+    ],
+    [
+      "manual_final_holdout3_probe.jsonl",
+      {
+        "id": "final3_holdout_045",
+        "label": "artcraft_get_job_status",
+        "noul": 0.06306101486773522,
+        "prediction": "artcraft_terminate_job",
+        "raw": "artcraft_terminate_job",
+        "text": "Refresh status for the generation job I submitted earlier."
+      }
+    ],
+    [
+      "manual_final_holdout3_probe.jsonl",
+      {
+        "id": "final3_holdout_057",
+        "label": "artcraft_list_comments",
+        "noul": 0.07852043520535544,
+        "prediction": "artcraft_download_media_file",
+        "raw": "artcraft_download_media_file",
+        "text": "Open the paged discussion attached to this media file."
+      }
+    ],
+    [
+      "manual_final_holdout3_probe.jsonl",
+      {
+        "id": "final3_holdout_065",
+        "label": "artcraft_list_media_files_without_folder",
+        "noul": 0.08896888342383304,
+        "prediction": "artcraft_list_folder_media_files",
+        "raw": "artcraft_list_folder_media_files",
+        "text": "Find the session media currently sitting outside folders."
+      }
+    ],
+    [
+      "manual_final_holdout3_probe.jsonl",
+      {
+        "id": "final3_holdout_085",
+        "label": "artcraft_set_folder_cover_image",
+        "noul": 0.09996118619836315,
+        "prediction": "artcraft_upload_studio_scene_snapshot",
+        "raw": "artcraft_upload_studio_scene_snapshot",
+        "text": "Set Portrait Studies folder's cover image to the latest sketch preview."
+      }
+    ],
+    [
+      "manual_final_holdout3_probe.jsonl",
+      {
+        "id": "final3_holdout_088",
+        "label": "artcraft_set_tags",
+        "noul": 0.07847978476805405,
+        "prediction": "artcraft_edit_image",
+        "raw": "artcraft_edit_image",
+        "text": "Overwrite this image's tags with portrait, editorial, monochrome."
+      }
+    ],
+    [
+      "manual_final_holdout3_probe.jsonl",
+      {
+        "id": "final3_holdout_089",
+        "label": "artcraft_set_unsubscribe_reason",
+        "noul": 0.08018853994546256,
+        "prediction": "artcraft_get_billing_cancel_plan_url",
+        "raw": "artcraft_get_billing_cancel_plan_url",
+        "text": "Set my cancellation note to missing team billing controls."
+      }
+    ],
+    [
+      "manual_final_holdout3_probe.jsonl",
+      {
+        "id": "final3_holdout_095",
+        "label": "artcraft_upload_image",
+        "noul": 0.07303467915163075,
+        "prediction": "artcraft_upload_studio_scene_snapshot",
+        "raw": "artcraft_upload_studio_scene_snapshot",
+        "text": "Add the still picture from my computer to the workspace."
+      }
+    ]
+  ],
+  "manifest": "artifacts\\router\\modernbert_von_router.int8.onnx.manifest.json",
+  "probes": [
+    "manual_generalization_probe.jsonl",
+    "manual_out_of_scope_probe.jsonl",
+    "manual_concise_probe.jsonl",
+    "manual_generalization_holdout_probe.jsonl",
+    "manual_final_holdout_probe.jsonl",
+    "manual_final_holdout2_probe.jsonl",
+    "manual_final_holdout3_probe.jsonl"
+  ],
+  "summary": {
+    "manual_concise_probe.jsonl": {
+      "errors": [
+        {
+          "id": "concise-048",
+          "label": "artcraft_delete_mcp_session",
+          "noul": 0.08739302745087126,
+          "prediction": "artcraft_revoke_mcp_session",
+          "raw": "artcraft_revoke_mcp_session",
+          "text": "delete this MCP session"
+        }
+      ],
+      "examples": 50,
+      "guardrail_rejections": 0,
+      "latency_mean_ms": 13.65466,
+      "latency_p95_ms": 15.4557,
+      "top1": 0.98,
+      "top15_not_rejected": 1.0,
+      "top5_not_rejected": 1.0
+    },
+    "manual_final_holdout2_probe.jsonl": {
+      "errors": [],
+      "examples": 99,
+      "guardrail_rejections": 0,
+      "latency_mean_ms": 19.926051515151517,
+      "latency_p95_ms": 23.1378,
+      "top1": 1.0,
+      "top15_not_rejected": 1.0,
+      "top5_not_rejected": 1.0
+    },
+    "manual_final_holdout3_probe.jsonl": {
+      "errors": [
+        {
+          "id": "final3_holdout_031",
+          "label": "artcraft_generate_3d_object",
+          "noul": 0.055472988114738664,
+          "prediction": "artcraft_generate_image",
+          "raw": "artcraft_generate_image",
+          "text": "Make a game-ready mesh of a low-poly delivery scooter with separate wheels."
+        },
+        {
+          "id": "final3_holdout_045",
+          "label": "artcraft_get_job_status",
+          "noul": 0.06306101486773522,
+          "prediction": "artcraft_terminate_job",
+          "raw": "artcraft_terminate_job",
+          "text": "Refresh status for the generation job I submitted earlier."
+        },
+        {
+          "id": "final3_holdout_057",
+          "label": "artcraft_list_comments",
+          "noul": 0.07852043520535544,
+          "prediction": "artcraft_download_media_file",
+          "raw": "artcraft_download_media_file",
+          "text": "Open the paged discussion attached to this media file."
+        },
+        {
+          "id": "final3_holdout_065",
+          "label": "artcraft_list_media_files_without_folder",
+          "noul": 0.08896888342383304,
+          "prediction": "artcraft_list_folder_media_files",
+          "raw": "artcraft_list_folder_media_files",
+          "text": "Find the session media currently sitting outside folders."
+        },
+        {
+          "id": "final3_holdout_085",
+          "label": "artcraft_set_folder_cover_image",
+          "noul": 0.09996118619836315,
+          "prediction": "artcraft_upload_studio_scene_snapshot",
+          "raw": "artcraft_upload_studio_scene_snapshot",
+          "text": "Set Portrait Studies folder's cover image to the latest sketch preview."
+        },
+        {
+          "id": "final3_holdout_088",
+          "label": "artcraft_set_tags",
+          "noul": 0.07847978476805405,
+          "prediction": "artcraft_edit_image",
+          "raw": "artcraft_edit_image",
+          "text": "Overwrite this image's tags with portrait, editorial, monochrome."
+        },
+        {
+          "id": "final3_holdout_089",
+          "label": "artcraft_set_unsubscribe_reason",
+          "noul": 0.08018853994546256,
+          "prediction": "artcraft_get_billing_cancel_plan_url",
+          "raw": "artcraft_get_billing_cancel_plan_url",
+          "text": "Set my cancellation note to missing team billing controls."
+        },
+        {
+          "id": "final3_holdout_095",
+          "label": "artcraft_upload_image",
+          "noul": 0.07303467915163075,
+          "prediction": "artcraft_upload_studio_scene_snapshot",
+          "raw": "artcraft_upload_studio_scene_snapshot",
+          "text": "Add the still picture from my computer to the workspace."
+        }
+      ],
+      "examples": 99,
+      "guardrail_rejections": 0,
+      "latency_mean_ms": 21.38022222222222,
+      "latency_p95_ms": 26.8995,
+      "top1": 0.9191919191919192,
+      "top15_not_rejected": 1.0,
+      "top5_not_rejected": 1.0
+    },
+    "manual_final_holdout_probe.jsonl": {
+      "errors": [
+        {
+          "id": "final_holdout_019",
+          "label": "artcraft_delete_character",
+          "noul": 0.08878851782066864,
+          "prediction": "artcraft_delete_weight",
+          "raw": "artcraft_delete_weight",
+          "text": "erase this unwanted persistent character profile"
+        },
+        {
+          "id": "final_holdout_028",
+          "label": "artcraft_edit_video",
+          "noul": 0.07096794734528442,
+          "prediction": "artcraft_edit_image",
+          "raw": "artcraft_edit_image",
+          "text": "Edit this existing clip so the room lighting feels warmer."
+        }
+      ],
+      "examples": 99,
+      "guardrail_rejections": 0,
+      "latency_mean_ms": 19.308910101010103,
+      "latency_p95_ms": 22.5743,
+      "top1": 0.9797979797979798,
+      "top15_not_rejected": 1.0,
+      "top5_not_rejected": 1.0
+    },
+    "manual_generalization_holdout_probe.jsonl": {
+      "errors": [
+        {
+          "id": "holdout_060",
+          "label": "artcraft_list_folders",
+          "noul": 0.09338298346769977,
+          "prediction": "artcraft_list_media_files_without_folder",
+          "raw": "artcraft_list_media_files_without_folder",
+          "text": "enumerate every media folder I own"
+        }
+      ],
+      "examples": 99,
+      "guardrail_rejections": 0,
+      "latency_mean_ms": 18.107680808080808,
+      "latency_p95_ms": 21.8914,
+      "top1": 0.98989898989899,
+      "top15_not_rejected": 1.0,
+      "top5_not_rejected": 1.0
+    },
+    "manual_generalization_probe.jsonl": {
+      "errors": [],
+      "examples": 99,
+      "guardrail_rejections": 0,
+      "latency_mean_ms": 16.720123232323232,
+      "latency_p95_ms": 19.4688,
+      "top1": 1.0,
+      "top15_not_rejected": 1.0,
+      "top5_not_rejected": 1.0
+    },
+    "manual_out_of_scope_probe.jsonl": {
+      "errors": [],
+      "examples": 30,
+      "guardrail_rejections": 7,
+      "latency_mean_ms": 17.29559,
+      "latency_p95_ms": 19.3967,
+      "top1": 1.0,
+      "top15_not_rejected": null,
+      "top5_not_rejected": null
+    }
+  }
+}

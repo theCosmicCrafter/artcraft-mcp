@@ -138,6 +138,22 @@ fn validate_value(schema: &Value, value: &Value, path: &str) -> Result<(), Valid
     }
 
     if let Some(items) = value.as_array().filter(|_| effective_type(schema) == Some("array")) {
+        if let Some(minimum) = schema.get("minItems").and_then(Value::as_u64) {
+            if (items.len() as u64) < minimum {
+                return Err(ValidationError::Constraint {
+                    path: path.to_string(),
+                    reason: format!("array length {} is below minItems {minimum}", items.len()),
+                });
+            }
+        }
+        if let Some(maximum) = schema.get("maxItems").and_then(Value::as_u64) {
+            if (items.len() as u64) > maximum {
+                return Err(ValidationError::Constraint {
+                    path: path.to_string(),
+                    reason: format!("array length {} exceeds maxItems {maximum}", items.len()),
+                });
+            }
+        }
         if let Some(item_schema) = schema.get("items") {
             for (index, item) in items.iter().enumerate() {
                 validate_value(item_schema, item, &format!("{path}[{index}]"))?;
@@ -206,7 +222,8 @@ mod tests {
                     "type": "object",
                     "properties": {"enabled": {"type": "boolean"}},
                     "required": ["enabled"]
-                }
+                },
+                "tokens": {"type": "array", "items": {"type": "string"}, "minItems": 1, "maxItems": 2}
             },
             "required": ["prompt", "width"]
         })
@@ -276,4 +293,18 @@ mod tests {
             Err(ValidationError::MissingRequired("nested.enabled".into()))
         );
     }
+    #[test]
+    fn rejects_array_cardinality_violations() {
+        let mut args = json!({"prompt":"ok","width":1024,"tokens":[]});
+        assert!(matches!(
+            validate_tool_arguments(&schema(), &args),
+            Err(ValidationError::Constraint { path, .. }) if path == "tokens"
+        ));
+        args = json!({"prompt":"ok","width":1024,"tokens":["a","b","c"]});
+        assert!(matches!(
+            validate_tool_arguments(&schema(), &args),
+            Err(ValidationError::Constraint { path, .. }) if path == "tokens"
+        ));
+    }
+
 }
