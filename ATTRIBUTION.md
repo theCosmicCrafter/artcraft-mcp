@@ -23,3 +23,10 @@
 - **Author/source:** Answer AI and collaborators, <https://huggingface.co/answerdotai/ModernBERT-large>
 - **License:** Apache-2.0
 - **How used:** Downloaded locally as the encoder backbone for training and ONNX export. Model weights are not committed to this repository.
+
+## Runtime dependency distributed only in optional enhanced-routing bundles
+
+- **Name:** ONNX Runtime
+- **Author/source:** Microsoft Corporation, <https://github.com/microsoft/onnxruntime>; bundled Windows runtime binary hash-matches the locally installed `onnxruntime-gpu` 1.32.0 Python distribution
+- **License:** MIT
+- **How used:** The optional enhanced-routing bundle may place the platform-specific ONNX Runtime shared library beside `artcraft-mcp` so neural routing can run without a post-install download. The MIT license text is preserved in `licenses/onnxruntime-MIT.txt`, the upstream third-party notices are preserved in `licenses/onnxruntime-ThirdPartyNotices.txt`, the notice is recorded in `NOTICE.md`, and all are copied into those bundles. ONNX Runtime is not required for the small default binary-only distribution.

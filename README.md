@@ -151,7 +151,18 @@ This branch adds the production-local routing substrate and a locally trained fr
 - direct and deferred calls strictly reject missing, mistyped, enum-violating, and unknown arguments before upstream dispatch;
 - all 99 checked-in schemas explicitly close unknown fields with `additionalProperties: false`; the build embeds those rubric-refactored manifests into the server binary, and the manifest audit/refactor harness tracks remaining quality smells.
 
-The **trained checkpoint and ONNX weight files are not bundled**; they are large local artifacts excluded from git. The Python harness implements the frozen-encoder architecture, composite CE+Brier loss (`lambda = 0.5`), a positive-only linear Choice tool head, a binary Noul guardrail head, no `token_type_ids`, train-split temperature scaling, quantization-aware embedding training, and INT8 ONNX export with quantized-embedding parity validation. The Rust ONNX backend activates when an exported artifact manifest and an ONNX Runtime shared library are configured; otherwise the server uses the lexical fallback. `requirements-ml.txt` records the optional CUDA training/export environment; default verification does not download model weights or use the GPU.
+The **trained checkpoint and ONNX weight files are not embedded in the executable or tracked in git**. They are large optional runtime artifacts: the two-model cascade is about 779.91 MiB before the ONNX Runtime native library. The Python harness implements the frozen-encoder architecture, composite CE+Brier loss (`lambda = 0.5`), a positive-only linear Choice tool head, a binary Noul guardrail head, no `token_type_ids`, train-split temperature scaling, quantization-aware embedding training, and INT8 ONNX export with quantized-embedding parity validation. The Rust ONNX backend activates when an exported artifact manifest and an ONNX Runtime shared library are found beside the executable or in the runtime configuration; otherwise the server uses the lexical fallback. `requirements-ml.txt` records the optional CUDA training/export environment; default verification does not download model weights or use the GPU.
+
+#### Optional enhanced-routing bundle
+
+The default distribution remains the small binary-only MCP server. Users who explicitly want deterministic neural routing can use a separate platform-specific bundle that places `bin/artcraft-mcp[.exe]` beside `artifacts/router/`; the executable discovers that layout without configuration. The bundle carries the retriever, verifier, both tokenizers, manifests, and the platform ONNX Runtime library, so **no post-install model download is required**. The current packaging command is:
+
+```powershell
+$env:PYTHONUTF8="1"
+python tools\system1_package_routing_bundle.py --archive
+```
+
+The output is staged under `dist/artcraft-mcp-enhanced-routing-<platform>/` with `BUNDLE_MANIFEST.json` recording every shipped file's size and SHA-256. CPU is the portable bundled mode; CUDA execution remains a separate advanced runtime configuration because its large provider payload and third-party redistribution terms are outside the portable bundle. Windows enhanced-bundle execution is validated locally. Linux and macOS are portable in principle because the artifacts are platform-independent and the loader uses the correct native-library names, but they are **not yet validated end-to-end** and must not be represented as proven enhanced-routing platforms until their native ONNX Runtime libraries, packaging, and conformance/routing checks have run there.
 
 Canonical local INT8 ONNX v78q evidence on the internal adversarial regression split (1,606 positive rows; **zero security rows, so the formal benchmark is not security evidence**):
 

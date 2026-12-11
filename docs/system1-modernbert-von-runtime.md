@@ -1,6 +1,6 @@
 # System 1 ModernBERT/Von Runtime Evidence
 
-Status: **trained frozen-encoder INT8 ONNX artifact validated locally and promoted to the canonical local artifact; model weights intentionally not bundled**.
+Status: **trained frozen-encoder INT8 ONNX artifact validated locally and promoted to the canonical local artifact; model weights are not embedded in the executable or tracked in git, but can be shipped in a separate optional enhanced-routing bundle**.
 
 This document describes the production-local routing plane on `feat/system1-modernbert-von-router`. It separates raw neural-artifact behavior from the production hybrid that wraps it in deterministic security/domain guards and lexical availability fallback. Do not combine those measurements: they answer different questions.
 
@@ -176,7 +176,7 @@ These rules are intentionally narrow and test-covered. They are part of the prod
 - v13/v14/v15/v16/v17/v18/v19 were evaluated or repaired during the iterative loop and must not be represented as untouched independent evidence.
 - Probes are manual/LLM-generated adversarial natural language, not privacy-preserving production traffic.
 - System 1 selects MCP tools, not upstream video-model providers. Supplying `model` remains a tool argument; ArtCraft OmniGen performs upstream provider dispatch.
-- The trained checkpoint, ONNX weights, tokenizer artifact, ONNX Runtime library, embedding cache, and rejected multi-hundred-MiB candidates remain local ignored artifacts. A fresh clone without those files correctly falls back to lexical routing.
+- The trained checkpoint, ONNX weights, tokenizer artifact, ONNX Runtime library, embedding cache, and rejected multi-hundred-MiB candidates remain local ignored artifacts in the source tree. A fresh clone or small binary-only install without those files correctly falls back to lexical routing. The optional `tools/system1_package_routing_bundle.py` distribution path can ship the canonical artifacts beside the executable, with hashes in `BUNDLE_MANIFEST.json` and no post-install model download.
 - `artifacts/router` still contains substantial diagnostic/rejected artifacts. They were not irreversibly deleted.
 
 ## Verification commands

@@ -1,6 +1,6 @@
 # System 1 Von/Jev Cascade Architecture
 
-Status: **implemented and locally validated on `feat/system1-modernbert-von-router`; large ONNX artifacts remain local ignored files**.
+Status: **implemented and locally validated on `feat/system1-modernbert-von-router`; large ONNX artifacts remain local ignored source-tree files but can be distributed in a separate optional enhanced-routing bundle**.
 
 ## Architectural correction
 
@@ -161,6 +161,31 @@ Dedicated final CPU verifier benchmark: sequence length 75, six total marker opt
 
 Thus the verifier does **not** universally meet a sub-50 ms CPU budget. It is selectively invoked by default, which keeps the measured cascade mean lower, but p95 can exceed 50 ms when verification fires. CUDA provider support exists and is configurable independently through `ARTCRAFT_MCP_SYSTEM1_VERIFIER_PROVIDER`; final-artifact CUDA latency was not freshly measured because the GPU was occupied. The fixed retriever's CUDA failure remains unresolved and is bypassed by independent provider configuration.
 
+## Optional distribution bundle
+
+The default MCP distribution is intentionally small: the executable alone, with lexical routing as the built-in fallback when neural artifacts are absent. Enhanced routing is therefore opt-in rather than mandatory bloat. `tools/system1_package_routing_bundle.py` stages a platform-specific bundle with this contract:
+
+```text
+<bundle>/
+  bin/artcraft-mcp[.exe]
+  bin/<platform ONNX Runtime shared library>
+  artifacts/router/modernbert_von_router.int8.onnx
+  artifacts/router/modernbert_von_router.int8.onnx.manifest.json
+  artifacts/router/tokenizer.json
+  artifacts/router/modernbert_von_verifier.int8.onnx
+  artifacts/router/modernbert_von_verifier.int8.onnx.manifest.json
+  artifacts/router/modernbert_von_verifier.int8.tokenizer.json
+  setup_mcp.py
+  LICENSE.md
+  ATTRIBUTION.md
+  NOTICE.md
+  NOTICE-von-option-marker.md
+  licenses/onnxruntime-MIT.txt
+  licenses/onnxruntime-ThirdPartyNotices.txt
+```
+
+That layout is intentionally executable-relative: the existing runtime discovery checks `bin/artifacts/router` and the bundle-root `artifacts/router` without requiring configuration. `BUNDLE_MANIFEST.json` records the size and SHA-256 of every payload file. No post-install model download is required. CPU is the portable bundled mode; CUDA execution remains a separate advanced runtime configuration because its large provider payload and third-party redistribution terms are outside the portable bundle. Windows CPU bundle execution has been integration-tested locally: both models loaded in one MCP process and `artcraft_generate_video` remained the routing top-1. Linux/macOS use the same artifact files and cross-platform runtime-library naming in principle, but they are not proven enhanced-routing platforms until native ONNX Runtime packaging and end-to-end checks run there.
+
 ## Operational notes
 
 - Retriever provider: `ARTCRAFT_MCP_SYSTEM1_ONNX_PROVIDER`.
@@ -168,7 +193,7 @@ Thus the verifier does **not** universally meet a sub-50 ms CPU budget. It is se
 - Both models share one ONNX Runtime environment because ONNX Runtime permits only one environment per process.
 - The runtime DLL resolver checks explicit environment configuration, the manifest directory, and ancestor `bin/onnxruntime.dll` locations.
 - The embedded option descriptions and artifact manifest questions must match; mismatches reject the verifier artifact instead of silently changing the decision premise.
-- Large verifier/retriever ONNX artifacts, tokenizer files, training checkpoints, caches, and diagnostic candidates remain local ignored artifacts. A fresh clone without them falls back to lexical routing.
+- Large verifier/retriever ONNX artifacts, tokenizer files, training checkpoints, caches, and diagnostic candidates remain local ignored artifacts in the source tree. A fresh clone or small binary-only install without them falls back to lexical routing; the optional bundle is the supported no-download way to ship those artifacts beside the executable.
 
 ## Remaining defects and future work
 
