@@ -4,6 +4,29 @@ Status: **trained frozen-encoder INT8 ONNX artifact validated locally and promot
 
 This document describes the production-local routing plane on `feat/system1-modernbert-von-router`. It separates raw neural-artifact behavior from the production hybrid that wraps it in deterministic security/domain guards and lexical availability fallback. Do not combine those measurements: they answer different questions.
 
+## 2026-12-11 true Von/Jev cascade update
+
+The fixed v78q classifier is no longer the whole neural architecture. It is now the fast retrieval stage in a cascade whose second stage is a true Von-style option-marker verifier. The verifier packs the query plus the retriever's top-4 described candidates and final valid/invalid options into one independent-options ModernBERT pass, then applies separate Choice and Noul softmax groups. Tool IDs remain code-owned; verifier failures fail open to the retriever, while typed invalid-scope answers and deterministic abuse guards fail closed. The detailed contract and caveats are in `docs/system1-von-cascade-architecture.md`.
+
+Final production-description verifier evidence:
+
+| Metric | Result |
+|--------|-------:|
+| Held-out converted Choice accuracy | 98.1878% over 1,214 calibration-excluded rows |
+| Held-out converted Noul accuracy | 99.2754% over 690 calibration-excluded rows |
+| Choice ECE / Brier | 0.0074138 / 0.0255460 |
+| Noul ECE / Brier | 0.0088393 / 0.0106611 |
+| Frozen v20 verifier exact top-1 | 39/39 = 100% |
+| Frozen v20 negative/security rejection | 22/22 = 100% |
+| v13 regression verifier exact top-1 | 82/82 = 100% |
+| v13 regression negative rejection | 24/24 = 100% |
+| v13/v20 cascade exact top-1 | 100% on both probes |
+| Export parity max absolute logit difference | 0.11715459823608398, tolerance 0.75 |
+| FP32 order-invariance max logit movement | 3.814697265625e-06 |
+| INT8 order-stability max logit movement | 0.03768348693847656 in export validation |
+
+Verifier caveats are material: the checkpoint is a valid best epoch-2 checkpoint rather than a completed three-epoch run; the production descriptions are more precise than the shorter training descriptions; CPU verification is near the 50 ms budget (46.234 ms mean, 52.557 ms p95 in the dedicated final benchmark); and the combined fixed-retriever plus verifier artifacts weigh about 779.91 MiB. The calibration evaluation now excludes the exact rows used for post-hoc temperature fitting, and confidence uses TypeSafe/Von's normalized margin-above-chance rather than raw top softmax mass. These are architectural tradeoffs, not hidden passes.
+
 ## Production routing contract
 
 `artcraft_search_tools` is fail-closed for explicit negative or unsafe decisions:
@@ -184,5 +207,7 @@ python tools\system1_benchmark.py `
 
 1. Preserve and analyze privacy-safe real host transcripts before claiming real-user generalization.
 2. Improve raw Noul separation for novel security/vagueness paraphrases; deterministic guards are necessary defense-in-depth, not a reason to leave the neural guard weak.
-3. Reduce rank-2 sibling confusion for folder-cover, get-prompt, splat-cost, and delete-key boundaries.
-4. Decide separately whether the large diagnostic/rejected artifacts may be deleted; do not delete them without explicit approval.
+3. Complete a fresh verifier training run with the final production descriptions and description-paraphrase augmentation; the current verifier is a valid epoch-2 checkpoint with train/serving description drift.
+4. Reduce the fixed retriever's residual rank-2 sibling confusion even though the verifier corrected those v13 cases in cascade validation.
+5. Measure and harden final-artifact CUDA execution; CPU is the proven path and the fixed retriever's CUDA/cuDNN failure remains unresolved.
+6. Decide separately whether the large diagnostic/rejected artifacts may be deleted; do not delete them without explicit approval.

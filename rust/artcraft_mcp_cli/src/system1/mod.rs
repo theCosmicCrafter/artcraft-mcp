@@ -10,6 +10,7 @@ use std::time::Duration;
 pub mod graph;
 pub mod metrics;
 pub mod onnx;
+pub mod verifier;
 
 pub const TOP1_CONFIDENCE_THRESHOLD: f32 = 0.72;
 pub const CONFIDENCE_MARGIN_THRESHOLD: f32 = 0.08;
@@ -346,6 +347,7 @@ pub struct System1Runtime {
     summaries: Vec<ToolSummary>,
     graph: Option<graph::SemanticGraph>,
     onnx: Option<std::sync::Arc<onnx::OnnxRouter>>,
+    verifier: Option<std::sync::Arc<verifier::OptionMarkerVerifier>>,
     circuit: RouterCircuit,
     metrics: metrics::RouterMetrics,
 }
@@ -356,6 +358,7 @@ impl System1Runtime {
             summaries,
             graph,
             onnx: None,
+            verifier: None,
             circuit: RouterCircuit::default(),
             metrics: metrics::RouterMetrics::default(),
         }
@@ -381,6 +384,7 @@ impl System1Runtime {
             .or_else(|| graph::SemanticGraph::parse(EMBEDDED_SEMANTIC_GRAPH).ok());
         let mut runtime = Self::new(summaries, graph);
         runtime.onnx = load_configured_onnx_router().map(std::sync::Arc::new);
+        runtime.verifier = verifier::load_configured_verifier().map(std::sync::Arc::new);
         if let Some(ece) = std::env::var("ARTCRAFT_MCP_SYSTEM1_ECE")
             .ok()
             .and_then(|value| value.parse::<f32>().ok())
@@ -395,21 +399,36 @@ impl System1Runtime {
         let summaries = self.summaries.clone();
         let graph = self.graph.clone();
         let onnx = self.onnx.clone();
+        let verifier = self.verifier.clone();
         let outcome = self
             .circuit
             .call(
                 move || async move {
                     tokio::task::spawn_blocking(move || {
-                        if let Some(router) = onnx {
-                            return match router.route(&query_owned, &summaries, top_k, graph.as_ref()) {
+                        let decision = if let Some(router) = onnx {
+                            match router.route(&query_owned, &summaries, top_k, graph.as_ref()) {
                                 Ok(decision) => decision,
                                 Err(error) => {
                                     tracing::warn!("System 1 ONNX inference failed; failing closed: {error}");
-                                    fallback_decision()
+                                    return fallback_decision();
+                                }
+                            }
+                        } else {
+                            LexicalFallbackRouter.route(&query_owned, &summaries, top_k, graph.as_ref())
+                        };
+                        if let Some(verifier) = verifier {
+                            return match verifier.verify_decision(&query_owned, &decision) {
+                                Ok(verified) => verified,
+                                Err(error) => {
+                                    // Jev-style availability behavior: verifier service failure is
+                                    // no opinion, never a routing outage. Deterministic guards run
+                                    // before this layer and remain fail-closed independently.
+                                    tracing::warn!("System 1 verifier inference failed; using retriever result: {error}");
+                                    decision
                                 }
                             };
                         }
-                        LexicalFallbackRouter.route(&query_owned, &summaries, top_k, graph.as_ref())
+                        decision
                     })
                     .await
                     .unwrap_or_else(|_| fallback_decision())

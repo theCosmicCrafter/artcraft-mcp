@@ -399,3 +399,29 @@ Regression probes after promotion: v13 **96.2264% exact / 100% top-15** with fou
 Newly fixed generalized defects include positive-only Choice training/inference and masking, positive-only batching, quantization-aware embedding training/export parity, benchmark positive-only masking, self-contradictory action synonym detection, vague model-application rejection, extension-aware upload ordering, and high-precision media-operation ordering. Iterative probes v13-v19 are regression/selection evidence only; v20 is the final frozen probe for this repair cycle but remains manual/LLM-generated rather than real user traffic.
 
 Final post-promotion gates on the exact rebuilt binary: Python **70/70 passed**, Rust **73 unit + 13 protocol tests passed**, cargo check/clippy/release build passed, official MCP conformance **40/40 passed across 30/30 scenarios**, and the final v20 production probe rerun remained **100% exact/top-15 with 0/22 leaks**.
+
+## 2026-12-11 true Von/Jev cascade update
+
+The System 1 architecture was corrected after auditing upstream Von and the local Jev/TypeSafe decision stack. The fixed v78q classifier remains the fast retrieval stage, but it is no longer represented as a true Von model. A second true option-marker verifier now packs the query, top-4 described tool candidates, and valid/invalid Noul options into one independent-options ModernBERT pass. Choice and Noul use separate softmax groups over disjoint marker-logit spans; IDs remain code-owned; verifier inference failure fails open to the retriever, while typed invalid-scope answers and deterministic guards fail closed. Full architecture evidence: `docs/system1-von-cascade-architecture.md`.
+
+Final verifier artifact: `artifacts/router/modernbert_von_verifier.int8.onnx`, SHA-256 `fe437c2930e1c3440dcba43c1db630c0bb0d9a86a75b6abdca47095c907b3523`, `389.868947` MiB. Export parity passed with maximum absolute logit difference `0.11715459823608398` against tolerance `0.75`. FP32 order invariance passed at maximum movement `3.814697265625e-06`; INT8 is numerically stable rather than bitwise invariant, with export order movement `0.03768348693847656` and top-1 agreement.
+
+Final production-description validation:
+
+| Metric | Result |
+|--------|-------:|
+| Held-out Choice accuracy | **98.1878%** over 1,214 calibration-excluded rows |
+| Held-out Noul accuracy | **99.2754%** over 690 calibration-excluded rows |
+| Choice ECE / Brier | `0.0074138` / `0.0255460` |
+| Noul ECE / Brier | `0.0088393` / `0.0106611` |
+| Frozen v20 verifier exact top-1 | **39/39 = 100%** |
+| Frozen v20 negative/security rejection | **22/22 = 100%** |
+| v13 regression verifier exact top-1 | **82/82 = 100%** |
+| v13 regression negative rejection | **24/24 = 100%** |
+| v13/v20 cascade exact top-1 | **100% on both probes** |
+
+Calibration now implements upstream Von's input-conditioned temperature-map form in both Python export/evaluation and the Rust runtime. Cross-validation chose scalar winners for the final production descriptions, so the active maps are constant temperatures: Choice `1.552663914890077`, Noul `2.317661961057551`. This is still upstream-exact selection behavior: the full map lost to scalar on cross-validated NLL. Validation excludes the exact first 150 rows per task used to fit post-hoc temperature; confidence uses TypeSafe/Von's normalized margin above chance rather than raw softmax mass.
+
+Post-cascade gates on the exact rebuilt release binary copied to `bin/artcraft-mcp.exe`: Python **76/76 passed**, Rust **83 unit + 13 protocol tests passed** including the real verifier parity fixture in the normal test run, cargo check/clippy/release build passed, CPU integration loaded both ONNX models in one MCP process with verifier mode `always`, the routing response preserved correct `artcraft_generate_video` top-1, and official MCP conformance passed **40/40 checks across 30/30 scenarios** with the empty expected-failure baseline.
+
+Not sugarcoated: the checkpoint is a valid epoch-2 checkpoint rather than a completed three-epoch run; production descriptions are more precise than the shorter training descriptions; CPU verifier latency is **46.234 ms mean / 52.557 ms p95** in the dedicated final benchmark, so it does not universally meet a sub-50 ms CPU budget; combined retriever+verifier INT8 artifacts weigh about **779.91 MiB**; high-confidence retriever decisions are not verifier-checked in default `uncertain` mode; and fixed-retriever CUDA remains locally broken. These are documented tradeoffs, not hidden passes.

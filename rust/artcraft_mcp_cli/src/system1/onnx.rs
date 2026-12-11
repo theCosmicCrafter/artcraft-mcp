@@ -6,7 +6,7 @@
 //! silently exposing an unreviewed lexical candidate set.
 
 use std::path::{Path, PathBuf};
-use std::sync::Mutex;
+use std::sync::{Arc, Mutex};
 use std::time::Instant;
 
 use serde::Deserialize;
@@ -127,7 +127,7 @@ pub struct OnnxRouter {
     manifest: OnnxArtifactManifest,
     tokenizer: Tokenizer,
     session: Mutex<ort::session::Session>,
-    _environment: ort::environment::Environment,
+    _environment: Arc<ort::environment::Environment>,
 }
 
 impl OnnxRouter {
@@ -165,10 +165,7 @@ impl OnnxRouter {
             .map_err(|error| OnnxRouterError::Tokenizer(error.to_string()))?;
         tokenizer.with_padding(None);
 
-        let library_path = runtime_library_path(manifest_dir);
-        let environment = ort::init_from(&library_path)
-            .map_err(|error| OnnxRouterError::DynamicLibrary(error.to_string()))?
-            .build()?;
+        let environment = shared_environment(manifest_dir)?;
         let providers = execution_providers()?;
         let mut builder = ort::session::Session::builder(&environment)?
             .with_optimization_level(ort::session::builder::GraphOptimizationLevel::All)
@@ -293,7 +290,7 @@ impl OnnxRouter {
     }
 }
 
-fn resolve_artifact_path(manifest_dir: &Path, raw: &str) -> PathBuf {
+pub(crate) fn resolve_artifact_path(manifest_dir: &Path, raw: &str) -> PathBuf {
     let raw_path = PathBuf::from(raw);
     if raw_path.is_absolute() {
         return raw_path;
@@ -316,7 +313,7 @@ fn resolve_artifact_path(manifest_dir: &Path, raw: &str) -> PathBuf {
 }
 
 
-fn configured_intra_threads() -> usize {
+pub(crate) fn configured_intra_threads() -> usize {
     std::env::var("ARTCRAFT_MCP_SYSTEM1_INTRA_THREADS")
         .ok()
         .and_then(|value| value.parse::<usize>().ok())
@@ -328,7 +325,25 @@ fn configured_intra_threads() -> usize {
         })
 }
 
-fn runtime_library_path(manifest_dir: &Path) -> PathBuf {
+pub(crate) fn shared_environment(
+    manifest_dir: &Path,
+) -> Result<Arc<ort::environment::Environment>, OnnxRouterError> {
+    static SHARED_ENVIRONMENT: Mutex<Option<Arc<ort::environment::Environment>>> = Mutex::new(None);
+    let mut guard = SHARED_ENVIRONMENT
+        .lock()
+        .map_err(|_error| OnnxRouterError::LockPoisoned)?;
+    if let Some(environment) = guard.as_ref() {
+        return Ok(Arc::clone(environment));
+    }
+    let library_path = runtime_library_path(manifest_dir);
+    let builder = ort::init_from(&library_path).map_err(|error| OnnxRouterError::DynamicLibrary(error.to_string()))?;
+    let environment = builder.build()?;
+    let environment = Arc::new(environment);
+    *guard = Some(Arc::clone(&environment));
+    Ok(environment)
+}
+
+pub(crate) fn runtime_library_path(manifest_dir: &Path) -> PathBuf {
     for variable in ["ORT_DYLIB_PATH", "ARTCRAFT_ONNXRUNTIME_DLL"] {
         if let Ok(value) = std::env::var(variable) {
             if !value.trim().is_empty() {
@@ -349,11 +364,23 @@ fn runtime_library_path(manifest_dir: &Path) -> PathBuf {
     if beside_manifest.exists() {
         return beside_manifest;
     }
+    for ancestor in manifest_dir.ancestors().take(5) {
+        let beside_binary = ancestor.join("bin").join(&library_name);
+        if beside_binary.exists() {
+            return beside_binary;
+        }
+    }
     PathBuf::from(library_name)
 }
 
-fn execution_providers() -> Result<Vec<ort::ep::ExecutionProviderDispatch>, OnnxRouterError> {
-    let provider = std::env::var("ARTCRAFT_MCP_SYSTEM1_ONNX_PROVIDER")
+pub(crate) fn execution_providers() -> Result<Vec<ort::ep::ExecutionProviderDispatch>, OnnxRouterError> {
+    execution_providers_for("ARTCRAFT_MCP_SYSTEM1_ONNX_PROVIDER")
+}
+
+pub(crate) fn execution_providers_for(
+    variable: &str,
+) -> Result<Vec<ort::ep::ExecutionProviderDispatch>, OnnxRouterError> {
+    let provider = std::env::var(variable)
         .unwrap_or_else(|_| "cpu".to_string())
         .to_lowercase();
     match provider.as_str() {
