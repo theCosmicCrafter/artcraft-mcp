@@ -92,6 +92,12 @@ def test_onnx_benchmark_fixture_reports_real_metric_families(tmp_path):
     assert report["security"]["total"] == 1
 
 
+def test_positive_only_onnx_benchmark_masks_untrained_out_of_scope_logit():
+    source = Path("tools/system1_benchmark.py").read_text(encoding="utf-8")
+    assert 'manifest.get("choice_positive_only")' in source
+    assert "logits[out_of_scope_index] = float(\"-inf\")" in source
+
+
 def test_benchmark_cli_uses_onnx_manifest_when_provided(tmp_path, monkeypatch):
     pytest.importorskip("onnxruntime")
     pytest.importorskip("tokenizers")

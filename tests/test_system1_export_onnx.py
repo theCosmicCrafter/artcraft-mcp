@@ -7,6 +7,7 @@ import pytest
 from tools.system1_export_onnx import (
     build_export_manifest,
     compress_fp32_initializers_to_fp16_storage,
+    compress_small_fp32_storage_in_place,
     export_onnx,
     int8_intermediate_path,
     logits_parity,
@@ -166,3 +167,29 @@ def test_fp16_storage_compression_inserts_cast_and_halves_initializer_bytes():
     assert model.graph.node[0].input == ["head.weight.fp16"]
     assert model.graph.node[0].output == ["head.weight"]
     onnx.checker.check_model(model)
+
+
+def test_quantized_matmul_scale_storage_is_compressed_in_place(tmp_path):
+    onnx = pytest.importorskip("onnx")
+    np = pytest.importorskip("numpy")
+    from onnx import TensorProto, helper, numpy_helper
+
+    scales = numpy_helper.from_array(np.array([[0.01, 0.02]], dtype=np.float32), "val_1_scales")
+    identity = helper.make_node("Identity", ["val_1_scales"], ["output"], name="scale_consumer")
+    graph = helper.make_graph(
+        [identity],
+        "scale-storage-test",
+        [],
+        [helper.make_tensor_value_info("output", TensorProto.FLOAT, [1, 2])],
+        [scales],
+    )
+    model = helper.make_model(graph, opset_imports=[helper.make_opsetid("", 18)])
+    path = tmp_path / "model.onnx"
+    onnx.save(model, path)
+
+    assert compress_small_fp32_storage_in_place(path) == ["val_1_scales"]
+    compressed = onnx.load(path)
+    initializers = {item.name: item for item in compressed.graph.initializer}
+    assert "val_1_scales" not in initializers
+    assert initializers["val_1_scales.fp16"].data_type == TensorProto.FLOAT16
+    assert [node.op_type for node in compressed.graph.node] == ["Cast", "Identity"]

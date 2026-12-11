@@ -67,7 +67,10 @@ def main() -> int:
         )
         latency = (time.perf_counter_ns() - started) / 1_000_000
         latencies.append(latency)
-        probabilities = softmax((choice[0] / temperature).tolist())
+        choice_logits = (choice[0] / temperature).tolist()
+        if manifest.get("choice_positive_only"):
+            choice_logits[out_of_scope] = float("-inf")
+        probabilities = softmax(choice_logits)
         order = sorted(range(len(probabilities)), key=lambda index: probabilities[index], reverse=True)
         prediction_index = order[0]
         prediction = labels[prediction_index]

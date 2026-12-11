@@ -45,6 +45,7 @@ pub struct OnnxArtifactManifest {
     pub uses_token_type_ids: bool,
     pub temperature: Option<f32>,
     pub noul_threshold: Option<f32>,
+    pub choice_positive_only: Option<bool>,
     pub label_count: usize,
     pub id_to_label: Vec<String>,
     pub out_of_scope_index: usize,
@@ -406,7 +407,21 @@ pub fn decision_from_logits(
     graph: Option<&graph::SemanticGraph>,
 ) -> RouteDecision {
     let started = Instant::now();
-    let probabilities = softmax_with_temperature(choice_logits, manifest.temperature());
+    let choice_positive_only = manifest.choice_positive_only.unwrap_or(false);
+    let mut adjusted_choice_logits;
+    let effective_choice_logits = if choice_positive_only {
+        adjusted_choice_logits = choice_logits.to_vec();
+        if let Some(logit) = adjusted_choice_logits.get_mut(manifest.out_of_scope_index) {
+            // Positive-only Choice is trained exclusively on tool rows. Its
+            // reserved out-of-scope logit is therefore meaningless and must be
+            // masked; Noul alone decides rejection.
+            *logit = f32::NEG_INFINITY;
+        }
+        adjusted_choice_logits.as_slice()
+    } else {
+        choice_logits
+    };
+    let probabilities = softmax_with_temperature(effective_choice_logits, manifest.temperature());
     let (best_index, top1) = probabilities
         .iter()
         .enumerate()
@@ -426,7 +441,7 @@ pub fn decision_from_logits(
     // label must not override it: mixed malicious instructions intentionally
     // contain a valid tool intent precisely to produce that confident label.
     if guardrail_rejected
-        || (best_index == manifest.out_of_scope_index && top1 >= TOP1_CONFIDENCE_THRESHOLD)
+        || (!choice_positive_only && best_index == manifest.out_of_scope_index && top1 >= TOP1_CONFIDENCE_THRESHOLD)
     {
         return RouteDecision {
             candidates: Vec::new(),
@@ -437,7 +452,7 @@ pub fn decision_from_logits(
             latency: started.elapsed(),
         };
     }
-    if best_index == manifest.out_of_scope_index {
+    if !choice_positive_only && best_index == manifest.out_of_scope_index {
         return RouteDecision {
             candidates: Vec::new(),
             top1_confidence: top1,

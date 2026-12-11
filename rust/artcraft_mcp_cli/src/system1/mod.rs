@@ -780,6 +780,28 @@ mod tests {
     }
 
     #[test]
+    fn positive_only_choice_masks_the_reserved_out_of_scope_logit() {
+        let manifest_json = r#"{
+            "onnx": "router.onnx",
+            "tokenizer": "tokenizer.json",
+            "inputs": ["input_ids", "attention_mask"],
+            "outputs": ["choice_logits", "noul_logits"],
+            "autoregressive": false,
+            "uses_token_type_ids": false,
+            "temperature": 1.0,
+            "choice_positive_only": true,
+            "label_count": 3,
+            "id_to_label": ["__out_of_scope__", "artcraft_generate_image", "artcraft_edit_image"],
+            "out_of_scope_index": 0,
+            "max_length": 256
+        }"#;
+        let manifest = super::onnx::OnnxArtifactManifest::from_json(manifest_json).expect("manifest parses");
+        let decision = super::onnx::decision_from_logits(&[20.0, 8.0, 1.0], -3.0, &manifest, &summaries(), 2, None);
+        assert_eq!(decision.candidates[0].name, "artcraft_generate_image");
+        assert!(decision.candidates.iter().all(|candidate| candidate.name != "__out_of_scope__"));
+    }
+
+    #[test]
     fn onnx_low_confidence_out_of_scope_marks_fallback_for_fail_closed_discovery() {
         let manifest_json = r#"{
             "onnx": "router.onnx",

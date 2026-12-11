@@ -157,7 +157,7 @@ def compress_fp32_initializers_to_fp16_storage(model, initializer_names: list[st
 
 
 def compress_small_fp32_storage_in_place(model_path: Path) -> list[str]:
-    """Compress routing-head and embedding-scale storage in a quantized artifact."""
+    """Compress routing-head, embedding-scale, and MatMulNBits scale storage."""
     import onnx
 
     model = onnx.load(str(model_path))
@@ -169,6 +169,7 @@ def compress_small_fp32_storage_in_place(model_path: Path) -> list[str]:
             item.name.startswith("choice.")
             or item.name.startswith("noul.")
             or item.name.endswith(".int8_scale")
+            or item.name.endswith("_scales")
         )
     ]
     compressed = compress_fp32_initializers_to_fp16_storage(model, storage_candidates)
@@ -402,6 +403,103 @@ def validate_onnx_runtime_parity_cases(model, onnx_path: Path, encoded_cases: li
     return aggregate
 
 
+def pooled_embedding_router_session(onnx_path: Path):
+    """Open a router artifact with the mean-pooled ``div`` tensor exposed."""
+    try:
+        import onnx
+        import onnxruntime as ort
+    except ImportError as error:
+        raise RuntimeError("quantized embedding parity validation requires onnx and onnxruntime") from error
+
+    model = onnx.load(str(onnx_path))
+    if not any("div" in node.output for node in model.graph.node):
+        raise RuntimeError(f"router artifact has no pooled embedding tensor: {onnx_path}")
+    if not any(output.name == "div" for output in model.graph.output):
+        model.graph.output.append(
+            onnx.helper.make_tensor_value_info("div", onnx.TensorProto.FLOAT, [None, None])
+        )
+    return ort.InferenceSession(model.SerializeToString(), providers=["CPUExecutionProvider"])
+
+
+def manifest_onnx_path(manifest_path: Path) -> Path:
+    manifest = json.loads(manifest_path.read_text(encoding="utf-8"))
+    onnx_path = Path(manifest["onnx"])
+    if not onnx_path.is_absolute():
+        onnx_path = manifest_path.parent / onnx_path.name
+    return onnx_path
+
+
+def validate_quantization_aware_parity_cases(
+    model,
+    onnx_path: Path,
+    encoded_cases: list[dict],
+    *,
+    source_manifest_path: Path,
+) -> dict:
+    """Validate a head trained directly on the quantized encoder embedding.
+
+    Raw-PyTorch-to-INT8 parity is the wrong oracle for quantization-aware
+    training: the frozen encoder is intentionally represented by its production
+    INT8 numerics. The strict contract here is stronger for deployment: the
+    re-exported encoder must reproduce the training embedding tensor, and the
+    exported FP32 head must match the checkpoint head applied to that tensor.
+    """
+    import torch
+
+    final_session = pooled_embedding_router_session(onnx_path)
+    source_session = pooled_embedding_router_session(manifest_onnx_path(source_manifest_path))
+    cases = []
+    with torch.no_grad():
+        for encoded in encoded_cases:
+            inputs = {
+                "input_ids": encoded["input_ids"].detach().cpu().numpy(),
+                "attention_mask": encoded["attention_mask"].detach().cpu().numpy(),
+            }
+            final_pooled, onnx_choice, onnx_noul = final_session.run(
+                ["div", "choice_logits", "noul_logits"], inputs
+            )
+            source_pooled = source_session.run(["div"], inputs)[0]
+            pooled = torch.from_numpy(final_pooled).float()
+            expected_choice = model.choice(pooled).detach().cpu().numpy()
+            expected_noul = model.noul(pooled).squeeze(-1).detach().cpu().numpy().reshape(-1)
+            choice_parity = logits_parity(expected_choice, onnx_choice)
+            choice_parity["max_abs_noul_logit_diff"] = max(
+                (
+                    abs(float(expected_value) - float(onnx_value))
+                    for expected_value, onnx_value in zip(expected_noul, onnx_noul.reshape(-1), strict=True)
+                ),
+                default=0.0,
+            )
+            choice_parity["max_abs_embedding_diff"] = float(
+                abs(torch.from_numpy(final_pooled) - torch.from_numpy(source_pooled)).max().item()
+            )
+            choice_parity["text"] = encoded["text"]
+            choice_parity["sequence_length"] = int(encoded["input_ids"].shape[1])
+            cases.append(choice_parity)
+
+    aggregate = {
+        "max_abs_choice_logit_diff": max((row["max_abs_choice_logit_diff"] for row in cases), default=0.0),
+        "mean_abs_choice_logit_diff": sum((row["mean_abs_choice_logit_diff"] for row in cases)) / max(1, len(cases)),
+        "choice_top1_agrees": all(row["choice_top1_agrees"] for row in cases),
+        "choice_top1_agreement_fraction": sum(1 for row in cases if row["choice_top1_agrees"]) / max(1, len(cases)),
+        "max_abs_noul_logit_diff": max((row["max_abs_noul_logit_diff"] for row in cases), default=0.0),
+        "max_abs_embedding_diff": max((row["max_abs_embedding_diff"] for row in cases), default=0.0),
+        "validation_mode": "quantized-encoder-embedding-head-parity",
+        "embedding_tolerance": 0.01,
+        "head_tolerance": 0.1,
+        "cases": cases,
+    }
+    aggregate["passes"] = (
+        aggregate["choice_top1_agrees"]
+        and aggregate["max_abs_choice_logit_diff"] <= aggregate["head_tolerance"]
+        and aggregate["max_abs_noul_logit_diff"] <= aggregate["head_tolerance"]
+        and aggregate["max_abs_embedding_diff"] <= aggregate["embedding_tolerance"]
+    )
+    if not aggregate["passes"]:
+        raise RuntimeError(f"quantization-aware ONNX parity validation failed: {aggregate}")
+    return aggregate
+
+
 def build_export_manifest(
     *,
     checkpoint_path: Path,
@@ -605,7 +703,24 @@ def export_onnx(
     tokenizer_path = final_path.parent / "tokenizer.json"
     tokenizer.backend_tokenizer.no_padding()
     tokenizer.backend_tokenizer.save(str(tokenizer_path))
-    parity = validate_onnx_runtime_parity_cases(model, final_path, encoded_cases, precision=precision)
+    embedding_encoder_manifest = checkpoint.get("embedding_encoder_manifest")
+    quantization_aware_embedding = (
+        precision == "int8"
+        and checkpoint.get("embedding_encoder_kind") == "quantized_onnx_int8"
+        and embedding_encoder_manifest
+    )
+    if quantization_aware_embedding:
+        source_manifest_path = Path(embedding_encoder_manifest)
+        if not source_manifest_path.is_absolute() and not source_manifest_path.exists():
+            source_manifest_path = checkpoint_path.parent / source_manifest_path
+        parity = validate_quantization_aware_parity_cases(
+            model,
+            final_path,
+            encoded_cases,
+            source_manifest_path=source_manifest_path,
+        )
+    else:
+        parity = validate_onnx_runtime_parity_cases(model, final_path, encoded_cases, precision=precision)
 
     size_bytes = final_path.stat().st_size
     manifest = build_export_manifest(
@@ -622,11 +737,14 @@ def export_onnx(
         max_length=max_length,
     )
     manifest["pooling"] = pooling
+    manifest["choice_positive_only"] = bool(checkpoint.get("choice_positive_only", False))
     manifest["head_type"] = head_type
     manifest["noul_head_type"] = noul_head_type
     manifest["quant_block_size"] = quant_block_size if precision == "int8" else None
     manifest["mixed_block128_large_matmuls"] = quantization_details["mixed_block128_large_matmuls"]
     manifest["fp16_storage_initializers"] = quantization_details["fp16_storage_initializers"]
+    manifest["embedding_encoder_kind"] = checkpoint.get("embedding_encoder_kind", "pytorch_fp32")
+    manifest["embedding_encoder_manifest"] = checkpoint.get("embedding_encoder_manifest")
     manifest["parity"] = parity
     if precision == "int8":
         export_path.unlink(missing_ok=True)

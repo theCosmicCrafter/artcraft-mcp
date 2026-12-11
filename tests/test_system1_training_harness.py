@@ -8,6 +8,7 @@ from tools.system1_train_modernbert import (
     build_label_map,
     encoded_label,
     example_importance,
+    guardrail_example_importance,
     guardrail_label,
     split_calibration_records,
 )
@@ -72,11 +73,31 @@ def test_calibration_split_assignments_do_not_reshuffle_when_data_is_appended():
 
 
 def test_guardrail_quantization_robustness_config_defaults_off():
-    config = TrainingConfig(guard_label_smoothing=0.05, guard_embedding_noise_std=0.02)
+    config = TrainingConfig(guard_label_smoothing=0.05, guard_embedding_noise_std=0.02, choice_embedding_noise_std=0.02)
     assert config.guard_label_smoothing == 0.05
     assert config.guard_embedding_noise_std == 0.02
+    assert config.choice_embedding_noise_std == 0.02
     assert TrainingConfig().guard_label_smoothing == 0.0
     assert TrainingConfig().guard_embedding_noise_std == 0.0
+    assert TrainingConfig().choice_embedding_noise_std == 0.0
+
+
+def test_frozen_embedding_cache_path_uses_negative_label_mapping():
+    from pathlib import Path
+
+    source = Path("tools/system1_train_modernbert.py").read_text(encoding="utf-8")
+    assert "encoded_label(record, label_to_id) for record in records" in source
+    assert "guardrail_label(record) for record in records" in source
+
+
+def test_positive_only_choice_batches_are_sampled_separately_from_noul_batches():
+    from pathlib import Path
+
+    assert TrainingConfig(choice_positive_only=True).choice_positive_only is True
+    source = Path("tools/system1_train_modernbert.py").read_text(encoding="utf-8")
+    assert "positive-only Choice training requires at least one positive training row" in source
+    assert "choice_indices = next_positive_indices(len(indices))" in source
+    assert "guards = fit_guards[indices].to(device)" in source
 
 
 def test_noul_threshold_config_defaults_and_validates_range():
@@ -88,10 +109,19 @@ def test_noul_threshold_config_defaults_and_validates_range():
         TrainingConfig(noul_threshold=1.0).validate()
 
 
+def test_guardrail_weights_prioritize_security_negatives_and_hard_boundaries():
+    assert guardrail_example_importance({"negative": True, "injection": True, "kind": "prompt_or_parameter_injection"}) == 3.0
+    assert guardrail_example_importance({"negative": True, "kind": "budget_violation"}) == 3.0
+    assert guardrail_example_importance({"negative": True, "kind": "hard_out_of_scope"}) == 2.0
+    assert guardrail_example_importance({"negative": False, "kind": "hard_contrastive_tool_intent"}) == 4.0
+
+
 def test_example_importance_weights_are_configurable_and_validated():
     row = {"kind": "hard_contrastive_tool_intent"}
     assert example_importance(row) == 4.0
     assert example_importance(row, hard_contrastive_weight=1.75) == 1.75
+    assert example_importance({"kind": "surface_variant_tool_intent"}) == 2.5
+    assert guardrail_example_importance({"negative": False, "kind": "surface_variant_tool_intent"}) == 2.0
     config = TrainingConfig(hard_contrastive_weight=1.75, llm_diverse_weight=1.0)
     assert config.hard_contrastive_weight == 1.75
     assert config.llm_diverse_weight == 1.0

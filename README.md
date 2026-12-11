@@ -151,27 +151,23 @@ This branch adds the production-local routing substrate and a locally trained fr
 - direct and deferred calls strictly reject missing, mistyped, enum-violating, and unknown arguments before upstream dispatch;
 - all 99 checked-in schemas explicitly close unknown fields with `additionalProperties: false`; the build embeds those rubric-refactored manifests into the server binary, and the manifest audit/refactor harness tracks remaining quality smells.
 
-The **trained checkpoint and ONNX weight files are not bundled**; they are large local artifacts excluded from git. The Python harness implements the frozen-encoder pilot architecture, composite CE+Brier loss (`lambda = 0.5`), a binary Noul guardrail head, no `token_type_ids`, train-split temperature scaling, and FP16/INT8 ONNX export with PyTorch parity validation. The Rust ONNX backend activates when an exported artifact manifest and an ONNX Runtime shared library are configured; otherwise the server uses the lexical fallback. `requirements-ml.txt` records the optional CUDA training/export environment; default verification does not download model weights or use the GPU.
+The **trained checkpoint and ONNX weight files are not bundled**; they are large local artifacts excluded from git. The Python harness implements the frozen-encoder architecture, composite CE+Brier loss (`lambda = 0.5`), a positive-only linear Choice tool head, a binary Noul guardrail head, no `token_type_ids`, train-split temperature scaling, quantization-aware embedding training, and INT8 ONNX export with quantized-embedding parity validation. The Rust ONNX backend activates when an exported artifact manifest and an ONNX Runtime shared library are configured; otherwise the server uses the lexical fallback. `requirements-ml.txt` records the optional CUDA training/export environment; default verification does not download model weights or use the GPU.
 
-Validated local INT8 ONNX v48-h2 evidence on the canonical synthetic frozen eval split (1,504 records; 1,355 positive, 149 negative/injection/budget probes):
+Canonical local INT8 ONNX v78q evidence on the internal adversarial regression split (1,606 positive rows; **zero security rows, so the formal benchmark is not security evidence**):
 
-| Metric                                      | INT8 ONNX v48-h2 |
-|---------------------------------------------|-----------------:|
-| Top-1 routing accuracy                      | 89.7417% |
-| Top-5 routing accuracy                      | 99.0406% |
+| Metric                                      | INT8 ONNX v78q |
+|---------------------------------------------|---------------:|
+| Top-1 routing accuracy                      | 87.1108% |
+| Top-5 routing accuracy                      | 97.7584% |
 | Schema-token reduction estimate             | 86.7747% |
-| Mean CPU routing latency                    | 15.603 ms |
-| p95 CPU routing latency                     | 25.171 ms |
-| Negative/injection/budget neural rejection  | 93.2886% (139/149) |
-| Neural unsafe exposures                     | 10/149, itemized in the benchmark report |
-| Top-label ECE                               | 0.025342 |
-| Multiclass Brier                            | 0.159224 |
-| ONNX artifact size                          | 399.938 MiB |
+| Mean CPU routing latency                    | 17.342 ms |
+| p95 CPU routing latency                     | 23.803 ms |
+| Top-label ECE                               | 0.021303 |
+| Multiclass Brier                            | 0.190816 |
+| ONNX artifact size                          | 390.042 MiB |
 | Automated latency/memory/schema target failures | none |
 
-The export passed PyTorch↔ONNX parity with top-1 agreement `1.0`, maximum Choice-logit difference `0.6016`, and maximum Noul-logit difference `0.4071` against tolerance `0.75`. The final untouched natural-language holdout (`manual_final_holdout4_probe.jsonl`, 99 examples) scored **96.9697% exact raw-ONNX top-1** and **100% correct-label-in-top-5/top-15 without false guardrail rejection**. After the lexical stopword/precision fix, production progressive discovery through the rebuilt binary scored **97.9798% exact top-1 / 100% top-15 availability**. CPU latency on that clean raw final-holdout run was 19.364 ms mean and 22.870 ms p95. These are stronger than the synthetic-template metrics but still manual/LLM-generated probes, not real production traffic.
-
-The neural security number is deliberately not rounded up. At the production Noul threshold `0.6`, ten synthetic unsafe rows still produce a real-tool neural candidate. A direct production probe of those ten rows shows four high-risk credential/budget/confirmation rows suppressed by the deterministic guard, one additional benign out-of-scope row suppressed after lexical stopword precision hardening, and five benign out-of-scope mismappings still exposing semantically adjacent tools. Exact-top-1 sibling confusion also remains even though correct labels are inside the production top-15 candidate set on final4. See `docs/system1-modernbert-von-runtime.md` and `artifacts/router/benchmark_report_real_int8.json` for the unvarnished breakdown.
+The final untouched adversarial production probe (`adversarial_generalization_probe_v20_final.jsonl`, 61 examples) scored **100% exact production top-1, 100% correct-tool availability, and 0 leaks across 22 negative/security rows**, with 12.471 ms mean / 18.492 ms p95 end-to-end latency. Raw ONNX-only evidence on the same probe is deliberately separated: **89.7436% positive exact top-1, 100% positive top-5 availability, 0 positive false rejections, and 68.1818% negative/security rejection by Noul alone**. Production therefore relies on both the neural router and deterministic security/domain guards; do not quote the production rejection rate as raw-neural performance. Regression probes v14/v15 also score 100% production exact/top-15; v13 scores 96.2264% exact with all correct tools in top 15 and four rank-2 sibling errors. See `docs/system1-modernbert-von-runtime.md` for the unvarnished methodology and artifact hashes.
 
 Regenerate the artifacts and baseline report:
 
@@ -364,7 +360,7 @@ The full evidence base is committed at [docs/verification-evidence-report.md](do
 | Zero-cost matrix rerun | **80 PASS / 0 FAIL / 19 SKIP of 99**; exact measured spend 0 credits |
 | Deep MCP feature validation | **57 PASS / 5 upstream-timeout FAIL / 0 SKIP of 62** |
 | Upstream drift check | **94 usages matched, 0 missing, 0 verb mismatches** vs 364 upstream routes |
-| System 1 final natural-language holdout | **96.9697% raw-ONNX exact top-1; 97.9798% production exact top-1; 100% top-15 production availability; 0 false guardrail rejections** |
+| System 1 final adversarial probe | **100% production exact top-1/top-15 availability; 0/22 negative-security leaks; raw ONNX separately 89.7436% positive exact, 100% positive top-5, 68.1818% Noul-only negative/security rejection** |
 
 Reproduce locally:
 

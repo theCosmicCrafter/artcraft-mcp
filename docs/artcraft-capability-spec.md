@@ -25,7 +25,7 @@ Raw captured JSON is local under `artifacts/live-validation/capability-spec/`, i
 |---|---|
 | MCP business tools | **99** |
 | Authentication | Authenticated live ArtCraft account |
-| Credits at inspection | **4,983 banked** |
+| Credits at inspection | **4,929 banked** |
 | Subscription | **No active subscription found** |
 | MCP transports | stdio and Streamable HTTP |
 | Progressive discovery | Modern clients receive hot tools plus search/describe/call-deferred meta-tools |
@@ -147,6 +147,21 @@ Important video caveats:
 - BytePlus variants, Seedance 2.5 Ultra/Preview, Grok video, Happy Horse, and several others accept cost estimates but are not provider-advertised in the ArtCraft provider set; generation remains unproven for those specific variants.
 - Kling 1.6/2.x/3.0, Sora, Veo 2/3, and Seedance 1.0 Lite are catalog-disabled even when cost estimates return prices.
 - `artcraft_edit_video` uses Beeble SwitchX, not the generation catalog; valid probes reproducibly fail upstream before job-token creation.
+
+### Feature-flag and hidden-model audit
+
+Current account feature flags observed during validation: `hh_rl`, `referrals`, `studio`, and `video_style_transfer`. The account does **not** have `minimax`, `minimax_p`, or `use_qt`.
+
+Upstream audit findings:
+
+- The live video-model endpoint hides exactly two video models behind Minimax flags: `minimax_h3_turbo` and `minimax_h3_ultra`. Bare `minimax_h3` is visible without those flags.
+- The same endpoint hides Seedance 2.5/Ultra QuickTime/MOV output options behind `use_qt`; MP4 output remains visible.
+- No other video model in the static upstream catalog is feature-flag-hidden from the catalog response. Some are merely not provider-advertised, catalog-disabled, or unproven end-to-end.
+- The legacy `sd_wl` Seedance whitelist flag is explicitly marked upstream as legacy/dangerous and is not a hidden access path to use.
+- Happy Horse feature flags exist upstream (`hh` and `hh_rl`), and this account has `hh_rl`. However, the only current use found is an unused catalog-helper function; no evidence was found that generation dispatch enforces either flag. Happy Horse generation remains unproven end-to-end.
+- Although catalog filtering hides Minimax Turbo/Ultra, upstream generation dispatch does not re-check the Minimax feature flag. A zero-credit `minimax_h3_turbo` start-frame probe successfully enqueued job `jinf_yt7fsmh39m346e03zkpq8fj4h4h` through the MCP. The job remained `pending` at `0%` for hours, charged zero credits, and produced no media token. Conclusion: Turbo enqueue access exists, but end-to-end generation is currently an upstream worker dead-end, not usable access.
+- Internal upstream pricing code implies Minimax H3 Ultra costs **92cr for 5s/720p**, **150cr for 5s/default 2K**, or **299cr for 10s/1080p**. Turbo is explicitly free in first-party dispatch. The MCP cost-estimator incorrectly reports both hidden variants as unsupported because of an upstream cost-estimator routing omission; for Ultra, “unsupported” must not be interpreted as free.
+- The first-party Minimax worker API exists upstream, but the observed perpetual pending state means no active worker completion path was proven.
 
 ## Audio generation models
 

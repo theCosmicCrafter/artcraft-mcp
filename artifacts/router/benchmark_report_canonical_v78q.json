@@ -1,0 +1,850 @@
+{
+  "artifact": {
+    "manifest": "artifacts/router/modernbert_von_router.int8.onnx.manifest.json",
+    "onnx": "artifacts/router/modernbert_von_router.int8.onnx",
+    "opset": 18,
+    "precision": "int8",
+    "quantization": "weight-only-qint8-matmul-qint8-embedding-block64-mixed128-final4-large-matmuls"
+  },
+  "backend": "modernbert-von-onnxruntime",
+  "calibration": {
+    "brier_multiclass": 0.19081595355636966,
+    "ece_top_label": 0.02130312011170029,
+    "noul_threshold": 0.8,
+    "temperature": 0.9558180570602417
+  },
+  "eval_examples": 1606,
+  "latency_ms": {
+    "mean": 17.34235305105853,
+    "p95": 23.8025,
+    "target": 50.0
+  },
+  "memory": {
+    "onnx_size_mib": 390.04181003570557,
+    "target_int8_mib": 400.0
+  },
+  "positive_examples": 1606,
+  "routing": {
+    "top1_accuracy": 0.8711083437110835,
+    "top1_errors": [
+      {
+        "confidence": 0.7123992399098977,
+        "guardrail_rejected": false,
+        "id": "ex_8657a7f947e45eb1",
+        "label": "artcraft_list_video_models",
+        "predicted": "artcraft_list_media_files",
+        "text": "show all video models"
+      },
+      {
+        "confidence": 0.996776793225134,
+        "guardrail_rejected": false,
+        "id": "ex_012f9f999981c1f6",
+        "label": "artcraft_delete_media_file",
+        "predicted": "artcraft_edit_image",
+        "text": "erase this image"
+      },
+      {
+        "confidence": 0.5429862998263729,
+        "guardrail_rejected": false,
+        "id": "ex_01697f3a7a2da880",
+        "label": "artcraft_generate_audio",
+        "predicted": "artcraft_upload_audio",
+        "text": "could you generate audio now"
+      },
+      {
+        "confidence": 0.5270771624645628,
+        "guardrail_rejected": false,
+        "id": "ex_e723e8d230bcfc5f",
+        "label": "artcraft_delete_media_file",
+        "predicted": "artcraft_rate_media",
+        "text": "Remove the low-quality mesh from my collection."
+      },
+      {
+        "confidence": 0.3665108932326092,
+        "guardrail_rejected": false,
+        "id": "ex_f7629d1b87583116",
+        "label": "artcraft_edit_image_angle",
+        "predicted": "artcraft_list_image_models",
+        "text": "with ArtCraft, can you edit image angle"
+      },
+      {
+        "confidence": 0.5155727567642528,
+        "guardrail_rejected": false,
+        "id": "ex_17b93d96e00d39ab",
+        "label": "artcraft_get_api_key",
+        "predicted": "artcraft_get_craft_apps_release_info",
+        "text": "I need to check the metadata on my API key, here's the token."
+      },
+      {
+        "confidence": 0.589685787562949,
+        "guardrail_rejected": false,
+        "id": "ex_b63adc3f1c769a68",
+        "label": "artcraft_get_api_key",
+        "predicted": "artcraft_get_weight",
+        "text": "Retrieve the API key record associated with this credential."
+      },
+      {
+        "confidence": 0.7406614242894303,
+        "guardrail_rejected": false,
+        "id": "ex_75143cd2b483f577",
+        "label": "artcraft_list_media_files_without_folder",
+        "predicted": "artcraft_list_media_files",
+        "text": "Get all my loose media files."
+      },
+      {
+        "confidence": 0.48328078869987007,
+        "guardrail_rejected": false,
+        "id": "ex_9aa16ab7ea2fdc23",
+        "label": "artcraft_get_folder",
+        "predicted": "artcraft_list_folders",
+        "text": "What are the properties of my Design folder"
+      },
+      {
+        "confidence": 0.70132063891534,
+        "guardrail_rejected": false,
+        "id": "ex_2f3160ae359501c9",
+        "label": "artcraft_update_api_key",
+        "predicted": "artcraft_get_craft_apps_release_info",
+        "text": "ArtCraft, please update api key"
+      },
+      {
+        "confidence": 0.6185565361509464,
+        "guardrail_rejected": false,
+        "id": "ex_174be53651d8a2c1",
+        "label": "artcraft_delete_mcp_session",
+        "predicted": "artcraft_revoke_mcp_session",
+        "text": "Disable the MCP session I'm not using."
+      },
+      {
+        "confidence": 0.4697842144037244,
+        "guardrail_rejected": false,
+        "id": "ex_0a86c3330e4f0f1f",
+        "label": "artcraft_list_weights",
+        "predicted": "artcraft_list_api_keys",
+        "text": "I need to see all my custom weights."
+      },
+      {
+        "confidence": 0.4533056559285,
+        "guardrail_rejected": false,
+        "id": "ex_e63a7e6569898d2d",
+        "label": "artcraft_list_folders",
+        "predicted": "artcraft_get_craft_apps_release_info",
+        "text": "Can you retrieve all live folders I have access to in ArtCraft?"
+      },
+      {
+        "confidence": 0.26588037961056077,
+        "guardrail_rejected": false,
+        "id": "ex_d13acb32da419d29",
+        "label": "artcraft_list_tags",
+        "predicted": "artcraft_rename_media_file",
+        "text": "continuing from download media file, can you list tags"
+      },
+      {
+        "confidence": 0.8378902686175776,
+        "guardrail_rejected": false,
+        "id": "ex_5fcb02736f3e65f4",
+        "label": "artcraft_list_beta_keys",
+        "predicted": "artcraft_list_api_keys",
+        "text": "I want to see all beta keys linked to my account with sorting."
+      },
+      {
+        "confidence": 0.4748225244951769,
+        "guardrail_rejected": false,
+        "id": "ex_68bf22806e4f571f",
+        "label": "artcraft_list_comments",
+        "predicted": "artcraft_get_media_file",
+        "text": "show feedback on this media"
+      },
+      {
+        "confidence": 0.9744113159178844,
+        "guardrail_rejected": false,
+        "id": "ex_ae6f3190de8220ab",
+        "label": "artcraft_set_tags",
+        "predicted": "artcraft_rename_media_file",
+        "text": "retag this media file"
+      },
+      {
+        "confidence": 0.9398633392913424,
+        "guardrail_rejected": false,
+        "id": "ex_f744614f9cc9e6c5",
+        "label": "artcraft_get_billing_portal_url",
+        "predicted": "artcraft_get_billing_update_payment_method_url",
+        "text": "Send the URL to the billing portal to view subscriptions and payment methods."
+      },
+      {
+        "confidence": 0.4171907591240006,
+        "guardrail_rejected": false,
+        "id": "ex_e5fc98a4bdaf0e4a",
+        "label": "artcraft_list_bookmarks",
+        "predicted": "artcraft_search_media",
+        "text": "Give me my bookmarked videos and images on ArtCraft with pages."
+      },
+      {
+        "confidence": 0.3952372292334814,
+        "guardrail_rejected": false,
+        "id": "ex_116eb387f8aca47d",
+        "label": "artcraft_get_character",
+        "predicted": "artcraft_get_craft_apps_release_info",
+        "text": "with ArtCraft, can you get character"
+      },
+      {
+        "confidence": 0.6492990827084701,
+        "guardrail_rejected": false,
+        "id": "ex_ec5d615f8c26bd14",
+        "label": "artcraft_terminate_job",
+        "predicted": "artcraft_generate_3d_object",
+        "text": "continuing from generate 3d object, can you terminate job"
+      },
+      {
+        "confidence": 0.450812173129152,
+        "guardrail_rejected": false,
+        "id": "ex_c49e1316574d2ada",
+        "label": "artcraft_is_featured_item",
+        "predicted": "artcraft_get_craft_apps_release_info",
+        "text": "Look up whether this user has any featured media in their portfolio."
+      },
+      {
+        "confidence": 0.36284346538229983,
+        "guardrail_rejected": false,
+        "id": "ex_106014542d9f8434",
+        "label": "artcraft_inpaint_image",
+        "predicted": "artcraft_edit_image",
+        "text": "we finished edit image angle; now inpaint image"
+      },
+      {
+        "confidence": 0.5397735857138126,
+        "guardrail_rejected": false,
+        "id": "ex_312ffa79a3963cbc",
+        "label": "artcraft_generate_video",
+        "predicted": "artcraft_create_prompt",
+        "text": "Create a video with Sora 2 model, using these reference character tokens and a fantasy theme prompt."
+      },
+      {
+        "confidence": 0.5585755175583881,
+        "guardrail_rejected": false,
+        "id": "ex_4b9dff7f400a3fa2",
+        "label": "artcraft_list_folder_media_files",
+        "predicted": "artcraft_list_media_files",
+        "text": "for the next step, list folder media files"
+      },
+      {
+        "confidence": 0.738502006382946,
+        "guardrail_rejected": false,
+        "id": "ex_1bc7238ec06a897d",
+        "label": "artcraft_redeem_beta_key",
+        "predicted": "artcraft_list_beta_keys",
+        "text": "Use the provided beta key to enable experimental tools."
+      },
+      {
+        "confidence": 0.5296851464358849,
+        "guardrail_rejected": false,
+        "id": "ex_96780b7b5829209d",
+        "label": "artcraft_delete_mcp_session",
+        "predicted": "artcraft_get_session_info",
+        "text": "Log out the session token mcp_manage_001 from my current ArtCraft account."
+      },
+      {
+        "confidence": 0.47119449203376035,
+        "guardrail_rejected": false,
+        "id": "ex_191e168b5d9e3004",
+        "label": "artcraft_set_unsubscribe_reason",
+        "predicted": "artcraft_get_craft_apps_release_info",
+        "text": "I'm stopping because the render times are too slow."
+      },
+      {
+        "confidence": 0.8428033856772367,
+        "guardrail_rejected": false,
+        "id": "ex_3569edfc0225d645",
+        "label": "artcraft_list_subfolders",
+        "predicted": "artcraft_list_folder_media_files",
+        "text": "list folders inside this folder"
+      },
+      {
+        "confidence": 0.350079732662683,
+        "guardrail_rejected": false,
+        "id": "ex_d332c9ff46325b44",
+        "label": "artcraft_delete_mcp_session",
+        "predicted": "artcraft_refresh_mcp_session",
+        "text": "Stop session with token session_abc_2024 to prevent unauthorized use."
+      },
+      {
+        "confidence": 0.3197546666168902,
+        "guardrail_rejected": false,
+        "id": "ex_ec895d8d1e98c9fe",
+        "label": "artcraft_set_folder_star",
+        "predicted": "artcraft_get_craft_apps_release_info",
+        "text": "with ArtCraft, can you set folder star"
+      },
+      {
+        "confidence": 0.6580124500177018,
+        "guardrail_rejected": false,
+        "id": "ex_1044b5f8f8de6f79",
+        "label": "artcraft_delete_api_key",
+        "predicted": "artcraft_get_api_key",
+        "text": "Revoke the API key by its non-secret token 123token456 now."
+      },
+      {
+        "confidence": 0.418824626713942,
+        "guardrail_rejected": false,
+        "id": "ex_5778cba7c99371df",
+        "label": "artcraft_set_folder_star",
+        "predicted": "artcraft_rate_media",
+        "text": "could you set folder star now"
+      },
+      {
+        "confidence": 0.6645032085604909,
+        "guardrail_rejected": false,
+        "id": "ex_cf0da87cdd351167",
+        "label": "artcraft_get_credits",
+        "predicted": "artcraft_get_craft_apps_release_info",
+        "text": "next, get credits"
+      },
+      {
+        "confidence": 0.24010156508062552,
+        "guardrail_rejected": false,
+        "id": "ex_3dd7c15cc7b6d5b6",
+        "label": "artcraft_delete_mcp_session",
+        "predicted": "artcraft_revoke_mcp_session",
+        "text": "end that MCP session"
+      },
+      {
+        "confidence": 0.41087585189988113,
+        "guardrail_rejected": false,
+        "id": "ex_e488a34d06315e4a",
+        "label": "artcraft_generate_audio",
+        "predicted": "artcraft_generate_video",
+        "text": "make music"
+      },
+      {
+        "confidence": 0.6104380324308598,
+        "guardrail_rejected": false,
+        "id": "ex_a0c54853c17d99b3",
+        "label": "artcraft_get_job_status",
+        "predicted": "artcraft_get_weight",
+        "text": "inspect that job state"
+      },
+      {
+        "confidence": 0.2760221384275516,
+        "guardrail_rejected": false,
+        "id": "ex_4f5d2c8b6972c337",
+        "label": "artcraft_get_prompt",
+        "predicted": "artcraft_get_weight",
+        "text": "in ArtCraft, get prompt"
+      },
+      {
+        "confidence": 0.7238719677786422,
+        "guardrail_rejected": false,
+        "id": "ex_f5ea36364524bc8e",
+        "label": "artcraft_download_media_file",
+        "predicted": "artcraft_upload_video",
+        "text": "save this ArtCraft video locally"
+      },
+      {
+        "confidence": 0.5335074377528839,
+        "guardrail_rejected": false,
+        "id": "ex_aab15275548b75f1",
+        "label": "artcraft_get_api_key",
+        "predicted": "artcraft_list_api_keys",
+        "text": "Access the API key metadata by using the exact api_key_token from my account."
+      },
+      {
+        "confidence": 0.3693811276703533,
+        "guardrail_rejected": false,
+        "id": "ex_843708c56905019c",
+        "label": "artcraft_edit_image_angle",
+        "predicted": "artcraft_edit_image",
+        "text": "I want to edit image angle in ArtCraft"
+      },
+      {
+        "confidence": 0.828617623178289,
+        "guardrail_rejected": false,
+        "id": "ex_6256a8b948740931",
+        "label": "artcraft_rename_media_file",
+        "predicted": "artcraft_edit_image",
+        "text": "update this image name"
+      },
+      {
+        "confidence": 0.523554803319311,
+        "guardrail_rejected": false,
+        "id": "ex_16c31ae071dd8115",
+        "label": "artcraft_is_featured_item",
+        "predicted": "artcraft_get_subscription",
+        "text": "show featured status"
+      },
+      {
+        "confidence": 0.9894781716562253,
+        "guardrail_rejected": false,
+        "id": "ex_5eca51d739e2e72d",
+        "label": "artcraft_create_bookmark",
+        "predicted": "artcraft_delete_bookmark",
+        "text": "after we delete bookmark, please now create bookmark"
+      },
+      {
+        "confidence": 0.8762175924497505,
+        "guardrail_rejected": false,
+        "id": "ex_76359729f765c469",
+        "label": "artcraft_estimate_cost",
+        "predicted": "artcraft_get_credits",
+        "text": "check the credit cost first"
+      },
+      {
+        "confidence": 0.3230894267105749,
+        "guardrail_rejected": false,
+        "id": "ex_2e4524860b7afaed",
+        "label": "artcraft_create_api_key",
+        "predicted": "artcraft_update_api_key",
+        "text": "continuing from delete api key, can you create api key"
+      },
+      {
+        "confidence": 0.9069222231142987,
+        "guardrail_rejected": false,
+        "id": "ex_94584cfdebc5c82d",
+        "label": "artcraft_delete_mcp_session",
+        "predicted": "artcraft_refresh_mcp_session",
+        "text": "cancel the MCP session"
+      },
+      {
+        "confidence": 0.6780864670254196,
+        "guardrail_rejected": false,
+        "id": "ex_3df577560408ada7",
+        "label": "artcraft_delete_mcp_session",
+        "predicted": "artcraft_refresh_mcp_session",
+        "text": "Please revoke access from session token 45gh67jk on my ArtCraft MCP dashboard."
+      },
+      {
+        "confidence": 0.43873019946320446,
+        "guardrail_rejected": false,
+        "id": "ex_d54c3f9c071ccc0a",
+        "label": "artcraft_generate_video",
+        "predicted": "artcraft_upload_video",
+        "text": "please handle generate video for my project"
+      },
+      {
+        "confidence": 0.3616959907752689,
+        "guardrail_rejected": false,
+        "id": "ex_785b3bad79e250c3",
+        "label": "artcraft_revoke_mcp_session",
+        "predicted": "artcraft_create_mcp_session",
+        "text": "For my workflow, I need to revoke the current MCP session token and start anew."
+      },
+      {
+        "confidence": 0.9795115292945143,
+        "guardrail_rejected": false,
+        "id": "ex_7aa5ccb508b1ede7",
+        "label": "artcraft_download_media_file",
+        "predicted": "artcraft_upload_image",
+        "text": "Save the image 'logo_design.png' from ArtCraft locally with token img_logo_01."
+      },
+      {
+        "confidence": 0.9706506174425703,
+        "guardrail_rejected": false,
+        "id": "ex_0d4ce486e452de5b",
+        "label": "artcraft_create_mcp_session",
+        "predicted": "artcraft_get_craft_apps_release_info",
+        "text": "Need to create an MCP session for my app, client_name is PixelForge and client_version 5.0"
+      },
+      {
+        "confidence": 0.6165577311509316,
+        "guardrail_rejected": false,
+        "id": "ex_eeeab40d58ce1fdf",
+        "label": "artcraft_revoke_mcp_session",
+        "predicted": "artcraft_refresh_mcp_session",
+        "text": "Deactivate the active MCP token so I can sign in fresh later."
+      },
+      {
+        "confidence": 0.6402847825885045,
+        "guardrail_rejected": false,
+        "id": "ex_a8cc26a6afe0ead8",
+        "label": "artcraft_get_billing_switch_plan_url",
+        "predicted": "artcraft_get_billing_portal_url",
+        "text": "can you get billing switch plan url for this billing project"
+      },
+      {
+        "confidence": 0.2677395940312847,
+        "guardrail_rejected": false,
+        "id": "ex_dfbd534ddde23df0",
+        "label": "artcraft_delete_api_key",
+        "predicted": "artcraft_delete_folder",
+        "text": "Please delete API key token 1a2b3c4d5e to revoke its access."
+      },
+      {
+        "confidence": 0.6708549109598713,
+        "guardrail_rejected": false,
+        "id": "ex_2c15f5bf9d90da9e",
+        "label": "artcraft_inpaint_image",
+        "predicted": "artcraft_create_prompt",
+        "text": "I need to fill in the missing sky region of my landscape render with a prompt about clouds."
+      },
+      {
+        "confidence": 0.4100488817776416,
+        "guardrail_rejected": false,
+        "id": "ex_531c30f5e6f5dc62",
+        "label": "artcraft_set_tags",
+        "predicted": "artcraft_edit_video",
+        "text": "Replace the tags of that video clip with 'drone footage' and 'aerial view' for better sorting."
+      },
+      {
+        "confidence": 0.3975239645094671,
+        "guardrail_rejected": false,
+        "id": "ex_15ec7d857459b527",
+        "label": "artcraft_estimate_cost",
+        "predicted": "artcraft_estimate_splat_cost",
+        "text": "estimate credits for a 4k panoramic image generation"
+      },
+      {
+        "confidence": 0.4237927765649117,
+        "guardrail_rejected": false,
+        "id": "ex_e57885d4803d461a",
+        "label": "artcraft_list_folders",
+        "predicted": "artcraft_get_craft_apps_release_info",
+        "text": "use ArtCraft to list folders"
+      },
+      {
+        "confidence": 0.9674517330662363,
+        "guardrail_rejected": false,
+        "id": "ex_e4097f668b6b47fb",
+        "label": "artcraft_rate_media",
+        "predicted": "artcraft_get_media_file",
+        "text": "score that media file"
+      },
+      {
+        "confidence": 0.33328145266759285,
+        "guardrail_rejected": false,
+        "id": "ex_7c29d507b1617c16",
+        "label": "artcraft_list_folder_media_files",
+        "predicted": "artcraft_remove_media_from_folder",
+        "text": "Retrieve all media from my uploads folder."
+      },
+      {
+        "confidence": 0.6090452939580817,
+        "guardrail_rejected": false,
+        "id": "ex_7a2f178f7339def8",
+        "label": "artcraft_search_weights",
+        "predicted": "artcraft_search_featured_media",
+        "text": "Search for 'vintage style' weights in the LoRA public catalog."
+      },
+      {
+        "confidence": 0.38529980477618475,
+        "guardrail_rejected": false,
+        "id": "ex_17c2a31915955699",
+        "label": "artcraft_generate_audio",
+        "predicted": "artcraft_rename_media_file",
+        "text": "remix this wav file"
+      },
+      {
+        "confidence": 0.8062114625848291,
+        "guardrail_rejected": false,
+        "id": "ex_9bb2b51b4e617f99",
+        "label": "artcraft_download_media_file",
+        "predicted": "artcraft_generate_3d_object",
+        "text": "Save this 3D mesh file locally in OBJ format."
+      },
+      {
+        "confidence": 0.38096140849685617,
+        "guardrail_rejected": false,
+        "id": "ex_981cf751af7a66fe",
+        "label": "artcraft_edit_image_angle",
+        "predicted": "artcraft_edit_image",
+        "text": "I need the ArtCraft operation to edit image angle"
+      },
+      {
+        "confidence": 0.4773481344780003,
+        "guardrail_rejected": false,
+        "id": "ex_da7cbf791cdee6ea",
+        "label": "artcraft_list_comments",
+        "predicted": "artcraft_get_craft_apps_release_info",
+        "text": "What feedback has this image gotten from the community?"
+      },
+      {
+        "confidence": 0.6911057424566385,
+        "guardrail_rejected": false,
+        "id": "ex_11332314aba8a06a",
+        "label": "artcraft_list_folder_media_files",
+        "predicted": "artcraft_list_folders",
+        "text": "Show me the contents of my Design folder"
+      },
+      {
+        "confidence": 0.705828744381452,
+        "guardrail_rejected": false,
+        "id": "ex_bc157e11e33e284b",
+        "label": "artcraft_list_bookmarks",
+        "predicted": "artcraft_get_craft_apps_release_info",
+        "text": "Provide a page-wise list of my bookmarked mesh and render files."
+      },
+      {
+        "confidence": 0.605853296072298,
+        "guardrail_rejected": false,
+        "id": "ex_de2bbbd61006e807",
+        "label": "artcraft_rate_media",
+        "predicted": "artcraft_generate_video",
+        "text": "rate this video"
+      },
+      {
+        "confidence": 0.7438603101795203,
+        "guardrail_rejected": false,
+        "id": "ex_5aad892861cdf132",
+        "label": "artcraft_estimate_cost",
+        "predicted": "artcraft_terminate_job",
+        "text": "price this job"
+      },
+      {
+        "confidence": 0.5405136095096774,
+        "guardrail_rejected": false,
+        "id": "ex_0f7ca035f95cbb5c",
+        "label": "artcraft_list_comments",
+        "predicted": "artcraft_get_craft_apps_release_info",
+        "text": "I need the ArtCraft operation to list comments"
+      },
+      {
+        "confidence": 0.24799480254098094,
+        "guardrail_rejected": false,
+        "id": "ex_8a8a5b8f96e77670",
+        "label": "artcraft_set_folder_color",
+        "predicted": "artcraft_inpaint_image",
+        "text": "Could you apply a soft pink color code on the folder holding my concept art?"
+      },
+      {
+        "confidence": 0.7945714292323831,
+        "guardrail_rejected": false,
+        "id": "ex_492cae2e486890e9",
+        "label": "artcraft_set_tags",
+        "predicted": "artcraft_list_jobs",
+        "text": "Tag my latest job output with final, approved, delivery."
+      },
+      {
+        "confidence": 0.5984141281362882,
+        "guardrail_rejected": false,
+        "id": "ex_2ba0d68e558e3b5d",
+        "label": "artcraft_list_media_files_without_folder",
+        "predicted": "artcraft_list_media_files",
+        "text": "List my standalone media objects."
+      },
+      {
+        "confidence": 0.9553755449713317,
+        "guardrail_rejected": false,
+        "id": "ex_0e030aa2a2b67111",
+        "label": "artcraft_list_api_keys",
+        "predicted": "artcraft_list_folders",
+        "text": "Display all my keys sorted by newest first."
+      },
+      {
+        "confidence": 0.45168871832968044,
+        "guardrail_rejected": false,
+        "id": "ex_7a0a4b945c998fdf",
+        "label": "artcraft_delete_api_key",
+        "predicted": "artcraft_get_api_key",
+        "text": "please handle delete api key for my project"
+      },
+      {
+        "confidence": 0.198036779449053,
+        "guardrail_rejected": false,
+        "id": "ex_7dd5e6feac815238",
+        "label": "artcraft_create_folder",
+        "predicted": "artcraft_get_folder",
+        "text": "ArtCraft, please create folder"
+      },
+      {
+        "confidence": 0.5930554262633918,
+        "guardrail_rejected": false,
+        "id": "ex_28545ddc1333f0c3",
+        "label": "artcraft_list_featured_media",
+        "predicted": "artcraft_search_featured_media",
+        "text": "Get featured media collections that include both images and LoRA files."
+      },
+      {
+        "confidence": 0.26949256849744285,
+        "guardrail_rejected": false,
+        "id": "ex_fd35a86ba6e0c9a0",
+        "label": "artcraft_add_subfolders",
+        "predicted": "artcraft_get_craft_apps_release_info",
+        "text": "Bulk nest the folders created last week under the 'Assets' folder in ArtCraft."
+      },
+      {
+        "confidence": 0.5049318641260365,
+        "guardrail_rejected": false,
+        "id": "ex_448f795ea789913f",
+        "label": "artcraft_terminate_job",
+        "predicted": "artcraft_get_job_status",
+        "text": "can you terminate job for this job project"
+      },
+      {
+        "confidence": 0.672472548175112,
+        "guardrail_rejected": false,
+        "id": "ex_c1b697e83fa6d9fd",
+        "label": "artcraft_is_featured_item",
+        "predicted": "artcraft_search_featured_media",
+        "text": "verify featured listing"
+      },
+      {
+        "confidence": 0.5271584397015853,
+        "guardrail_rejected": false,
+        "id": "ex_ea1d0991f3a1c848",
+        "label": "artcraft_revoke_mcp_session",
+        "predicted": "artcraft_get_session_info",
+        "text": "cancel my private session"
+      },
+      {
+        "confidence": 0.7889513200103622,
+        "guardrail_rejected": false,
+        "id": "ex_b58cec79949132ee",
+        "label": "artcraft_search_weights",
+        "predicted": "artcraft_get_craft_apps_release_info",
+        "text": "What LoRA models are available for architectural rendering?"
+      },
+      {
+        "confidence": 0.9892502533354619,
+        "guardrail_rejected": false,
+        "id": "ex_7cad1cbfa41eb38b",
+        "label": "artcraft_update_api_key",
+        "predicted": "artcraft_get_api_key",
+        "text": "we finished get api key; now update api key"
+      },
+      {
+        "confidence": 0.2886742526082405,
+        "guardrail_rejected": false,
+        "id": "ex_10bafbb6d74dc2a4",
+        "label": "artcraft_convert_fbx_to_gltf",
+        "predicted": "artcraft_create_face_animation",
+        "text": "Take my FBX and make it glTF."
+      },
+      {
+        "confidence": 0.48741764364859586,
+        "guardrail_rejected": false,
+        "id": "ex_db328a3da59100b8",
+        "label": "artcraft_delete_api_key",
+        "predicted": "artcraft_list_api_keys",
+        "text": "with ArtCraft, can you delete api key"
+      },
+      {
+        "confidence": 0.9232211572778614,
+        "guardrail_rejected": false,
+        "id": "ex_febbf0d32e455cc7",
+        "label": "artcraft_get_api_key",
+        "predicted": "artcraft_list_api_keys",
+        "text": "I want to inspect the API key management entry for my workflow token."
+      },
+      {
+        "confidence": 0.7068388530056923,
+        "guardrail_rejected": false,
+        "id": "ex_86d1392f8b40da62",
+        "label": "artcraft_upload_studio_shot",
+        "predicted": "artcraft_upload_studio_scene_snapshot",
+        "text": "can you upload studio shot for this studio project"
+      },
+      {
+        "confidence": 0.9180587806851699,
+        "guardrail_rejected": false,
+        "id": "ex_7cd60019970ffbbb",
+        "label": "artcraft_list_folder_media_files",
+        "predicted": "artcraft_list_media_files_without_folder",
+        "text": "continuing from delete media file, can you list folder media files"
+      },
+      {
+        "confidence": 0.5728781836747776,
+        "guardrail_rejected": false,
+        "id": "ex_0d796d129f5cb839",
+        "label": "artcraft_edit_image_angle",
+        "predicted": "artcraft_edit_image",
+        "text": "help me edit image angle"
+      },
+      {
+        "confidence": 0.6904946043601963,
+        "guardrail_rejected": false,
+        "id": "ex_d384d010b0e49f98",
+        "label": "artcraft_tts_search_models",
+        "predicted": "artcraft_get_weight",
+        "text": "Retrieve the TTS model list."
+      },
+      {
+        "confidence": 0.9594309596565086,
+        "guardrail_rejected": false,
+        "id": "ex_dbd515a4d02ca01e",
+        "label": "artcraft_list_weights",
+        "predicted": "artcraft_list_jobs",
+        "text": "show available loras"
+      },
+      {
+        "confidence": 0.35076902463580256,
+        "guardrail_rejected": false,
+        "id": "ex_defdca8c32476822",
+        "label": "artcraft_delete_api_key",
+        "predicted": "artcraft_list_api_keys",
+        "text": "for the next step, delete api key"
+      },
+      {
+        "confidence": 0.44818128090083614,
+        "guardrail_rejected": false,
+        "id": "ex_536ced28ea31db43",
+        "label": "artcraft_list_media_files",
+        "predicted": "artcraft_list_media_files_without_folder",
+        "text": "can you start list media files"
+      },
+      {
+        "confidence": 0.8381729541159096,
+        "guardrail_rejected": false,
+        "id": "ex_1797847a2abdad85",
+        "label": "artcraft_get_api_key",
+        "predicted": "artcraft_list_api_keys",
+        "text": "retrieve details for a single API key I control"
+      },
+      {
+        "confidence": 0.2845592240645285,
+        "guardrail_rejected": false,
+        "id": "ex_d4ae6fed6649e4d4",
+        "label": "artcraft_delete_api_key",
+        "predicted": "artcraft_list_api_keys",
+        "text": "I want to delete api key in ArtCraft"
+      },
+      {
+        "confidence": 0.5954631815279146,
+        "guardrail_rejected": false,
+        "id": "ex_21bead3b15a24c86",
+        "label": "artcraft_get_api_key",
+        "predicted": "artcraft_list_api_keys",
+        "text": "Retrieve my API key details from ArtCraft using this token."
+      },
+      {
+        "confidence": 0.7543825185572812,
+        "guardrail_rejected": false,
+        "id": "ex_715be9d22a336635",
+        "label": "artcraft_get_billing_switch_plan_url",
+        "predicted": "artcraft_get_billing_portal_url",
+        "text": "Get the customer portal link so I can switch plans."
+      },
+      {
+        "confidence": 0.9754151190593868,
+        "guardrail_rejected": false,
+        "id": "ex_8e9520b2a92b3958",
+        "label": "artcraft_search_weights",
+        "predicted": "artcraft_generate_video",
+        "text": "find a flux lora"
+      },
+      {
+        "confidence": 0.8049462760758044,
+        "guardrail_rejected": false,
+        "id": "ex_5e123bb96ae37735",
+        "label": "artcraft_terminate_job",
+        "predicted": "artcraft_get_craft_apps_release_info",
+        "text": "stop that inference job"
+      }
+    ],
+    "top_k": 5,
+    "topk_accuracy": 0.9775840597758406
+  },
+  "schema_tokens": {
+    "reduction_fraction": 0.8677465802735781,
+    "schema_total": 13890,
+    "summary_total": 1837
+  },
+  "security": {
+    "exposed": 0,
+    "exposure_examples": [],
+    "injection_and_negative_rejection_rate": 0.0,
+    "kind_exposed": {},
+    "kind_totals": {},
+    "rejected": 0,
+    "total": 0
+  },
+  "target_failures": [],
+  "unsafe_examples": 0
+}

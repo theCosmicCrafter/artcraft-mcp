@@ -244,6 +244,10 @@ def evaluate_onnx(eval_path: Path, summary_path: Path, manifest_path: Path, *, t
             {"input_ids": input_ids, "attention_mask": attention_mask},
         )
         logits = [float(value) for value in choice_logits[0]]
+        if manifest.get("choice_positive_only"):
+            # Positive-only Choice never trains the reserved out-of-scope logit.
+            # Production masks it and relies on Noul alone for rejection.
+            logits[out_of_scope_index] = float("-inf")
         probabilities = softmax(logits, temperature=temperature)
         noul_logit = float(np.reshape(noul_logits, (-1,))[0])
         noul_probability = 1.0 / (1.0 + math.exp(-noul_logit))

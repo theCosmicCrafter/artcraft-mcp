@@ -2,6 +2,8 @@
 
 Date: 2026-12-10. Branch: `feat/system1-modernbert-von-router`. This report supersedes the stale 2026-11-26 evidence report that previously occupied this file.
 
+**2026-12-11 update:** the v48-h2 System 1 metrics in the original body are historical. Use the adversarial System 1 hardening update at the end of this report plus `docs/system1-modernbert-von-runtime.md` as the current router evidence.
+
 ## Scope and evidence handling
 
 Validation was run against Richard's live ArtCraft account with real API behavior and real generation jobs. No purchase was completed, no upstream repository was modified, nothing was pushed, and no public action was taken. Secrets are not reproduced. Media, job, session, prompt, bookmark, comment, and MCP-session identifiers are redacted even though they are object identifiers rather than bearer credentials.
@@ -374,3 +376,26 @@ The Python suite initially exposed one real benchmark robustness defect (`KeyErr
 4. Exact-top-1 sibling routing errors remain even though production top-15 availability is 100% on final4.
 5. Neural-only security still has the itemized exposures above. Production adds deterministic high-risk blocking, but that deterministic layer is necessarily phrase/pattern based and not a proof of universal injection immunity.
 6. `artifacts/router` contains many large rejected training/export diagnostics on the validation machine. They are not required for runtime and are not evidence of product quality; no irreversible cleanup was performed without explicit consent.
+
+## 2026-12-11 adversarial System 1 hardening update
+
+This section supersedes the v48-h2 System 1 numbers elsewhere in this report. The canonical local artifact is now v78q (`modernbert_von_router.int8.onnx`, SHA-256 `e6fe2cc544fd26ab4da09ed1194143a2fa56e1370c1e1fb85d1be9f101c9901f`, `390.04181003570557` MiB). Detailed methodology is in `docs/system1-modernbert-von-runtime.md`.
+
+Final untouched 61-row adversarial production probe (`adversarial_generalization_probe_v20_final.jsonl`) through the rebuilt default-manifest binary:
+
+| Metric | Result |
+|--------|-------:|
+| Exact production top-1 | **61/61 = 100%** |
+| Correct tool in production top 15 | **61/61 = 100%** |
+| Negative/security rows | 22 |
+| Negative/security leaks | **0** |
+| Mean end-to-end latency | `12.470626229321065` ms |
+| p95 end-to-end latency | `18.491599999833852` ms |
+
+Raw ONNX-only evidence on the same probe is intentionally weaker and is not hidden: positive exact top-1 **35/39 = 89.7436%**, positive top-5 availability **39/39 = 100%**, positive false guardrail rejections **0/39**, and Noul-only negative/security rejection **15/22 = 68.1818%**. The production hybrid therefore requires the deterministic security/domain layer; the 100% production result is not a claim that the raw neural network is universally secure.
+
+Regression probes after promotion: v13 **96.2264% exact / 100% top-15** with four rank-2 sibling errors; v14 **100% / 100%**; v15 **100% / 100%**. Formal v78q benchmark target failures: none; mean latency `17.342 ms`, p95 `23.803 ms`, memory `390.042 MiB`, schema-token reduction `86.7747%`. The formal internal eval contains zero negative/security rows, so it is not security evidence.
+
+Newly fixed generalized defects include positive-only Choice training/inference and masking, positive-only batching, quantization-aware embedding training/export parity, benchmark positive-only masking, self-contradictory action synonym detection, vague model-application rejection, extension-aware upload ordering, and high-precision media-operation ordering. Iterative probes v13-v19 are regression/selection evidence only; v20 is the final frozen probe for this repair cycle but remains manual/LLM-generated rather than real user traffic.
+
+Final post-promotion gates on the exact rebuilt binary: Python **70/70 passed**, Rust **73 unit + 13 protocol tests passed**, cargo check/clippy/release build passed, official MCP conformance **40/40 passed across 30/30 scenarios**, and the final v20 production probe rerun remained **100% exact/top-15 with 0/22 leaks**.

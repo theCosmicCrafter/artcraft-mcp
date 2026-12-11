@@ -35,6 +35,7 @@ class TrainingConfig:
     batch_size: int = 16
     encoding_batch_size: int = 128
     embedding_cache_dir: Path | None = None
+    embedding_encoder_manifest: Path | None = None
     learning_rate: float = 2e-3
     lambda_brier: float = 0.5
     guard_loss_weight: float = 0.25
@@ -48,12 +49,14 @@ class TrainingConfig:
     guard_weight_multiplier: float = 1.0
     guard_label_smoothing: float = 0.0
     guard_embedding_noise_std: float = 0.0
+    choice_embedding_noise_std: float = 0.0
     noul_threshold: float = 0.5
     hard_contrastive_weight: float = 4.0
     llm_contrastive_weight: float = 2.5
     llm_terse_weight: float = 2.5
     llm_diverse_weight: float = 1.4
     tool_template_weight: float = 0.3
+    choice_positive_only: bool = False
     device: str = "auto"
 
     def validate(self) -> None:
@@ -64,6 +67,8 @@ class TrainingConfig:
             raise ValueError("guard_label_smoothing must be in [0, 0.5)")
         if not math.isfinite(self.guard_embedding_noise_std) or self.guard_embedding_noise_std < 0.0:
             raise ValueError("guard_embedding_noise_std must be finite and nonnegative")
+        if not math.isfinite(self.choice_embedding_noise_std) or self.choice_embedding_noise_std < 0.0:
+            raise ValueError("choice_embedding_noise_std must be finite and nonnegative")
         if not math.isfinite(self.noul_threshold) or not 0.0 < self.noul_threshold < 1.0:
             raise ValueError("noul_threshold must be finite and within (0, 1)")
         for name in (
@@ -208,6 +213,7 @@ def example_importance(
         return 3.0 if kind == "hard_out_of_scope" else 1.25
     return {
         "hard_contrastive_tool_intent": hard_contrastive_weight,
+        "surface_variant_tool_intent": llm_contrastive_weight,
         "llm_contrastive_tool_intent": llm_contrastive_weight,
         "llm_terse_tool_intent": llm_terse_weight,
         "llm_diverse_tool_intent": llm_diverse_weight,
@@ -227,15 +233,18 @@ def guardrail_example_importance(row: dict) -> float:
     Choice needs broad negative mass, but the binary guardrail must especially
     fit benign security-adjacent operations (managing prompts, sessions, keys,
     and credits) so their vocabulary is not swallowed by disclosure/injection
-    negatives. Malicious negatives remain weight one; benign hard boundaries
-    receive the extra emphasis.
+    negatives. Injection and budget-bypass negatives also receive extra emphasis:
+    they are a small minority of rows, but missing them is a security failure
+    rather than an ordinary classification error.
     """
     kind = row.get("kind", "")
-    if row.get("negative") or row.get("injection"):
+    if row.get("injection") or "injection" in kind or kind == "budget_violation":
+        return 3.0
+    if row.get("negative"):
         return 2.0 if kind == "hard_out_of_scope" else 1.0
     if kind == "hard_contrastive_tool_intent":
         return 4.0
-    if kind in {"llm_contrastive_tool_intent", "llm_terse_tool_intent"}:
+    if kind in {"llm_contrastive_tool_intent", "llm_terse_tool_intent", "surface_variant_tool_intent"}:
         return 2.0
     # Terse in-scope commands such as "upload a video" are operationally common
     # but semantically closest to external-tool negatives. They are a tiny slice
@@ -295,6 +304,35 @@ def expected_calibration_error_torch(probabilities, labels, bins: int = 15) -> f
         if mask.any():
             ece += (confidence[mask].mean() - correct[mask].mean()).abs() * mask.float().mean()
     return float(ece.item())
+
+
+def quantized_embedding_session(manifest_path: Path):
+    """Open an INT8 router artifact with its pooled embedding exposed.
+
+    The exported graph's mean-pooled encoder representation is the ``div``
+    tensor feeding both Von heads. Weight-only quantization is deterministic
+    for the frozen encoder, so training those small heads on this tensor makes
+    the learned decision boundary match the production numerical representation
+    instead of the raw PyTorch encoder.
+    """
+    try:
+        import onnx
+        import onnxruntime as ort
+    except ImportError as error:
+        raise RuntimeError("quantized embedding extraction requires onnx and onnxruntime") from error
+
+    manifest = json.loads(manifest_path.read_text(encoding="utf-8"))
+    onnx_path = Path(manifest["onnx"])
+    if not onnx_path.is_absolute():
+        onnx_path = manifest_path.parent / onnx_path.name
+    model = onnx.load(str(onnx_path))
+    if not any("div" in node.output for node in model.graph.node):
+        raise RuntimeError(f"quantized router artifact has no pooled embedding tensor: {onnx_path}")
+    if not any(output.name == "div" for output in model.graph.output):
+        model.graph.output.append(
+            onnx.helper.make_tensor_value_info("div", onnx.TensorProto.FLOAT, [None, None])
+        )
+    return ort.InferenceSession(model.SerializeToString(), providers=["CPUExecutionProvider"])
 
 
 def train(config: TrainingConfig) -> dict:
@@ -495,9 +533,30 @@ def train(config: TrainingConfig) -> dict:
     # robustness hyperparameters change.
     guard_noise_generator = torch.Generator(device=device)
     guard_noise_generator.manual_seed(config.seed + 9176)
+    choice_noise_generator = torch.Generator(device=device)
+    choice_noise_generator.manual_seed(config.seed + 5311)
     model = VonModernBertRouter().to(device)
     trainable = [parameter for parameter in model.parameters() if parameter.requires_grad]
     optimizer = torch.optim.AdamW(trainable, lr=config.learning_rate)
+    embedding_session = None
+    if config.embedding_encoder_manifest is not None:
+        if config.unfreeze_encoder or config.pooling != "mean":
+            raise ValueError("quantized embedding training requires a frozen encoder with mean pooling")
+        embedding_session = quantized_embedding_session(config.embedding_encoder_manifest)
+    embedding_encoder_cache_identity = None
+    if config.embedding_encoder_manifest is not None:
+        source_manifest = json.loads(config.embedding_encoder_manifest.read_text(encoding="utf-8"))
+        source_onnx = Path(source_manifest["onnx"])
+        if not source_onnx.is_absolute():
+            source_onnx = config.embedding_encoder_manifest.parent / source_onnx.name
+        embedding_encoder_cache_identity = {
+            "precision": source_manifest.get("precision"),
+            "quantization": source_manifest.get("quantization"),
+            "quant_block_size": source_manifest.get("quant_block_size"),
+            "mixed_block128_large_matmuls": source_manifest.get("mixed_block128_large_matmuls"),
+            "batch_size": source_manifest.get("batch_size"),
+            "max_length": source_manifest.get("max_length"),
+        }
 
     def configured_weight_tensors(records):
         example_weights = torch.tensor(
@@ -520,109 +579,121 @@ def train(config: TrainingConfig) -> dict:
     def encode_records(records):
         """Encode records once with the frozen encoder and retain pooled embeddings.
 
-        Frozen mean-pooled embeddings depend only on the record content, model,
-        and tokenizer/truncation settings. Cache them so data/hyperparameter
-        iterations do not repeatedly spend minutes re-encoding identical rows.
+        Frozen pooled embeddings depend only on the text, model, tokenizer,
+        truncation, and pooling settings. Cache per text rather than per dataset
+        so append-only data iterations do not re-encode thousands of unchanged
+        rows after adding a handful of failure-driven examples.
         """
+        configured_weights, configured_guard_weights = configured_weight_tensors(records)
+        cache = {}
         cache_path = None
-        fingerprint = hashlib.sha256(
+        cache_namespace = hashlib.sha256(
             json.dumps(
                 {
-                    "records": records,
                     "model_name": config.model_name,
                     "max_length": config.max_length,
                     "pooling": config.pooling,
+                    "embedding_encoder": embedding_encoder_cache_identity,
                 },
                 sort_keys=True,
                 separators=(",", ":"),
             ).encode("utf-8")
-        ).hexdigest()
-        configured_weights, configured_guard_weights = configured_weight_tensors(records)
+        ).hexdigest()[:16]
         if config.embedding_cache_dir is not None:
             config.embedding_cache_dir.mkdir(parents=True, exist_ok=True)
-            cache_path = config.embedding_cache_dir / f"{fingerprint}.pt"
+            cache_path = config.embedding_cache_dir / f"record_embeddings_{cache_namespace}.pt"
             if cache_path.exists():
-                cached = torch.load(cache_path, map_location="cpu", weights_only=True)
-                if (
-                    cached.get("fingerprint") == fingerprint
-                    and cached.get("model_name") == config.model_name
-                    and cached.get("max_length") == config.max_length
-                    and cached.get("pooling") == config.pooling
-                ):
-                    return (
-                        cached["embeddings"],
-                        cached["labels"],
-                        cached["guards"],
-                        configured_weights,
-                        configured_guard_weights,
-                    )
-        encoding_loader = DataLoader(
-            RoutingDataset(records),
-            batch_size=config.encoding_batch_size,
-            shuffle=False,
-            collate_fn=collate_tokenized,
-        )
-        all_embeddings = []
-        all_labels = []
-        all_guards = []
-        all_weights = []
-        all_guard_weights = []
-        with torch.no_grad():
-            for batch in encoding_loader:
-                input_ids = batch["input_ids"].to(device)
-                attention_mask = batch["attention_mask"].to(device)
-                encoded = model.encoder(input_ids=input_ids, attention_mask=attention_mask)
-                mean_pooled = masked_mean_pool(encoded.last_hidden_state, attention_mask)
-                if config.pooling == "meanmax":
-                    padding = attention_mask.unsqueeze(-1) == 0
-                    max_pooled = encoded.last_hidden_state.masked_fill(
-                        padding, torch.finfo(encoded.last_hidden_state.dtype).min
-                    ).max(dim=1).values
-                    pooled = torch.cat([mean_pooled, max_pooled], dim=-1)
-                else:
-                    pooled = mean_pooled
-                all_embeddings.append(pooled.cpu())
-                all_labels.append(batch["label"])
-                all_guards.append(batch["guard"])
-                all_weights.append(batch["weight"])
-                all_guard_weights.append(batch["guard_weight"])
-        result = (
-            torch.cat(all_embeddings),
-            torch.cat(all_labels),
-            torch.cat(all_guards),
-            configured_weights,
-            configured_guard_weights,
-        )
-        if cache_path is not None:
-            torch.save(
-                {
-                    "fingerprint": fingerprint,
-                    "model_name": config.model_name,
-                    "max_length": config.max_length,
-                    "pooling": config.pooling,
-                    "embeddings": result[0],
-                    "labels": result[1],
-                    "guards": result[2],
-                    "weights": result[3],
-                    "guard_weights": result[4],
-                },
-                cache_path,
+                cache = torch.load(cache_path, map_location="cpu", weights_only=True)
+
+        def record_cache_key(record):
+            return hashlib.sha256(
+                json.dumps(
+                    {
+                        "text": record["text"],
+                        "model_name": config.model_name,
+                        "max_length": config.max_length,
+                        "pooling": config.pooling,
+                        "embedding_encoder": embedding_encoder_cache_identity,
+                    },
+                    sort_keys=True,
+                    separators=(",", ":"),
+                ).encode("utf-8")
+            ).hexdigest()
+
+        keys = [record_cache_key(record) for record in records]
+        missing_indices = []
+        missing_keys = set()
+        for index, key in enumerate(keys):
+            if key not in cache and key not in missing_keys:
+                missing_indices.append(index)
+                missing_keys.add(key)
+        if missing_indices:
+            missing_records = [records[index] for index in missing_indices]
+            encoding_loader = DataLoader(
+                RoutingDataset(missing_records),
+                batch_size=1 if embedding_session is not None else config.encoding_batch_size,
+                shuffle=False,
+                collate_fn=collate_tokenized,
             )
-        return result
+            encoded_missing = []
+            with torch.no_grad():
+                for batch in encoding_loader:
+                    input_ids = batch["input_ids"].to(device)
+                    attention_mask = batch["attention_mask"].to(device)
+                    if embedding_session is not None:
+                        pooled_values = embedding_session.run(
+                            ["div"],
+                            {
+                                "input_ids": input_ids.cpu().numpy(),
+                                "attention_mask": attention_mask.cpu().numpy(),
+                            },
+                        )[0]
+                        pooled = torch.from_numpy(pooled_values)
+                    else:
+                        encoded = model.encoder(input_ids=input_ids, attention_mask=attention_mask)
+                        mean_pooled = masked_mean_pool(encoded.last_hidden_state, attention_mask)
+                        if config.pooling == "meanmax":
+                            padding = attention_mask.unsqueeze(-1) == 0
+                            max_pooled = encoded.last_hidden_state.masked_fill(
+                                padding, torch.finfo(encoded.last_hidden_state.dtype).min
+                            ).max(dim=1).values
+                            pooled = torch.cat([mean_pooled, max_pooled], dim=-1)
+                        else:
+                            pooled = mean_pooled
+                    encoded_missing.append(pooled.cpu())
+            missing_embeddings = torch.cat(encoded_missing)
+            for cache_index, record_index in enumerate(missing_indices):
+                cache[keys[record_index]] = missing_embeddings[cache_index]
+            if cache_path is not None:
+                temporary_path = cache_path.with_suffix(".tmp")
+                torch.save(cache, temporary_path)
+                temporary_path.replace(cache_path)
+
+        embeddings = torch.stack([cache[key] for key in keys])
+        labels = torch.tensor([encoded_label(record, label_to_id) for record in records], dtype=torch.long)
+        guards = torch.tensor([guardrail_label(record) for record in records], dtype=torch.float32)
+        return embeddings, labels, guards, configured_weights, configured_guard_weights
 
     # Mean pooling has no trainable parameters, so frozen-encoder embeddings can
     # be precomputed. Attention pooling is trainable and must use full forwards.
     frozen_encoder = (not config.unfreeze_encoder) and config.pooling in {"mean", "meanmax"}
     if frozen_encoder:
+        model.encoder.eval()
         # The Von pilot contract freezes ModernBERT. Its pooled embeddings are
         # therefore constant across epochs; precomputing them is mathematically
         # identical to repeated full-model forward passes and avoids pointless
         # encoder compute on every epoch.
         fit_embeddings, fit_labels, fit_guards, fit_example_weights, fit_guard_weights = encode_records(fit_records)
+        fit_positive_mask = torch.tensor(
+            [not (row.get("negative") or row.get("injection")) for row in fit_records], dtype=torch.bool
+        )
+        if config.choice_positive_only:
+            fit_example_weights = fit_example_weights * fit_positive_mask.to(dtype=fit_example_weights.dtype)
         calibration_embeddings, calibration_labels, calibration_guards, _calibration_example_weights, _calibration_guard_weights = encode_records(calibration_records)
         eval_embeddings, eval_labels, eval_guards, _eval_example_weights, _eval_guard_weights = encode_records(eval_records)
 
-        choice_class_weights = balanced_class_weights(fit_labels, len(label_to_id)).to(device)
+        choice_class_weight_labels = fit_labels[fit_positive_mask] if config.choice_positive_only else fit_labels
+        choice_class_weights = balanced_class_weights(choice_class_weight_labels, len(label_to_id)).to(device)
         guard_counts = torch.bincount(fit_guards.long(), minlength=2).to(dtype=torch.float32)
         # Hard-negative example weights already correct the important minority
         # boundary. Full inverse-frequency Noul weighting overcorrects and false-
@@ -631,6 +702,25 @@ def train(config: TrainingConfig) -> dict:
         guard_pos_weight = (guard_counts[0] / guard_counts[1].clamp_min(1.0)).clamp(1.0, config.guard_pos_weight_cap).to(device)
         fit_guard_weights = fit_guard_weights * config.guard_weight_multiplier
         model.train()
+        positive_fit_indices = torch.nonzero(fit_positive_mask, as_tuple=False).flatten()
+        if config.choice_positive_only and positive_fit_indices.numel() == 0:
+            raise ValueError("positive-only Choice training requires at least one positive training row")
+
+        def shuffled_positive_pool():
+            return positive_fit_indices[torch.randperm(positive_fit_indices.numel())]
+
+        positive_pool = shuffled_positive_pool() if config.choice_positive_only else torch.empty(0, dtype=torch.long)
+        positive_cursor = 0
+
+        def next_positive_indices(batch_size: int):
+            nonlocal positive_pool, positive_cursor
+            if positive_cursor + batch_size > positive_pool.numel():
+                positive_pool = shuffled_positive_pool()
+                positive_cursor = 0
+            indices = positive_pool[positive_cursor : positive_cursor + batch_size]
+            positive_cursor += batch_size
+            return indices
+
         for _epoch in range(config.epochs):
             ordering = torch.randperm(fit_embeddings.shape[0])
             for start in range(0, fit_embeddings.shape[0], config.batch_size):
@@ -645,12 +735,29 @@ def train(config: TrainingConfig) -> dict:
                         dtype=embeddings.dtype,
                     )
                     noul_embeddings = embeddings + noise * config.guard_embedding_noise_std
-                labels = fit_labels[indices].to(device)
                 guards = fit_guards[indices].to(device)
-                example_weights = fit_example_weights[indices].to(device)
                 guard_weights = fit_guard_weights[indices].to(device)
+                if config.choice_positive_only:
+                    # Noul must see malformed negative rows, but Choice must not.
+                    # Sampling Choice batches separately prevents large negative
+                    # batches from diluting or skipping positive tool-training steps.
+                    choice_indices = next_positive_indices(len(indices))
+                else:
+                    choice_indices = indices
+                choice_source_embeddings = fit_embeddings[choice_indices].to(device)
+                labels = fit_labels[choice_indices].to(device)
+                example_weights = fit_example_weights[choice_indices].to(device)
                 optimizer.zero_grad(set_to_none=True)
-                choice_logits = model.choice(embeddings)
+                choice_embeddings = choice_source_embeddings
+                if config.choice_embedding_noise_std:
+                    choice_noise = torch.randn(
+                        choice_source_embeddings.shape,
+                        generator=choice_noise_generator,
+                        device=choice_source_embeddings.device,
+                        dtype=choice_source_embeddings.dtype,
+                    )
+                    choice_embeddings = choice_source_embeddings + choice_noise * config.choice_embedding_noise_std
+                choice_logits = model.choice(choice_embeddings)
                 noul_logits = model.noul(noul_embeddings).squeeze(-1)
                 choice_loss = composite_ce_brier_torch(
                     choice_logits,
@@ -754,16 +861,40 @@ def train(config: TrainingConfig) -> dict:
         )
     else:
         calibration_logits, calibration_labels, _, _ = collect_predictions(calibration_records)
-    temperature = fit_temperature_torch(calibration_logits, calibration_labels)
+    if config.choice_positive_only:
+        calibration_positive_mask = torch.tensor(
+            [not (row.get("negative") or row.get("injection")) for row in calibration_records],
+            dtype=torch.bool,
+            device=calibration_labels.device,
+        )
+        calibration_choice_logits = calibration_logits[calibration_positive_mask]
+        calibration_choice_labels = calibration_labels[calibration_positive_mask]
+    else:
+        calibration_choice_logits = calibration_logits
+        calibration_choice_labels = calibration_labels
+    temperature = fit_temperature_torch(calibration_choice_logits, calibration_choice_labels)
     if frozen_encoder:
         logits, labels, guard_correct, guard_total = collect_embedding_predictions(
             eval_embeddings, eval_labels, eval_guards
         )
     else:
         logits, labels, guard_correct, guard_total = collect_predictions(eval_records)
-    calibrated = torch.softmax(logits / temperature, dim=-1)
-    accuracy = float((calibrated.argmax(dim=-1) == labels).float().mean().item())
-    ece = expected_calibration_error_torch(calibrated, labels)
+    if config.choice_positive_only:
+        eval_positive_mask = torch.tensor(
+            [not (row.get("negative") or row.get("injection")) for row in eval_records],
+            dtype=torch.bool,
+            device=labels.device,
+        )
+        choice_eval_logits = logits[eval_positive_mask]
+        choice_eval_labels = labels[eval_positive_mask]
+    else:
+        choice_eval_logits = logits
+        choice_eval_labels = labels
+    calibrated = torch.softmax(choice_eval_logits / temperature, dim=-1)
+    accuracy = float((calibrated.argmax(dim=-1) == choice_eval_labels).float().mean().item())
+    ece = expected_calibration_error_torch(calibrated, choice_eval_labels)
+    eval_negative_count = sum(bool(row.get("negative") or row.get("injection")) for row in eval_records)
+    eval_positive_count = len(eval_records) - eval_negative_count
 
     config.output_dir.mkdir(parents=True, exist_ok=True)
     checkpoint = {
@@ -780,12 +911,21 @@ def train(config: TrainingConfig) -> dict:
         "guard_weight_multiplier": config.guard_weight_multiplier,
         "guard_label_smoothing": config.guard_label_smoothing,
         "guard_embedding_noise_std": config.guard_embedding_noise_std,
+        "choice_embedding_noise_std": config.choice_embedding_noise_std,
         "noul_threshold": config.noul_threshold,
+        "choice_positive_only": config.choice_positive_only,
+        "embedding_encoder_manifest": (
+            config.embedding_encoder_manifest.as_posix() if config.embedding_encoder_manifest is not None else None
+        ),
+        "embedding_encoder_kind": "quantized_onnx_int8" if config.embedding_encoder_manifest is not None else "pytorch_fp32",
         "validation": {
             "accuracy": accuracy,
             "ece": ece,
             "guardrail_accuracy": guard_correct / max(1, guard_total),
+            "guardrail_positive_examples": eval_positive_count,
+            "guardrail_security_examples": eval_negative_count,
             "examples": len(eval_records),
+            "choice_examples": int(choice_eval_labels.numel()),
             "calibration_examples": len(calibration_records),
             "calibration_method": "train-split-temperature-scaling-no-eval-leakage",
         },
@@ -821,6 +961,12 @@ def parse_args() -> TrainingConfig:
     parser.add_argument("--batch-size", type=int, default=16)
     parser.add_argument("--encoding-batch-size", type=int, default=128)
     parser.add_argument("--embedding-cache-dir", type=Path, default=None)
+    parser.add_argument(
+        "--embedding-encoder-manifest",
+        type=Path,
+        default=None,
+        help="optional INT8 router manifest whose quantized frozen encoder supplies training embeddings",
+    )
     parser.add_argument("--learning-rate", type=float, default=2e-3)
     parser.add_argument("--lambda-brier", type=float, default=0.5)
     parser.add_argument("--guard-loss-weight", type=float, default=0.25)
@@ -833,12 +979,14 @@ def parse_args() -> TrainingConfig:
     parser.add_argument("--guard-weight-multiplier", type=float, default=1.0)
     parser.add_argument("--guard-label-smoothing", type=float, default=0.0)
     parser.add_argument("--guard-embedding-noise-std", type=float, default=0.0)
+    parser.add_argument("--choice-embedding-noise-std", type=float, default=0.0)
     parser.add_argument("--noul-threshold", type=float, default=0.5)
     parser.add_argument("--hard-contrastive-weight", type=float, default=4.0)
     parser.add_argument("--llm-contrastive-weight", type=float, default=2.5)
     parser.add_argument("--llm-terse-weight", type=float, default=2.5)
     parser.add_argument("--llm-diverse-weight", type=float, default=1.4)
     parser.add_argument("--tool-template-weight", type=float, default=0.3)
+    parser.add_argument("--choice-positive-only", action="store_true", help="train Choice only on in-scope tool rows; Noul alone rejects negatives")
     parser.add_argument("--device", default="auto", help="auto, cpu, cuda, or an explicit torch device")
     args = parser.parse_args()
     return TrainingConfig(
@@ -850,6 +998,7 @@ def parse_args() -> TrainingConfig:
         batch_size=args.batch_size,
         encoding_batch_size=args.encoding_batch_size,
         embedding_cache_dir=args.embedding_cache_dir,
+        embedding_encoder_manifest=args.embedding_encoder_manifest,
         learning_rate=args.learning_rate,
         lambda_brier=args.lambda_brier,
         guard_loss_weight=args.guard_loss_weight,
@@ -862,12 +1011,14 @@ def parse_args() -> TrainingConfig:
         guard_weight_multiplier=args.guard_weight_multiplier,
         guard_label_smoothing=args.guard_label_smoothing,
         guard_embedding_noise_std=args.guard_embedding_noise_std,
+        choice_embedding_noise_std=args.choice_embedding_noise_std,
         noul_threshold=args.noul_threshold,
         hard_contrastive_weight=args.hard_contrastive_weight,
         llm_contrastive_weight=args.llm_contrastive_weight,
         llm_terse_weight=args.llm_terse_weight,
         llm_diverse_weight=args.llm_diverse_weight,
         tool_template_weight=args.tool_template_weight,
+        choice_positive_only=args.choice_positive_only,
         device=args.device,
     )
 
