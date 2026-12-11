@@ -38,8 +38,8 @@ Raw captured JSON is local under `artifacts/live-validation/capability-spec/`, i
 
 | Family | Live capability catalog | Provider-advertised for ArtCraft | Cost-estimate probes | Proven in live validation |
 |---|---:|---:|---:|---|
-| Image generation | 20 | 16 | 20/24 accepted | flux_1_schnell |
-| Video generation | 39 unique / 42 records | 25 | 39/41 accepted | wan_3p0 |
+| Image generation | 20 | 16 | 20/24 accepted | flux_1_schnell, midjourney_8 |
+| Video generation | 39 unique / 42 records | 25 | 39/41 accepted | wan_3p0, seedance_2p5 |
 | Audio/music/SFX | 5 | 5 | 5 accepted | suno_sounds |
 | 3D mesh | 11 | 11 | 11 accepted | rodin_2p5_fast |
 | Gaussian splat | 5 | 5 | 5 accepted | none proven; tested marble_0p1_mini failed upstream |
@@ -71,7 +71,7 @@ Default-cost column means the upstream estimate with default generation paramete
 | `gpt_image_2p5_sunburst` | open_ai | GPT Image 2.5 Sunburst | yes | 4 cr / 4¢ | auto<br>square<br>square_hd<br>tall_three_by_four<br>tall_nine_by_sixteen<br>wide_four_by_three<br>wide_sixteen_by_nine<br>default: square | one_k<br>two_k<br>three_k<br>four_k<br>default: one_k<br>quality:<br>auto<br>max<br>xhigh<br>high<br>medium<br>low<br>default: high | 1–4<br>default: 1 | yes | — |
 | `midjourney_7` | midjourney | Midjourney v7 | no | 6 cr / 6¢ | auto<br>tall_two_by_three<br>tall_three_by_four<br>tall_four_by_five<br>tall_nine_by_sixteen<br>wide_three_by_two<br>wide_four_by_three<br>wide_five_by_four<br>wide_sixteen_by_nine<br>wide_twenty_one_by_nine<br>default: square | — | 1–2<br>default: 1 | yes, max 1 | not in provider-advertised ArtCraft set |
 | `midjourney_7_niji` | midjourney | Midjourney v7 Niji (Anime) | no | 6 cr / 6¢ | auto<br>tall_two_by_three<br>tall_three_by_four<br>tall_four_by_five<br>tall_nine_by_sixteen<br>wide_three_by_two<br>wide_four_by_three<br>wide_five_by_four<br>wide_sixteen_by_nine<br>wide_twenty_one_by_nine<br>default: square | — | 1–2<br>default: 1 | yes, max 1 | not in provider-advertised ArtCraft set |
-| `midjourney_8` | midjourney | Midjourney v8 | no | 6 cr / 6¢ | auto<br>tall_two_by_three<br>tall_three_by_four<br>tall_four_by_five<br>tall_nine_by_sixteen<br>wide_three_by_two<br>wide_four_by_three<br>wide_five_by_four<br>wide_sixteen_by_nine<br>wide_twenty_one_by_nine<br>default: square | — | 1–2<br>default: 1 | yes, max 1 | not in provider-advertised ArtCraft set |
+| `midjourney_8` | midjourney | Midjourney v8 | no | 6 cr / 6¢ | auto<br>tall_two_by_three<br>tall_three_by_four<br>tall_four_by_five<br>tall_nine_by_sixteen<br>wide_three_by_two<br>wide_four_by_three<br>wide_five_by_four<br>wide_sixteen_by_nine<br>wide_twenty_one_by_nine<br>default: square | — | 1–2<br>default: 1 | yes, max 1 | **proven live; 6cr tall image**; not in provider-advertised ArtCraft set |
 | `nano_banana` | artcraft | Nano Banana | yes | 4 cr / 4¢ | auto<br>wide_twenty_one_by_nine<br>wide_sixteen_by_nine<br>wide_three_by_two<br>wide_four_by_three<br>wide_five_by_four<br>square<br>tall_four_by_five<br>tall_three_by_four<br>tall_two_by_three<br>tall_nine_by_sixteen<br>default: square | — | 1–4<br>default: 4 | yes | — |
 | `nano_banana_2` | artcraft | Nano Banana 2 | yes | 8 cr / 8¢ | auto<br>wide_twenty_one_by_nine<br>wide_sixteen_by_nine<br>wide_three_by_two<br>wide_four_by_three<br>wide_five_by_four<br>square<br>tall_four_by_five<br>tall_three_by_four<br>tall_two_by_three<br>tall_nine_by_sixteen<br>default: square | half_k<br>one_k<br>two_k<br>four_k<br>default: one_k | 1–4<br>default: 4 | yes | — |
 | `nano_banana_pro` | artcraft | Nano Banana Pro | yes | 15 cr / 15¢ | auto<br>wide_twenty_one_by_nine<br>wide_sixteen_by_nine<br>wide_three_by_two<br>wide_four_by_three<br>wide_five_by_four<br>square<br>tall_four_by_five<br>tall_three_by_four<br>tall_two_by_three<br>tall_nine_by_sixteen<br>default: square | one_k<br>two_k<br>four_k<br>default: one_k | 1–4<br>default: 4 | yes | — |
@@ -90,7 +90,7 @@ Additional image-editing models/routes outside the plain text-to-image catalog:
 | `artcraft_inpaint_image` | `flux_pro_1` default was proven live with valid dimension-matched inputs; optional `flux_dev_juggernaut` is reproducibly upstream-broken. |
 | `artcraft_remove_background` | Background-removal pipeline proven live. |
 | Grok image models | Cost probe explicitly says unsupported for provider Artcraft during migration. |
-| Midjourney models | Cost estimates are accepted, but no end-to-end generation proof exists in this validation; may require linked provider credentials/availability. |
+| Midjourney models | `midjourney_8` is now proven end-to-end (6cr tall image). Other Midjourney variants remain unproven and may require linked provider credentials/availability. |
 
 ## Video generation models
 
@@ -122,7 +122,7 @@ Default-cost column normally reflects default duration/resolution (often 5 secon
 | `seedance_2p0_bpu_mini` | bytedance | Seedance 2.0 Plus Ultra Mini<br>not provider-advertised | no | no | 46 cr / 46¢ | 4–15s<br>default: 5s | four_eighty_p<br>seven_twenty_p<br>default: seven_twenty_p | wide_twenty_one_by_nine<br>wide_sixteen_by_nine<br>wide_four_by_three<br>square<br>tall_three_by_four<br>tall_nine_by_sixteen<br>default: wide_sixteen_by_nine | text<br>start frame<br>end frame<br>image refs ≤9<br>video refs ≤3<br>audio refs ≤3 | — |
 | `seedance_2p0_fast` | bytedance | Seedance 2.0 Fast<br>not provider-advertised | no | no | 64 cr / 64¢ | 4–15s<br>default: 5s | four_eighty_p<br>seven_twenty_p<br>default: seven_twenty_p | wide_twenty_one_by_nine<br>wide_sixteen_by_nine<br>wide_four_by_three<br>square<br>tall_three_by_four<br>tall_nine_by_sixteen<br>default: wide_sixteen_by_nine | text<br>start frame<br>end frame<br>image refs ≤9<br>video refs ≤3<br>audio refs ≤3<br>characters ≤9 | — |
 | `seedance_2p0_mini` | bytedance | Seedance 2.0 Mini<br>not provider-advertised | no | no | 45 cr / 45¢ | 4–15s<br>default: 5s | four_eighty_p<br>seven_twenty_p<br>default: seven_twenty_p | wide_twenty_one_by_nine<br>wide_sixteen_by_nine<br>wide_four_by_three<br>square<br>tall_three_by_four<br>tall_nine_by_sixteen<br>default: wide_sixteen_by_nine | text<br>start frame<br>end frame<br>image refs ≤9<br>video refs ≤3<br>audio refs ≤3<br>characters ≤9 | — |
-| `seedance_2p5` | bytedance | Seedance 2.5<br>not provider-advertised | no | no | 134 cr / 134¢ | 4–30s<br>default: 5s | four_eighty_p<br>seven_twenty_p<br>ten_eighty_p<br>default: seven_twenty_p | wide_twenty_one_by_nine<br>wide_sixteen_by_nine<br>wide_four_by_three<br>square<br>tall_three_by_four<br>tall_nine_by_sixteen<br>default: wide_sixteen_by_nine | text<br>start frame<br>end frame<br>image refs ≤30<br>video refs ≤10<br>audio refs ≤10 | — |
+| `seedance_2p5` | bytedance | Seedance 2.5<br>**proven live; 48cr 4s/480p start-frame video**; not provider-advertised | no | no | 134 cr / 134¢ | 4–30s<br>default: 5s | four_eighty_p<br>seven_twenty_p<br>ten_eighty_p<br>default: seven_twenty_p | wide_twenty_one_by_nine<br>wide_sixteen_by_nine<br>wide_four_by_three<br>square<br>tall_three_by_four<br>tall_nine_by_sixteen<br>default: wide_sixteen_by_nine | text<br>start frame<br>end frame<br>image refs ≤30<br>video refs ≤10<br>audio refs ≤10 | — |
 | `seedance_2p5_preview` | bytedance | Seedance 2.5 Preview<br>not provider-advertised | no | no | 214 cr / 214¢ | 4–30s<br>default: 5s | four_eighty_p<br>seven_twenty_p<br>default: seven_twenty_p | wide_twenty_one_by_nine<br>wide_sixteen_by_nine<br>wide_four_by_three<br>square<br>tall_three_by_four<br>tall_nine_by_sixteen<br>default: wide_sixteen_by_nine | text<br>image refs ≤30<br>video refs ≤10<br>audio refs ≤10 | — |
 | `seedance_2p5_u` | bytedance | Seedance 2.5 Ultra<br>not provider-advertised | no | no | 158 cr / 158¢ | 4–30s<br>default: 5s | four_eighty_p<br>seven_twenty_p<br>ten_eighty_p<br>default: seven_twenty_p | wide_twenty_one_by_nine<br>wide_sixteen_by_nine<br>wide_four_by_three<br>square<br>tall_three_by_four<br>tall_nine_by_sixteen<br>default: wide_sixteen_by_nine | text<br>start frame<br>end frame<br>image refs ≤30<br>video refs ≤10<br>audio refs ≤10 | — |
 | `sora_2` | open_ai | Sora 2<br>catalog-disabled | yes | yes | 46 cr / 46¢ | 4<br>8<br>12<br>default: 4s | seven_twenty_p<br>default: seven_twenty_p | wide_sixteen_by_nine<br>tall_nine_by_sixteen<br>default: wide_sixteen_by_nine | text<br>start frame | — |
@@ -142,9 +142,9 @@ Default-cost column normally reflects default duration/resolution (often 5 secon
 
 Important video caveats:
 
-- `wan_3p0` is the only video model proven end-to-end in the completed validation matrix.
+- `wan_3p0` was proven end-to-end in the completed validation matrix; standard `seedance_2p5` was subsequently proven end-to-end with a 4s/480p start-frame animation.
 - The MCP hardcoded `artcraft_list_video_models` output is broader/staler than the live upstream capability endpoint. Treat the endpoint plus cost probe as the better inventory.
-- Seedance 2.5, BytePlus variants, Grok video, Happy Horse, and several others accept cost estimates but are not provider-advertised in the ArtCraft provider set; generation is unproven.
+- BytePlus variants, Seedance 2.5 Ultra/Preview, Grok video, Happy Horse, and several others accept cost estimates but are not provider-advertised in the ArtCraft provider set; generation remains unproven for those specific variants.
 - Kling 1.6/2.x/3.0, Sora, Veo 2/3, and Seedance 1.0 Lite are catalog-disabled even when cost estimates return prices.
 - `artcraft_edit_video` uses Beeble SwitchX, not the generation catalog; valid probes reproducibly fail upstream before job-token creation.
 
@@ -349,7 +349,7 @@ Descriptions are the first sentence/line from the checked-in canonical schemas.
 | Legacy TTS generation | Deprecated; upstream returns only a synthetic nonfunctional job token. |
 | Voice conversion/designer family | Removed upstream. |
 | MCP hardcoded model lists | Broader/staler than live upstream capability endpoints; do not treat them alone as availability proof. |
-| Midjourney/Grok/third-party premium models | Cost/catalog presence is not execution proof; provider credentials or migrations may block use. |
+| Midjourney/Grok/third-party premium models | Cost/catalog presence is not execution proof; `midjourney_8` is proven, but provider credentials or migrations may block other variants. |
 | Billing checkout/portal | URLs can be generated, but no real-money purchase was or should be completed by tests. |
 | Destructive deletion | Supported for media/folders/characters/API keys/MCP sessions/comments/weights, but validation intentionally avoids irreversible deletion of pre-existing user content. |
 
@@ -357,7 +357,7 @@ Descriptions are the first sentence/line from the checked-in canonical schemas.
 
 - For zero-cost image iteration, start with `flux_1_schnell`; it is live-proven and estimates as free/unlimited.
 - For low-cost but higher-quality stills, `flux_pro_1p1` estimated 4 credits at default settings; ultra and Seedream/Nano Banana tiers cost more.
-- For video, `wan_3p0` is the safest currently proven path. Cost scales steeply with duration/resolution: measured estimates were 10 credits for 2s/480p, 15 for 3s/480p, 29 for 3s/720p, 49 for 5s/720p.
+- For video, `wan_3p0` remains the safest matrix-proven path, while standard `seedance_2p5` is now also proven for start-frame animation: 4s/480p cost exactly 48 credits and completed successfully. Wan cost scales steeply with duration/resolution: measured estimates were 10 credits for 2s/480p, 15 for 3s/480p, 29 for 3s/720p, 49 for 5s/720p.
 - For audio SFX, `suno_sounds` is live-proven and estimated 3 credits.
 - For cheap mesh experiments, `rodin_2p5_fast` is live-proven and estimated 13 credits.
 - Always run `artcraft_estimate_cost` immediately before generation because prices and model availability are upstream-controlled and can drift.
