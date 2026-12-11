@@ -179,3 +179,4 @@ Thus the verifier does **not** universally meet a sub-50 ms CPU budget. It is se
 5. The verifier defaults to uncertain-only invocation, so high-confidence retriever mistakes are not independently re-ranked. `always` mode is available but costs latency.
 6. Fixed-retriever CUDA fails locally with cuDNN/CUDA; CPU is the proven production provider path.
 7. Real-user transcript validation is still absent; frozen probes are not production traffic.
+8. Packed verifier sequences are bounded at 512 tokens. Very long user requests can truncate away trailing option markers; the verifier then returns a typed input error and fails open to the fixed retriever rather than guessing. Deterministic guards still run first, but such requests do not get verifier re-ranking or verifier Noul rejection.

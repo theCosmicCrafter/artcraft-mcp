@@ -25,7 +25,7 @@ Final production-description verifier evidence:
 | FP32 order-invariance max logit movement | 3.814697265625e-06 |
 | INT8 order-stability max logit movement | 0.03768348693847656 in export validation |
 
-Verifier caveats are material: the checkpoint is a valid best epoch-2 checkpoint rather than a completed three-epoch run; the production descriptions are more precise than the shorter training descriptions; CPU verification is near the 50 ms budget (46.234 ms mean, 52.557 ms p95 in the dedicated final benchmark); and the combined fixed-retriever plus verifier artifacts weigh about 779.91 MiB. The calibration evaluation now excludes the exact rows used for post-hoc temperature fitting, and confidence uses TypeSafe/Von's normalized margin-above-chance rather than raw top softmax mass. These are architectural tradeoffs, not hidden passes.
+Verifier caveats are material: the checkpoint is a valid best epoch-2 checkpoint rather than a completed three-epoch run; the production descriptions are more precise than the shorter training descriptions; CPU verification is near the 50 ms budget (46.234 ms mean, 52.557 ms p95 in the dedicated final benchmark); and the combined fixed-retriever plus verifier artifacts weigh about 779.91 MiB. Packed verifier sequences are bounded at 512 tokens; very long requests can fail open to the retriever because truncation removes option markers. The calibration evaluation now excludes the exact rows used for post-hoc temperature fitting, and confidence uses TypeSafe/Von's normalized margin-above-chance rather than raw top softmax mass. These are architectural tradeoffs, not hidden passes.
 
 ## Production routing contract
 
