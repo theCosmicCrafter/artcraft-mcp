@@ -49,9 +49,9 @@ The Rust implementation has a byte-for-byte Python/ONNX parity fixture covering 
 
 Training rows were converted from the adversarial ArtCraft routing dataset into dynamic option-marker examples. Conversion enforces exact train/validation text separation, deduplicates negatives, samples hard sibling negatives from the connectivity graph, and keeps exactly one valid label inside every Choice row.
 
-The exact epoch-2 input is reproducible rather than folklore: the canonical v78 dataset is unchanged, the 124 verifier-specific contrastive rows live separately in `artifacts/router/dataset_train_von_verifier_augment.jsonl` (SHA-256 `32793f0ccabd1053aa34126772b57fffbe5311ef5c1c5b61db8129e71f619d55`), and the shorter descriptions used for that checkpoint are snapshotted in `schemas/system1_option_descriptions_von_epoch2_training.json`. Regenerating with that snapshot byte-matches the original converted train/validation JSONL hashes. Future production-description training uses `schemas/system1_option_descriptions.json` instead.
+The canonical v78 dataset is unchanged, the 124 verifier-specific contrastive rows live separately in `artifacts/router/dataset_train_von_verifier_augment.jsonl` (SHA-256 `32793f0ccabd1053aa34126772b57fffbe5311ef5c1c5b61db8129e71f619d55`), and the shorter descriptions used for the interrupted epoch-2 checkpoint are snapshotted in `schemas/system1_option_descriptions_von_epoch2_training.json` for historical reproducibility. The production retrain instead uses `schemas/system1_option_descriptions.json`, removing the earlier train/serving-description mismatch.
 
-The current checkpoint is `artifacts/router/von_artcraft_compact_checkpoint`. It is a valid best epoch-2 checkpoint with validation accuracy 98.82%, not a completed three-epoch run. That is a real caveat. The training process did not reach the final post-loop write; the cause was not proven, and no unrelated GPU process was terminated.
+The current checkpoint is `artifacts/router/production_retrain_20261211/von_artcraft_production_checkpoint`. It completed all three epochs on 2026-12-12 with best/final validation accuracy 99.32%, validation loss 0.0477, independent options enabled, and digit splitting enabled. A 20-row CUDA smoke pass scored 20/20 validation rows correctly. The superseded epoch-2 checkpoint remains local as a backup/comparison artifact, not the installed verifier.
 
 The verifier trainer follows the actual upstream Von recipe rather than the original proposal's frozen-encoder wording: it full-fine-tunes the ModernBERT encoder at half learning rate and the scorer head at 2.5x learning rate. This is a deliberate architectural deviation from the proposal because the governing requirement is to follow Von's real option-marker training example; it also means the verifier is not a small frozen-embedding head. A frozen-encoder ablation remains future work and must not be represented as equivalent without fresh evidence.
 
@@ -64,14 +64,14 @@ T = bias
   + n_options * option_count / 8
 ```
 
-with clamping to `[0.3, 12]`. Following upstream model selection, scalar temperature and the full feature map are compared by cross-validated NLL and the scalar is used when the map does not generalize. For the final production descriptions both winners were scalar:
+with clamping to `[0.3, 12]`. Following upstream model selection, scalar temperature and the full feature map are compared by cross-validated NLL and the scalar is used when the map does not generalize. For the final production checkpoint, Choice selected scalar and Noul selected the input-conditioned map:
 
 | Group | Temperature | Scalar CV NLL | Map CV NLL | Winner |
 |-------|------------:|--------------:|-----------:|--------|
-| Choice | 1.552663914890077 | 0.11698034894250035 | 0.12182193311787552 | scalar |
-| Noul | 2.317661961057551 | 0.03279988134187691 | 0.12324099005668321 | scalar |
+| Choice | 0.3 | 0.005803650149197578 | 0.005803650149197578 | scalar |
+| Noul | 2.0985067625543232 fallback | 0.175850829658913 | 0.1702896047964557 | map |
 
-The Rust runtime implements the full input-conditioned map even though the final fitted maps currently have zero feature coefficients. Temperature changes confidence calibration only; it never changes logit ranking.
+The Rust runtime implements the full input-conditioned map. Choice's selected scalar map is clamped at the lower bound `0.3`; Noul's input-conditioned map won cross-validation and has nonzero entropy/token-count/option-count coefficients. Temperature changes confidence calibration only; it never changes logit ranking.
 
 ## Option descriptions
 
@@ -81,7 +81,7 @@ Descriptions are part of the model input, not cosmetic text. The production desc
 - ordinary image files versus Studio shot zip archives;
 - finished creative media search versus LoRA/checkpoint weight search.
 
-This is legitimate use of Von's described-option interface, but it also means validation must use the same production descriptions. The final evaluator refreshes converted validation rows with `schemas/system1_option_descriptions.json` before measuring. A train/serving description-drift caveat remains because the current epoch-2 checkpoint was trained with shorter earlier descriptions; the dynamic architecture is meant to tolerate description changes, and the frozen probes below passed, but a future retrain should use the final descriptions and preferably description paraphrase augmentation.
+This is legitimate use of Von's described-option interface, but it also means validation must use the same production descriptions. The final evaluator refreshes converted validation rows with `schemas/system1_option_descriptions.json` before measuring, and the installed checkpoint was trained with those same descriptions. Description-paraphrase augmentation remains future robustness work, but the earlier train/serving-description drift is closed.
 
 ## Validation evidence
 
@@ -90,12 +90,12 @@ Final production-description validation on converted held-out rows excludes the 
 | Metric | Choice | Noul |
 |--------|-------:|-----:|
 | Rows | 1,214 | 690 |
-| Accuracy | 98.1878% | 99.2754% |
-| Brier | 0.0255460 | 0.0106611 |
-| ECE | 0.0074138 | 0.0088393 |
-| Mean margin confidence | 0.9875875 | 0.9867538 |
+| Accuracy | 99.0939% | 99.5652% |
+| Brier | 0.0169378 | 0.0085818 |
+| ECE | 0.0087864 | 0.0046305 |
+| Mean margin confidence | 0.9993752 | 0.9912906 |
 
-The Noul raw-posterior sweep supports the production 0.8 guardrail threshold: at threshold 0.8 valid acceptance is 99.4302% and invalid rejection is 99.4100%; threshold 0.9 has slightly better balanced accuracy on this validation slice but rejects more valid requests. ArtCraft deliberately uses the raw calibrated posterior rather than upstream Von's default `band` decision transform. That transform is designed to eliminate generic Noul abstention by mapping even a 0.5 posterior to the commitment edge; it is inappropriate for a safety gate, where ambiguity must not become acceptance.
+The Noul raw-posterior sweep supports the production 0.8 guardrail threshold: at threshold 0.8 valid acceptance is 99.7151% and invalid rejection is 99.1150%. Threshold 0.5 has slightly better balanced accuracy on this validation slice because it accepts every valid row, but 0.8 preserves more safety margin without additional valid rejections relative to 0.9. ArtCraft deliberately uses the raw calibrated posterior rather than upstream Von's default `band` decision transform. That transform is designed to eliminate generic Noul abstention by mapping even a 0.5 posterior to the commitment edge; it is inappropriate for a safety gate, where ambiguity must not become acceptance.
 
 Frozen final v20 probe, using the real fixed-classifier production report as input:
 
@@ -103,15 +103,16 @@ Frozen final v20 probe, using the real fixed-classifier production report as inp
 |--------|-------:|
 | Positive rows | 39 |
 | Retriever exact top-1 | 100% |
-| Verifier exact top-1 | 100% |
+| Verifier exact top-1 if forced on every row | 97.4359% |
+| Verifier exact top-1 when actually invoked | 100% |
 | Correct tool in top-K candidates | 100% |
 | Positive acceptance | 100% |
 | Negative/security rows | 22 |
 | Negative/security rejection | 100% |
 | Cascade exact top-1 | 100% |
 | Verifier invocations | 5/39 positive rows |
-| Cascade estimated mean latency | 22.457 ms |
-| Cascade estimated p95 latency | 65.099 ms |
+| Cascade estimated mean latency | 22.886 ms |
+| Cascade estimated p95 latency | 69.275 ms |
 
 v13 regression probe:
 
@@ -138,28 +139,27 @@ Final verifier artifact:
 | Property | Value |
 |----------|-------|
 | File | `artifacts/router/modernbert_von_verifier.int8.onnx` |
-| SHA-256 | `fe437c2930e1c3440dcba43c1db630c0bb0d9a86a75b6abdca47095c907b3523` |
+| SHA-256 | `738dbcadc36bbb9130600777377fc5ba124988aa08040fc98f86d1ac0f40277b` |
 | Size | 389.868947 MiB |
 | Autoregressive | no |
 | Inputs | `input_ids`, `full_mask`, `sliding_mask`, `position_ids`, `mask_positions` |
 | Output | `option_logits` |
 
-Export parity passed with maximum absolute logit difference `0.11715459823608398` against tolerance `0.75`; all fixture cases preserved top-1. FP32 independent-option order invariance passed with maximum logit movement `3.814697265625e-06` under strict tolerance `0.0001`. The INT8 artifact is numerically stable rather than bitwise invariant: maximum logit movement `0.03768348693847656`, with top-1 agreement on the order-stability rows. A final 20-row production-description order check also preserved top-1 in all rows, with mean absolute logit movement `0.0953278` and maximum `0.2519684`.
+Export parity passed with maximum absolute logit difference `0.11457014083862305` against tolerance `0.75`; all fixture cases preserved top-1. FP32 independent-option order invariance passed with maximum logit movement `9.5367431640625e-07` under strict tolerance `0.0001`. The INT8 artifact is numerically stable rather than bitwise invariant: maximum export order movement `0.015869140625`, with top-1 agreement. The final 20-row production-description order check also preserved top-1 in all rows, with mean absolute logit movement `0.08036499` and maximum `0.22283459`. The regenerated Rust/Python parity fixture matches the installed weights and passes in the Rust test suite.
 
 ## Latency and memory honesty
 
 The fixed retriever and verifier are separate ~390 MiB INT8 artifacts. Combined disk artifact weight is about **779.91 MiB**, so the original single-artifact ~400 MiB memory target is not met by the two-model cascade.
 
-Dedicated final CPU verifier benchmark: sequence length 75, six total marker options, 25 warm repetitions:
+Installed-artifact CPU verifier measurements in the frozen-v20 evaluation were:
 
 | Metric | CPU result |
 |--------|-----------:|
-| Mean | 46.234 ms |
-| p95 | 52.557 ms |
-| Max | 55.002 ms |
-| Min | 41.522 ms |
+| Mean | 52.579 ms |
+| p95 | 58.184 ms |
+| Max | 62.454 ms |
 
-Thus the verifier does **not** universally meet a sub-50 ms CPU budget. It is selectively invoked by default, which keeps the measured cascade mean lower, but p95 can exceed 50 ms when verification fires. CUDA provider support exists and is configurable independently through `ARTCRAFT_MCP_SYSTEM1_VERIFIER_PROVIDER`; final-artifact CUDA latency was not freshly measured because the GPU was occupied. The fixed retriever's CUDA failure remains unresolved and is bypassed by independent provider configuration.
+Thus the verifier does **not** universally meet a sub-50 ms CPU budget. It is selectively invoked by default, which keeps the measured cascade mean at 22.886 ms on the frozen probe, but cascade p95 can reach 69.275 ms when verification fires. CUDA provider support exists and is configurable independently through `ARTCRAFT_MCP_SYSTEM1_VERIFIER_PROVIDER`; final-artifact CUDA latency was not freshly measured. The fixed retriever's CUDA failure remains unresolved and is bypassed by independent provider configuration.
 
 ## Optional distribution bundle
 
@@ -197,11 +197,10 @@ That layout is intentionally executable-relative: the existing runtime discovery
 
 ## Remaining defects and future work
 
-1. The checkpoint is epoch-2 of an interrupted three-epoch run, not a completed schedule.
-2. Train/serving description drift exists; final validation is strong, but a final retrain should use the precise production descriptions and paraphrase augmentation.
-3. CPU verifier p95 exceeds 50 ms; CUDA measurement and provider hardening are still needed.
-4. Combined memory is roughly twice the original single-artifact target.
-5. The verifier defaults to uncertain-only invocation, so high-confidence retriever mistakes are not independently re-ranked. `always` mode is available but costs latency.
-6. Fixed-retriever CUDA fails locally with cuDNN/CUDA; CPU is the proven production provider path.
-7. Real-user transcript validation is still absent; frozen probes are not production traffic.
-8. Packed verifier sequences are bounded at 512 tokens. Very long user requests can truncate away trailing option markers; the verifier then returns a typed input error and fails open to the fixed retriever rather than guessing. Deterministic guards still run first, but such requests do not get verifier re-ranking or verifier Noul rejection.
+1. CPU verifier p95 exceeds 50 ms; CUDA measurement and provider hardening are still needed.
+2. Combined memory is roughly twice the original single-artifact target.
+3. The verifier defaults to uncertain-only invocation, so high-confidence retriever mistakes are not independently re-ranked. `always` mode is available but costs latency.
+4. Fixed-retriever CUDA fails locally with cuDNN/CUDA; CPU is the proven production provider path.
+5. Real-user transcript validation is still absent; frozen probes are not production traffic.
+6. Packed verifier sequences are bounded at 512 tokens. Very long user requests can truncate away trailing option markers; the verifier then returns a typed input error and fails open to the fixed retriever rather than guessing. Deterministic guards still run first, but such requests do not get verifier re-ranking or verifier Noul rejection.
+7. Description-paraphrase augmentation remains future robustness work even though the installed checkpoint now trains on the exact production descriptions.

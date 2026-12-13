@@ -140,7 +140,7 @@ def fit_input_conditioned(records: list[dict[str, Any]]) -> dict[str, Any]:
     calibration_map["lo"] = LO
     calibration_map["hi"] = HI
     return {
-        "scalar_temperature": scalar["bias"],
+        "scalar_temperature": min(HI, max(LO, scalar["bias"])),
         "calibration_map": calibration_map,
         "report": {
             "rows": len(records),

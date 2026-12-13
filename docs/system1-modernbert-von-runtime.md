@@ -1,6 +1,6 @@
 # System 1 ModernBERT/Von Runtime Evidence
 
-Status: **trained frozen-encoder INT8 ONNX artifact validated locally and promoted to the canonical local artifact; model weights are not embedded in the executable or tracked in git, but can be shipped in a separate optional enhanced-routing bundle**.
+Status: **production-description verifier retrained for all three epochs, exported to INT8 ONNX, validated locally, and installed as the canonical local artifact; model weights are not embedded in the executable or tracked in git, but can be shipped in a separate optional enhanced-routing bundle**.
 
 This document describes the production-local routing plane on `feat/system1-modernbert-von-router`. It separates raw neural-artifact behavior from the production hybrid that wraps it in deterministic security/domain guards and lexical availability fallback. Do not combine those measurements: they answer different questions.
 
@@ -12,20 +12,19 @@ Final production-description verifier evidence:
 
 | Metric | Result |
 |--------|-------:|
-| Held-out converted Choice accuracy | 98.1878% over 1,214 calibration-excluded rows |
-| Held-out converted Noul accuracy | 99.2754% over 690 calibration-excluded rows |
-| Choice ECE / Brier | 0.0074138 / 0.0255460 |
-| Noul ECE / Brier | 0.0088393 / 0.0106611 |
-| Frozen v20 verifier exact top-1 | 39/39 = 100% |
+| Held-out converted Choice accuracy | 99.0939% over 1,214 calibration-excluded rows |
+| Held-out converted Noul accuracy | 99.5652% over 690 calibration-excluded rows |
+| Choice ECE / Brier | 0.0087864 / 0.0169378 |
+| Noul ECE / Brier | 0.0046305 / 0.0085818 |
+| Frozen v20 verifier exact top-1 if forced | 38/39 = 97.4359% |
+| Frozen v20 verifier exact top-1 when invoked | 5/5 = 100% |
+| Frozen v20 cascade exact top-1 | 39/39 = 100% |
 | Frozen v20 negative/security rejection | 22/22 = 100% |
-| v13 regression verifier exact top-1 | 82/82 = 100% |
-| v13 regression negative rejection | 24/24 = 100% |
-| v13/v20 cascade exact top-1 | 100% on both probes |
-| Export parity max absolute logit difference | 0.11715459823608398, tolerance 0.75 |
-| FP32 order-invariance max logit movement | 3.814697265625e-06 |
-| INT8 order-stability max logit movement | 0.03768348693847656 in export validation |
+| Export parity max absolute logit difference | 0.11457014083862305, tolerance 0.75 |
+| FP32 order-invariance max logit movement | 9.5367431640625e-07 |
+| INT8 order-stability max logit movement | 0.015869140625 in export validation |
 
-Verifier caveats are material: the checkpoint is a valid best epoch-2 checkpoint rather than a completed three-epoch run; the production descriptions are more precise than the shorter training descriptions; CPU verification is near the 50 ms budget (46.234 ms mean, 52.557 ms p95 in the dedicated final benchmark); and the combined fixed-retriever plus verifier artifacts weigh about 779.91 MiB. Packed verifier sequences are bounded at 512 tokens; very long requests can fail open to the retriever because truncation removes option markers. The calibration evaluation now excludes the exact rows used for post-hoc temperature fitting, and confidence uses TypeSafe/Von's normalized margin-above-chance rather than raw top softmax mass. These are architectural tradeoffs, not hidden passes.
+Verifier caveats are material: CPU verification exceeds the 50 ms budget in the installed frozen-v20 evaluation (52.579 ms mean, 58.184 ms p95); the verifier is exact on only 38/39 frozen positive rows if forced onto every row, although the production cascade remains 39/39 because that row was not verifier-invoked; and the combined fixed-retriever plus verifier artifacts weigh about 779.91 MiB. Packed verifier sequences are bounded at 512 tokens; very long requests can fail open to the retriever because truncation removes option markers. The calibration evaluation excludes the exact rows used for post-hoc temperature fitting, and confidence uses TypeSafe/Von's normalized margin-above-chance rather than raw top softmax mass. These are architectural tradeoffs, not hidden passes.
 
 ## Production routing contract
 
@@ -207,7 +206,7 @@ python tools\system1_benchmark.py `
 
 1. Preserve and analyze privacy-safe real host transcripts before claiming real-user generalization.
 2. Improve raw Noul separation for novel security/vagueness paraphrases; deterministic guards are necessary defense-in-depth, not a reason to leave the neural guard weak.
-3. Complete a fresh verifier training run with the final production descriptions and description-paraphrase augmentation; the current verifier is a valid epoch-2 checkpoint with train/serving description drift.
+3. Add description-paraphrase augmentation and re-evaluate; the installed verifier now trains on exact production descriptions, but paraphrase robustness is still unproven.
 4. Reduce the fixed retriever's residual rank-2 sibling confusion even though the verifier corrected those v13 cases in cascade validation.
 5. Measure and harden final-artifact CUDA execution; CPU is the proven path and the fixed retriever's CUDA/cuDNN failure remains unresolved.
 6. Decide separately whether the large diagnostic/rejected artifacts may be deleted; do not delete them without explicit approval.

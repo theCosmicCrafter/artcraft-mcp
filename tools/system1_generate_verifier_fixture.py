@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import argparse
 import json
 import sys
 from pathlib import Path
@@ -26,11 +27,37 @@ def bits(mask) -> str:
     return "".join("1" if float(value) == 0.0 else "0" for value in flat)
 
 
+def parse_args() -> argparse.Namespace:
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument(
+        "--checkpoint",
+        type=Path,
+        default=Path("artifacts/router/production_retrain_20261211/von_artcraft_production_checkpoint"),
+        help="trained option-marker checkpoint used for input encoding",
+    )
+    parser.add_argument(
+        "--onnx",
+        type=Path,
+        default=Path("artifacts/router/modernbert_von_verifier.int8.onnx"),
+        help="INT8 verifier ONNX artifact used as the parity oracle",
+    )
+    parser.add_argument(
+        "--output",
+        type=Path,
+        default=Path("rust/artcraft_mcp_cli/tests/fixtures/von_verifier_python_fixture.json"),
+        help="fixture JSON output path",
+    )
+    return parser.parse_args()
+
+
 def main() -> None:
+    args = parse_args()
     root = Path(__file__).resolve().parent.parent
     descriptions = json.loads((root / "schemas/system1_option_descriptions.json").read_text(encoding="utf-8"))
-    model = load_model(root / "artifacts/router/von_artcraft_compact_checkpoint", 512, True)
-    onnx_path = root / "artifacts/router/modernbert_von_verifier.int8.onnx"
+    checkpoint = args.checkpoint if args.checkpoint.is_absolute() else root / args.checkpoint
+    onnx_path = args.onnx if args.onnx.is_absolute() else root / args.onnx
+    output = args.output if args.output.is_absolute() else root / args.output
+    model = load_model(checkpoint, 512, True)
     verifier = OnnxOptionMarkerVerifier(model, onnx_path, 512)
     options = [
         {"id": tool_id, "description": descriptions["tool_descriptions"][tool_id]}
@@ -49,7 +76,7 @@ def main() -> None:
         "provenance": {
             "purpose": "Python/Rust parity oracle for the Von option-marker verifier input contract",
             "generator": "tools/system1_generate_verifier_fixture.py",
-            "model": "artifacts/router/modernbert_von_verifier.int8.onnx",
+            "model": (onnx_path.relative_to(root) if onnx_path.is_relative_to(root) else onnx_path).as_posix(),
             "architecture_license": "Apache-2.0",
             "source_note": "Generated locally from the trained ArtCraft verifier artifact; no user or proprietary data.",
         },
@@ -65,7 +92,6 @@ def main() -> None:
         "sliding_mask_bits": bits(encoded["sliding_mask"]),
         "expected_logits": [float(value) for value in logits],
     }
-    output = root / "rust/artcraft_mcp_cli/tests/fixtures/von_verifier_python_fixture.json"
     output.parent.mkdir(parents=True, exist_ok=True)
     output.write_text(json.dumps(fixture, indent=2, sort_keys=True) + "\n", encoding="utf-8")
     print(output)

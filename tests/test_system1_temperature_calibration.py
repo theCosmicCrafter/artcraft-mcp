@@ -41,3 +41,4 @@ def test_fit_input_conditioned_returns_bounded_manifest_shape():
     assert fitted["calibration_map"]["lo"] == 0.3
     assert fitted["calibration_map"]["hi"] == 12.0
     assert set(fitted["calibration_map"]) == {"bias", "entropy", "log_tokens", "n_options", "lo", "hi"}
+    assert 0.3 <= fitted["scalar_temperature"] <= 12.0
